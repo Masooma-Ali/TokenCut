@@ -67,7 +67,9 @@ def status_text(health: dict | None, stats: dict | None, gateway: str) -> str:
         lines.append(f"  billed: input {billed['input_tokens']:,}, cache read "
                      f"{billed['cache_read_tokens']:,}, cache write "
                      f"{billed['cache_write_tokens']:,}, output {billed['output_tokens']:,}")
-    if health.get("ode", "off") != "off":
+    if health.get("ode") == "force":
+        lines.append(f"  ODE force: every request uses {health.get('ode_force_arm')}")
+    elif health.get("ode", "off") != "off":
         if health.get("ode_choosing"):
             by_arm = ((stats or {}).get("ode_choices") or {}).get("by_arm") or {}
             picks = ", ".join(f"{name} x{n}" for name, n in by_arm.items()) or "no task yet"
