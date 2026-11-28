@@ -98,3 +98,14 @@ def test_dashboard_opens_the_live_page_only_when_running(tmp_path, monkeypatch, 
     monkeypatch.setattr(cli, "_get", lambda url: {"status": "ok"})
     assert cli.main(["dashboard"]) == 0
     assert opened == ["http://127.0.0.1:8787/tokencut/"]
+
+
+def test_force_mode_is_not_reported_as_a_failure():
+    from tokencut import launch
+
+    health = {"mode": "trim", "tier": "moderate", "ode": "force",
+              "ode_force_arm": "gpt-aggressive", "ode_choosing": False}
+    assert "NOT choosing" not in cli.status_text(health, None, "http://127.0.0.1:8787")
+    assert "gpt-aggressive" in cli.status_text(health, None, "http://127.0.0.1:8787")
+    line = launch._ode_line({"ode": {"mode": "force"}}, health)
+    assert "NOT choosing" not in line and "gpt-aggressive" in line

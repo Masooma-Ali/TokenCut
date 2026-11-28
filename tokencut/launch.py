@@ -46,6 +46,8 @@ def _ode_line(config: dict, health: dict | None) -> str:
     if health["ode"] == "off":
         return "ODE off" + (" (the running gateway was started without it; stop it and run "
                             "`tokencut` again)" if wanted != "off" else "")
+    if health["ode"] == "force":  # one fixed arm for every request: nothing to choose
+        return f"ODE force {health.get('ode_force_arm')} (every request uses this arm)"
     if not health.get("ode_choosing"):
         return (f"ODE {health['ode']} but NOT choosing (prompt model or prior unavailable; "
                 "see `tokencut logs`)")
