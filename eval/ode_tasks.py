@@ -22,6 +22,7 @@ import os
 import re
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -87,15 +88,28 @@ def git(work: Path, *args: str, check: bool = True) -> subprocess.CompletedProce
     return subprocess.run(["git", *args], cwd=work, capture_output=True, text=True, check=check)
 
 
+@contextmanager
+def grading_env():
+    """Environment for a grading run: UTF-8 output, and NO stale bytecode. Python reuses a
+    cached .pyc when the source file has the same size and modification second; a change of the
+    same size within one second (`return 1` -> `return 2`; an agent edit right before grading)
+    then runs the OLD code. Seen in CI (fast machines): two grader tests passed on a laptop and
+    failed on GitHub. Each run gets an empty cache folder and writes no .pyc next to the code."""
+    with tempfile.TemporaryDirectory(prefix="odepyc") as cache:
+        yield {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1",
+               "PYTHONPYCACHEPREFIX": cache}
+
+
 def run_tests(work: Path, python: str, files: list[str], timeout: int) -> tuple[dict[str, str], str]:
     """{test name: outcome} from pytest -rA (as eval/stepd_validate.run_tests), but the output
     is decoded as UTF-8: with Windows' default code page, sympy's Unicode test output (e.g.
     sympy 23191) made the reader fail and the task look ungradable."""
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     try:
-        proc = subprocess.run([python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rA", *files],
-                              cwd=work, capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=timeout, check=False, env=env)
+        with grading_env() as env:
+            proc = subprocess.run([python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rA",
+                                   *files], cwd=work, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=timeout,
+                                  check=False, env=env)
         out = (proc.stdout or "") + (proc.stderr or "")
     except subprocess.TimeoutExpired:
         return {}, "timeout"
@@ -299,12 +313,12 @@ _NODE = re.compile(r"^(PASSED|FAILED|ERROR|XFAIL|XPASS)\s+(.+?)(?:\s+-\s.*)?$", 
 def run_suite(root: Path, python: str, paths: list[str], timeout: int,
               cwd: Path | None = None) -> tuple[dict[str, str], dict[str, int], str]:
     """Whole pytest run: ({node id: outcome}, {"passed": n, "failed": n incl. errors}, tail)."""
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     try:
-        proc = subprocess.run([python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rA",
-                               *paths], cwd=cwd or root, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=timeout, check=False,
-                              env=env)
+        with grading_env() as env:
+            proc = subprocess.run([python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rA",
+                                   *paths], cwd=cwd or root, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=timeout,
+                                  check=False, env=env)
         out = (proc.stdout or "") + (proc.stderr or "")
     except subprocess.TimeoutExpired:
         return {}, {"passed": 0, "failed": 0}, "timeout"
