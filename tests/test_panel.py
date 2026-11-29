@@ -20,6 +20,7 @@ SECRET = "sk-ant-oat01-SECRET-TOKEN"
 def home(tmp_path, monkeypatch):
     monkeypatch.setenv("TOKENCUT_HOME", str(tmp_path / "tc"))
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # Path.home() on Windows
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     return tmp_path
 
