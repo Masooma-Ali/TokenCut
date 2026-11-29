@@ -55,6 +55,27 @@
   .empty { padding: 18px; color: var(--muted); text-align: center; }
   .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
   .scores { font-size: 11.5px; color: var(--muted); }
+  tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--bg); }
+  tr.sel td { background: var(--bg); box-shadow: inset 0 1px 0 var(--claude), inset 0 -1px 0 var(--claude); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .tabs button { font: inherit; font-size: 12.5px; padding: 3px 11px; border-radius: 14px; cursor: pointer;
+                 border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .tabs button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .item { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+  .item > .head { padding: 6px 10px; background: var(--bg); font-size: 12.5px; display: flex; gap: 10px;
+                  justify-content: space-between; flex-wrap: wrap; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; }
+  .side { min-width: 0; border-right: 1px solid var(--line); }
+  .side:last-child { border-right: 0; }
+  .side .cap { padding: 4px 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .side pre { margin: 0; padding: 8px 10px; max-height: 360px; overflow: auto; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+              white-space: pre-wrap; word-break: break-word; }
+  .side pre .gone { background: rgba(179,38,30,.14); display: block; }
+  .side pre .new { background: rgba(47,125,50,.16); display: block; }
+  .side img { max-width: 100%; max-height: 360px; display: block; margin: 8px auto; }
+  .side object { width: 100%; height: 360px; }
+  .side .none { padding: 14px; color: var(--muted); text-align: center; font-size: 12.5px; }
+  @media (max-width: 760px) { .sides { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid var(--line); } }
 </style>
 </head>
 <body>
@@ -88,6 +109,10 @@
     <div class="card" id="ctx"></div>
     <div class="card" id="removed"></div>
   </section>
+
+  <h3>Before and after <span class="muted" style="text-transform:none;letter-spacing:0">— click a request below or a task above</span></h3>
+  <div class="card" id="inspect"><div class="muted">Select a request. Needs <code>TOKENCUT_INSPECT=1</code> on the gateway
+    (full bodies kept in RAM only, newest 30 requests, never written to disk).</div></div>
 
   <h3>Latest requests</h3>
   <div class="tbl"><table>
@@ -167,7 +192,8 @@ function setup(sys) {
       row("cache TTL", fmt(G.cache_ttl_s) + " s") + row("task masking", onoff(G.task_masking)) +
       row("lazy tools / prune tools / CCR", `${onoff(G.lazy_tools)} ${onoff(G.prune_tools)} ${onoff(G.ccr)}`) +
       row("system note / task briefs", `${onoff(G.system_note)} ${onoff(G.prompt_brief)}`) +
-      row("key required", onoff(G.key_required)) + row("capture (private data)", onoff(G.capture))),
+      row("key required", onoff(G.key_required)) + row("capture (private data)", onoff(G.capture)) +
+      row("before / after bodies in RAM", onoff(G.inspect))),
   ].join("");
 }
 
@@ -221,7 +247,7 @@ function odeRows(feed) {
     const how = [o.explored ? "random try" : "greedy", o.previous && o.previous !== o.arm ? `switch from ${esc(o.previous)}` : "",
       o.skipped ? `<span class="badtxt">skipped: ${esc(o.skipped)}</span>` : "", o.mode === "shadow" ? "shadow (not applied)" : ""]
       .filter(Boolean).join(", ");
-    return `<tr><td class="muted">${time(r)}</td><td>${esc(o.task)} ${o.p ? `<span class="muted">${Number(o.p).toFixed(2)}</span>` : ""}</td>
+    return `<tr class="pick ${r.id === PICKED ? "sel" : ""}" data-id="${esc(r.id)}"><td class="muted">${time(r)}</td><td>${esc(o.task)} ${o.p ? `<span class="muted">${Number(o.p).toFixed(2)}</span>` : ""}</td>
       <td><b>${esc(o.arm)}</b></td><td>${fmt(r.tokens)}</td>
       <td>${esc(o.requested || "")} → ${esc(o.sent || "")}</td><td>${how}</td><td class="scores">${scores}</td></tr>`;
   });
@@ -257,7 +283,7 @@ function requestRow(r) {
   const bad = r.error || (r.status_code && r.status_code >= 400);
   const arm = r.ode ? `${esc(r.ode.arm || "")}${r.ode.skipped ? " ✗" : ""}`
     : `<span class="muted">${r.by_kind && !r.by_kind.tools ? "side (no tools)" : "–"}</span>`;
-  return `<tr><td class="muted">${time(r)}</td>
+  return `<tr class="pick ${r.id === PICKED ? "sel" : ""}" data-id="${esc(r.id)}"><td class="muted">${time(r)}</td>
     <td><span class="tag ${route}">${esc(r.route)}</span> <span class="muted">${esc(r.via || "")}</span></td>
     <td>${esc(r.model)}</td><td>${arm}</td><td>${fmt(r.tokens)}</td><td>${fmt(after(r))}</td>
     <td class="${r.tokens_saved > 0 ? "saved" : "muted"}">${change(r.tokens_saved)}${r.applied || !r.tokens_saved ? "" : " (shadow)"}</td>
@@ -266,6 +292,80 @@ function requestRow(r) {
     <td class="muted">${r.trim_ms ?? ""}</td><td class="muted">${r.latency_ms != null ? Math.round(r.latency_ms) + " ms" : ""}</td>
     <td class="${bad ? "badtxt" : "muted"}">${esc(r.error || r.status_code || "")}</td></tr>`;
 }
+
+let PICKED = null, INSPECTED = null, TAB = "all";
+const TABS = [["all", "All changes"], ["prompt", "Prompt"], ["tool_output", "Tool output"],
+              ["media", "Images and PDFs"], ["tools", "Tool definitions"], ["assistant", "Assistant"], ["other", "Other"]];
+
+function textSide(side, other, mark) {
+  const against = new Set(((other && other.type === "text" ? other.text : "") || "").split("\n"));
+  const lines = side.text.split("\n").map(l => {
+    const cls = mark === "gone" && !against.has(l) ? "gone" : mark === "new" && !against.has(l) ? "new" : "";
+    return cls ? `<span class="${cls}">${esc(l) || " "}</span>` : esc(l) + "\n";
+  }).join("");
+  return `<div class="cap">${fmt(side.tokens)} tokens · ${fmt(side.chars)} chars${side.truncated ? " · shown cut (open with ?full=1)" : ""}</div><pre>${lines}</pre>`;
+}
+
+function mediaSide(side, id, name) {
+  const info = `${side.type}${side.w ? ` ${side.w}×${side.h}px` : ""}${side.pages ? ` · ${side.pages} pages` : ""} · ${fmt(side.bytes)} bytes`;
+  const url = `/tokencut/inspect/${encodeURIComponent(id)}/media/${side.ref}`;
+  const body = !side.ref ? `<div class="none">not available</div>`
+    : side.type === "image" ? `<a href="${url}" target="_blank"><img src="${url}" alt="${esc(name)}"></a>`
+    : side.type === "pdf" ? `<object data="${url}" type="application/pdf"><a href="${url}" target="_blank">open the PDF</a></object>`
+    : `<div class="none"><a href="${url}" target="_blank">open the file</a></div>`;
+  return `<div class="cap">${esc(info)}</div>${body}`;
+}
+
+function sideHtml(side, other, mark, id, item) {
+  if (!side) return `<div class="cap">${mark === "gone" ? "(not in the request the agent sent)" : "(removed by TokenCut)"}</div><div class="none">—</div>`;
+  return side.type === "text" ? textSide(side, other, mark) : mediaSide(side, id, item.where);
+}
+
+function inspectView(d) {
+  const items = d.items.filter(i => TAB === "all" || i.cat === TAB);
+  const tabs = TABS.map(([k, name]) => {
+    const n = k === "all" ? d.items.length : (d.counts[k] || 0);
+    return k !== "all" && !n && k !== "prompt" ? "" : `<button data-tab="${k}" class="${k === TAB ? "on" : ""}">${name} (${n})</button>`;
+  }).join("");
+  const meta = Object.entries(d.meta || {}).map(([k, [b, a]]) => row(k, `${esc(b)} → ${esc(a)}`)).join("");
+  const cards = items.map(i => {
+    const tok = i.before && i.after && i.before.tokens != null && i.after.tokens != null
+      ? `<span class="${i.after.tokens < i.before.tokens ? "saved" : "muted"}">${fmt(i.before.tokens)} → ${fmt(i.after.tokens)} tokens</span>` : "";
+    return `<div class="item"><div class="head"><span><b>${esc(i.where)}</b></span>
+      <span><span class="pill ${i.status === "removed" ? "warn" : i.status === "added" ? "ok" : ""}">${i.status}</span> ${tok}</span></div>
+      <div class="sides"><div class="side">${sideHtml(i.before, i.after, "gone", d.id, i)}</div>
+      <div class="side">${sideHtml(i.after, i.before, "new", d.id, i)}</div></div></div>`;
+  }).join("");
+  const empty = d.items.length ? "Nothing in this tab changed." : "TokenCut changed nothing in this request (shadow mode, or nothing large enough).";
+  return `<div class="muted" style="font-size:12.5px">Left: what the agent sent. Right: what TokenCut sent to the provider.
+    ${d.items.length} changed block(s), ${fmt(d.unchanged)} identical block(s) not shown. Red = only before, green = only after.</div>${meta}
+    <div class="tabs">${tabs}</div>${cards || `<div class="muted">${empty}</div>`}`;
+}
+
+async function inspectRequest(id) {
+  PICKED = id;
+  const box = document.getElementById("inspect");
+  box.innerHTML = `<div class="muted">loading…</div>`;
+  const res = await fetch(`/tokencut/inspect/${encodeURIComponent(id)}`);
+  if (!res.ok) {
+    box.innerHTML = `<div class="muted">No bodies kept for this request (${res.status}). Start the gateway with <code>TOKENCUT_INSPECT=1</code>; only the newest 30 requests are kept.</div>`;
+    return;
+  }
+  INSPECTED = await res.json();
+  box.innerHTML = inspectView(INSPECTED);
+  box.scrollIntoView({ block: "nearest" });
+}
+
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab && INSPECTED) { TAB = tab.dataset.tab; document.getElementById("inspect").innerHTML = inspectView(INSPECTED); return; }
+  const tr = e.target.closest("tr.pick");
+  if (tr && !e.target.closest("a")) {
+    document.querySelectorAll("tr.sel").forEach(x => x.classList.remove("sel"));
+    document.querySelectorAll(`tr[data-id="${tr.dataset.id}"]`).forEach(x => x.classList.add("sel"));
+    inspectRequest(tr.dataset.id);
+  }
+});
 
 async function getJson(path) { return (await fetch(`/tokencut/${path}`)).json(); }
 
