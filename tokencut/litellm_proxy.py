@@ -88,6 +88,10 @@ def config_dict(config: dict) -> dict:
         # Claude Code sends Anthropic-only fields (thinking, cache_control, ...); drop what GPT
         # rejects.
         "litellm_settings": {"drop_params": True},
+        # No hidden retries: a rate limit (429) from the provider goes straight to Claude Code,
+        # which retries with the provider's own retry-after. LiteLLM's two retries only added
+        # ~7 s to Claude Code's start-up check, which always gets a 429 on some plans.
+        "router_settings": {"num_retries": 0},
         "general_settings": {
             "master_key": "os.environ/LITELLM_MASTER_KEY",  # never the key itself
             # Forward anthropic-beta and x-* headers (Claude Code's beta flags, e.g. 1h cache).
