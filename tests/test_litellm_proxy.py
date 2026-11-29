@@ -76,3 +76,10 @@ def test_uv_install_commands(home):
     commands = litellm_proxy.install_commands("/usr/bin/uv")
     assert commands[0][:2] == ["/usr/bin/uv", "venv"] and commands[1][:3] == ["/usr/bin/uv", "pip",
                                                                               "install"]
+
+
+def test_connector_does_not_retry_rate_limits_itself(home):
+    # A 429 goes straight to Claude Code (its own retry honours retry-after); LiteLLM's two
+    # hidden retries only added ~7 s to Claude Code's start-up check.
+    config = litellm_proxy.config_dict(userconfig.load())
+    assert config["router_settings"]["num_retries"] == 0

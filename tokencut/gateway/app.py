@@ -19,6 +19,7 @@ import logging
 import os
 import re
 import time
+import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,7 +29,10 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 
 from tokencut.contracts import Tier
+from tokencut.gateway import panel
+from tokencut.gateway.beforeafter import MAX_CHARS, InspectStore, diff_bodies, media_list
 from tokencut.gateway.history import CacheEventConfig
+from tokencut.gateway.inline import CombinedUsage, InlineRetrieve
 from tokencut.gateway.ode import (
     Chooser,
     ModelNameRestorer,
@@ -94,6 +98,7 @@ class GatewayConfig:
     upstreams: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_UPSTREAMS))
     log_dir: Path | None = Path("logs/gateway")
     capture: bool = False  # save full request bodies (local only) for test fixtures
+    inspect: bool = False  # keep the newest request bodies in RAM for the panel's before / after tab
     mode: str = "shadow"  # "shadow": forward unchanged, report possible savings; "trim": apply
     trim: TrimConfig = field(default_factory=TrimConfig)
     cache_events: bool = True  # re-trim history when the provider cache is lost anyway
@@ -148,6 +153,7 @@ class GatewayConfig:
             upstreams=upstreams,
             log_dir=Path(log_dir) if log_dir else None,
             capture=os.environ.get("TOKENCUT_CAPTURE", "") == "1",
+            inspect=os.environ.get("TOKENCUT_INSPECT", "") == "1",
             mode=mode,
             trim=trim,
             cache_events=os.environ.get("TOKENCUT_CACHE_EVENTS", "1") != "0",
@@ -166,6 +172,8 @@ def create_app(
 ) -> FastAPI:
     config = config or GatewayConfig.from_env()
     request_log = RequestLog(config.log_dir, config.capture)
+    if config.inspect:
+        request_log.inspect = InspectStore()  # RAM only, never written to disk
     # Conversation memory for cache-event trimming (in shadow mode its decisions are never sent).
     session = (SessionStore(), config.events) if config.cache_events else None
     # Once, at start. None = no briefs and no ODE task numbers (both fail open).
@@ -183,6 +191,7 @@ def create_app(
             except Exception:
                 log.warning("ODE %s: could not load the prior, so ODE does not choose",
                             config.ode.mode, exc_info=True)
+    started_at = time.time()
     timeout = httpx2.Timeout(connect=10.0, read=600.0, write=60.0, pool=10.0)
 
     @asynccontextmanager
@@ -220,8 +229,42 @@ def create_app(
         return summary
 
     @app.get("/tokencut/recent")
-    async def recent() -> list[dict]:
-        return request_log.recent_feed()
+    async def recent(limit: int = 40) -> list[dict]:
+        return request_log.recent_feed(max(1, min(limit, 500)))
+
+    @app.get("/tokencut/system")
+    async def system() -> dict:
+        # Checks touch files and the connector's port: keep them off the event loop.
+        return await asyncio.to_thread(panel.system_info, config, chooser, started_at)
+
+    @app.get("/tokencut/inspect/{rid}")
+    async def inspect_request(rid: str, full: bool = False) -> JSONResponse:
+        pair = request_log.inspect.get(rid) if request_log.inspect is not None else None
+        if pair is None:
+            return JSONResponse(status_code=404, content={"error": "not kept (TOKENCUT_INSPECT=1 "
+                                                                   "keeps the newest requests)"})
+        try:
+            result = await asyncio.to_thread(
+                lambda: {"id": rid, **diff_bodies(
+                    json.loads(pair[0]), json.loads(pair[1]),
+                    10_000_000 if full else MAX_CHARS)})
+        except ValueError:
+            return JSONResponse(status_code=422, content={"error": "request body is not JSON"})
+        return JSONResponse(result)
+
+    @app.get("/tokencut/inspect/{rid}/media/{side}/{number}")
+    async def inspect_media(rid: str, side: str, number: int) -> Response:
+        pair = request_log.inspect.get(rid) if request_log.inspect is not None else None
+        if pair is None or side not in ("before", "after") or number < 0:
+            return Response(status_code=404)
+        try:
+            found = media_list(json.loads(pair[0 if side == "before" else 1]))
+        except ValueError:
+            return Response(status_code=404)
+        if number >= len(found):
+            return Response(status_code=404)
+        mime, raw = found[number]
+        return Response(content=raw, media_type=mime or "application/octet-stream")
 
     @app.get("/tokencut/", response_class=HTMLResponse)
     async def live_page() -> str:
@@ -238,20 +281,26 @@ def create_app(
                            "`tokencut`)"}})
         started = time.perf_counter()
         body = await request.body()
+        original = body  # the agent's request, before ODE / trimming change it
         record: dict = {
             "ts": now_iso(),
             "provider": provider,
             "method": request.method,
             "path": path,
+            "auth": ("bearer" if request.headers.get("authorization")
+                     else "api_key" if request.headers.get("x-api-key") else None),
             "analysis": None,
+            "id": uuid.uuid4().hex[:10],
         }
 
         analysis_task = None
         send_body = body
         applied = None  # what ODE did to this request (None: not an ODE request)
+        req_virtual = config.virtual  # this request's CCR / lazy-tools settings (an arm may change them)
         if request.method == "POST" and _INFERENCE_PATHS[provider].search(path):
             request_log.save_capture(provider, body)
             events, virtual = config.events, config.virtual
+            req_virtual = virtual
             name, choice, chose_numbers = None, None, None
             if chooser is not None:
                 # shadow / on: ODE picks at a new typed task, else keeps the task's arm.
@@ -291,6 +340,7 @@ def create_app(
                     except Exception as exc:
                         log.warning("ODE task numbers failed", exc_info=True)
                         record["ode"]["task_numbers_error"] = type(exc).__name__
+            req_virtual = virtual  # after the arm's settings
             req_session = (session[0], events) if session is not None else None
             if config.mode == "trim":
                 # Trim before sending. Any failure: send the original request (fail open).
@@ -350,6 +400,8 @@ def create_app(
             url = direct_url
             if route in ("claude", "gpt"):
                 record["via"] = "direct"
+        if request_log.inspect is not None and is_inference and request.method == "POST":
+            request_log.inspect.add(record["id"], original, send_body)
         # Ask for an uncompressed reply, or usage can't be read (the client's default is gzip).
         headers["accept-encoding"] = "identity"
         client: httpx2.AsyncClient = app.state.client
@@ -396,10 +448,45 @@ def create_app(
                 and upstream.status_code == 200):
             restorer = ModelNameRestorer(applied.sent, applied.requested, sniffer.streaming)
 
-        async def relay():
-            try:
+        inline = None
+        usage_source = sniffer
+        if (provider == "anthropic" and upstream.status_code == 200 and sniffer.streaming
+                and req_virtual.ccr):
+            # tokencut_retrieve answered in the reply stream (inline.py): no "unknown tool"
+            # error in the agent. The continuation goes where this request went.
+            async def send_more(extra: list[dict]):
+                try:
+                    data = json.loads(send_body)
+                    data["messages"] = [*data["messages"], *extra]
+                    follow = await client.send(client.build_request(
+                        request.method, url, headers=headers,
+                        content=json.dumps(data, ensure_ascii=False,
+                                           separators=(",", ":")).encode()), stream=True)
+                except (httpx2.RequestError, ValueError, KeyError, TypeError):
+                    log.warning("inline retrieve: continuation failed", exc_info=True)
+                    return None
+                if follow.status_code != 200:
+                    await follow.aclose()
+                    return None
+                return follow
+
+            usage_source = CombinedUsage()
+            inline = InlineRetrieve(req_virtual.store, send_more, usage_source)
+
+        async def upstream_chunks():
+            if inline is None:
                 async for chunk in upstream.aiter_raw():
                     sniffer.feed(chunk)  # usage is read from the provider's own bytes
+                    yield chunk
+            else:
+                async for chunk in inline.stream(upstream):
+                    yield chunk
+                if inline.answered:
+                    record["inline_retrievals"] = inline.answered
+
+        async def relay():
+            try:
+                async for chunk in upstream_chunks():
                     out = restorer.feed(chunk) if restorer is not None else chunk
                     if out:
                         yield out
@@ -411,7 +498,7 @@ def create_app(
                 if restorer is not None and isinstance(record.get("ode"), dict):
                     record["ode"]["model_restored"] = restorer.restored
                 await upstream.aclose()
-                await _finish(record, analysis_task, sniffer, started, request_log)
+                await _finish(record, analysis_task, usage_source, started, request_log)
 
         response_headers = {
             k: v for k, v in upstream.headers.items() if k.lower() not in _DROP_RESPONSE_HEADERS

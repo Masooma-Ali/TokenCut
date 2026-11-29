@@ -162,6 +162,7 @@ agent ──► TokenCut gateway (python -m tokencut.gateway, 127.0.0.1:8787) �
 | `TOKENCUT_ODE_EXPLORE` / `TOKENCUT_ODE_ALPHA` | `0.05` / `0` | random-try share (probability logged) / unsure bonus (0 while there is no live learning) |
 | `TOKENCUT_ODE_FORCE_ARM` | — | arm name, e.g. `opus-standard`, `gpt-aggressive` (`tokencut/ode/arms.py`): model swapped before trimming and routing, trim level per request |
 | `TOKENCUT_ODE_RESTORE_MODEL` | off | `1` = the reply names the model the agent asked for, not the one that answered |
+| `TOKENCUT_INSPECT` | off | `1` = the newest 30 requests (agent body and body sent upstream) are kept in RAM only; the panel's "Before and after" section shows them side by side (prompt, tool output, images / PDFs, tool definitions). Private data in memory, never on disk |
 | `TOKENCUT_CAPTURE` | off | `1` = save full request bodies locally (private data!) |
 | `TOKENCUT_LOG_DIR` | `logs/gateway` | numbers-only JSONL logs |
 | `TOKENCUT_{ANTHROPIC,OPENAI,GEMINI}_UPSTREAM` | official URLs | other compatible endpoints |

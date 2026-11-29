@@ -21,6 +21,7 @@ from tokencut.gateway.brief import add_task_briefs
 from tokencut.gateway.history import CacheEventConfig, trim_with_cache_events
 from tokencut.gateway.media import adjust_images, split_pdfs, with_media_tokens
 from tokencut.gateway.note import add_system_note
+from tokencut.gateway.panel import request_extras
 from tokencut.gateway.session import SessionStore
 from tokencut.gateway.trimmer import TrimConfig, trim_request
 from tokencut.gateway.virtual import VirtualConfig, finish_tools, offers_tools, resolve
@@ -160,6 +161,7 @@ class RequestLog:
         self.log_dir = log_dir
         self.capture = capture
         self.recent: deque[dict] = deque(maxlen=RECENT_RECORDS)
+        self.inspect = None  # InspectStore when TOKENCUT_INSPECT=1: full bodies, RAM only
 
     def add(self, record: dict) -> None:
         self.recent.append(record)
@@ -254,6 +256,8 @@ class RequestLog:
         for r in list(self.recent)[-limit:][::-1]:
             trim = (r.get("analysis") or {}).get("trim") or {}
             feed.append({
+                "id": r.get("id"),
+                "inspectable": self.inspect is not None and r.get("id") in self.inspect,
                 "ts": r["ts"],
                 "route": r.get("route") or r["provider"],
                 "model": (r.get("analysis") or {}).get("model", ""),
@@ -269,6 +273,8 @@ class RequestLog:
                     for d in trim.get("details", [])
                 ],
                 "usage": r.get("usage"),
+                "status_code": r.get("status"),
+                **request_extras(r),
             })
         return feed
 
