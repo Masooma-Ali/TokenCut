@@ -222,3 +222,26 @@ def test_env_paths_can_be_overridden(monkeypatch):
     paths = R.env_paths("flask")
     assert paths["python"] == "C:/py/python.exe" and paths["work"] == Path("D:/w")
     assert paths["repo"] == R.ENVS["flask"]["repo"]
+
+
+def test_graders_never_run_stale_bytecode(tmp_path):
+    """Python reuses a cached .pyc when the source has the same size and modification time.
+    CI (fast machines) hit this: a grader test changed `return 1` to `return 2` within one
+    second and the old code ran. Here the trap is set on purpose."""
+    import compileall
+    import os
+
+    repo = make_repo(tmp_path, {"mod.py": "def value():\n    return 1\n",
+                                "tests/test_mod.py": ("import sys, pathlib\n"
+                                                      "sys.path.insert(0, str(pathlib.Path("
+                                                      "__file__).parents[1]))\n"
+                                                      "import mod\n\ndef test_value():\n"
+                                                      "    assert mod.value() == 1\n")})
+    src = repo / "mod.py"
+    assert compileall.compile_file(str(src), quiet=1)  # a cached .pyc for `return 1`
+    stamp = src.stat()
+    src.write_text("def value():\n    return 2\n", encoding="utf-8", newline="\n")
+    os.utime(src, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))  # same size, same time
+    outcomes, counts, _ = T.run_suite(repo, PY, ["tests"], 120)
+    assert counts == {"passed": 0, "failed": 1}, outcomes
+    assert not list(repo.rglob("tests/__pycache__/*.pyc"))  # graders leave no bytecode behind
