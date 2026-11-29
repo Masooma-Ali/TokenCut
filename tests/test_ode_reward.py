@@ -35,8 +35,12 @@ def test_haiku_price_jump_counts_cache_reads_in_the_prompt():
 
 def test_gpt_long_prompt_tier():
     usage = Usage(input_tokens=300_000, output_tokens=1_000)
-    # over 272k: input $4, output $15 -> 1.2 + 0.015 = $1.215
-    assert request_cost(A.GPT, usage) == pytest.approx(1.215)
+    # over 272k: write $5 (1.25 x $4; new tokens are priced as cache writes, see reward.py),
+    # output $15 -> 1.5 + 0.015 = $1.515
+    assert request_cost(A.GPT, usage) == pytest.approx(1.515)
+    # with the writes reported, the rest of the input is at the plain long-prompt input price
+    reported = Usage(input_tokens=100_000, cache_write_tokens=200_000, output_tokens=1_000)
+    assert request_cost(A.GPT, reported) == pytest.approx(0.4 + 1.0 + 0.015)
 
 
 def test_task_cost_sums_requests_and_handles_a_model_switch():

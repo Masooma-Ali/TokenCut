@@ -220,7 +220,7 @@ function setup(sys) {
       row("GPT model prefixes", esc((R.gpt_prefixes || []).join(", ")))),
     card("Trimming settings", row("mode / base tier", `${esc(G.mode)} / ${esc(G.tier)}`) +
       row("min tokens to trim", fmt(G.min_trim_tokens)) + row("cache events", onoff(G.cache_events)) +
-      row("cache TTL", fmt(G.cache_ttl_s) + " s") + row("task masking", onoff(G.task_masking)) +
+      row("cache TTL (Claude / GPT)", `${fmt(G.cache_ttl_s)} s / ${fmt(G.gpt_cache_ttl_s)} s`) + row("task masking", onoff(G.task_masking)) +
       row("lazy tools / prune tools / CCR", `${onoff(G.lazy_tools)} ${onoff(G.prune_tools)} ${onoff(G.ccr)}`) +
       row("system note / task briefs", `${onoff(G.system_note)} ${onoff(G.prompt_brief)}`) +
       row("key required", onoff(G.key_required)) + row("capture (private data)", onoff(G.capture)) +
