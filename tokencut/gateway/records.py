@@ -161,6 +161,7 @@ class RequestLog:
         self.log_dir = log_dir
         self.capture = capture
         self.recent: deque[dict] = deque(maxlen=RECENT_RECORDS)
+        self.inspect = None  # InspectStore when TOKENCUT_INSPECT=1: full bodies, RAM only
 
     def add(self, record: dict) -> None:
         self.recent.append(record)
@@ -255,6 +256,8 @@ class RequestLog:
         for r in list(self.recent)[-limit:][::-1]:
             trim = (r.get("analysis") or {}).get("trim") or {}
             feed.append({
+                "id": r.get("id"),
+                "inspectable": self.inspect is not None and r.get("id") in self.inspect,
                 "ts": r["ts"],
                 "route": r.get("route") or r["provider"],
                 "model": (r.get("analysis") or {}).get("model", ""),

@@ -67,7 +67,7 @@ def gateway(config) -> dict:
             "brief_threshold": config.trim.brief_threshold,
             "key_required": bool(config.client_key),
             "log_dir": str(config.log_dir) if config.log_dir else None,
-            "capture": config.capture}
+            "capture": config.capture, "inspect": config.inspect}
 
 
 def routing(config) -> dict:
