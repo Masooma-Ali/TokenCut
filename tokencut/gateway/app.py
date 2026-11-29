@@ -224,6 +224,8 @@ def create_app(
     @app.get("/tokencut/stats")
     async def stats() -> dict:
         summary = request_log.summary()
+        summary["totals"] = {"since_start": request_log.since_start.as_dict(),
+                             "all_time": request_log.all_time.as_dict()}
         if chooser is not None:
             summary["ode_choices"] = chooser.summary()
         return summary

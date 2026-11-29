@@ -23,6 +23,7 @@ from tokencut.gateway.media import adjust_images, split_pdfs, with_media_tokens
 from tokencut.gateway.note import add_system_note
 from tokencut.gateway.panel import request_extras
 from tokencut.gateway.session import SessionStore
+from tokencut.gateway.totals import Totals
 from tokencut.gateway.trimmer import TrimConfig, trim_request
 from tokencut.gateway.virtual import VirtualConfig, finish_tools, offers_tools, resolve
 
@@ -162,9 +163,20 @@ class RequestLog:
         self.capture = capture
         self.recent: deque[dict] = deque(maxlen=RECENT_RECORDS)
         self.inspect = None  # InspectStore when TOKENCUT_INSPECT=1: full bodies, RAM only
+        # Totals that the window above does not cap: this process only, and all time (read back
+        # from the numbers-only logs at start, so a restart does not lose them).
+        self.since_start = Totals()
+        self.all_time = Totals()
+        if log_dir is not None and log_dir.is_dir():
+            started = time.perf_counter()
+            n = self.all_time.load_dir(log_dir)
+            log.info("panel totals: %d earlier requests read from %s in %.2f s", n, log_dir,
+                     time.perf_counter() - started)
 
     def add(self, record: dict) -> None:
         self.recent.append(record)
+        self.since_start.add(record)
+        self.all_time.add(record)
         if self.log_dir is None:
             return
         self.log_dir.mkdir(parents=True, exist_ok=True)
