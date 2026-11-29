@@ -64,9 +64,12 @@ def apply_usage(provider: str, event: object, usage: Usage) -> None:
     elif provider == "openai":
         data = event.get("usage")
         if isinstance(data, dict):
-            cached = _int((data.get("prompt_tokens_details") or {}).get("cached_tokens"))
+            details = data.get("prompt_tokens_details") or {}
+            cached = _int(details.get("cached_tokens"))
+            written = _int(details.get("cache_write_tokens"))  # GPT-5.6 and later, billed 1.25x
             usage.cache_read_tokens = cached
-            usage.input_tokens = max(0, _int(data.get("prompt_tokens")) - cached)
+            usage.cache_write_tokens = written
+            usage.input_tokens = max(0, _int(data.get("prompt_tokens")) - cached - written)
             usage.output_tokens = _int(data.get("completion_tokens"))
     elif provider == "gemini":
         data = event.get("usageMetadata")

@@ -1,0 +1,727 @@
+[
+ {
+  "session": "stepd_p1/sympy__sympy-18698/A",
+  "billed_units": 418972,
+  "modeled_no_trim": 306097,
+  "old": {
+   "requests": 37,
+   "masked_results": 6,
+   "tokens_removed_by_masking": 3702,
+   "cache_events": {},
+   "sent_tokens": 1402836,
+   "original_tokens": 1491684,
+   "modeled_cost": 307095,
+   "peak_tokens": 52450
+  },
+  "new": {
+   "requests": 37,
+   "masked_results": 6,
+   "tokens_removed_by_masking": 3702,
+   "cache_events": {},
+   "sent_tokens": 1402836,
+   "original_tokens": 1491684,
+   "modeled_cost": 307095,
+   "peak_tokens": 52450
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-18835/A",
+  "billed_units": 295254,
+  "modeled_no_trim": 286035,
+  "old": {
+   "requests": 36,
+   "masked_results": 3,
+   "tokens_removed_by_masking": 1513,
+   "cache_events": {},
+   "sent_tokens": 1297006,
+   "original_tokens": 1331805,
+   "modeled_cost": 288931,
+   "peak_tokens": 46668
+  },
+  "new": {
+   "requests": 36,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1331805,
+   "original_tokens": 1331805,
+   "modeled_cost": 286035,
+   "peak_tokens": 46668
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-19007/A",
+  "billed_units": 206927,
+  "modeled_no_trim": 236950,
+  "old": {
+   "requests": 28,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 961665,
+   "original_tokens": 961665,
+   "modeled_cost": 236950,
+   "peak_tokens": 46211
+  },
+  "new": {
+   "requests": 28,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 961665,
+   "original_tokens": 961665,
+   "modeled_cost": 236950,
+   "peak_tokens": 46211
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-19254/A",
+  "billed_units": 639147,
+  "modeled_no_trim": 729110,
+  "old": {
+   "requests": 46,
+   "masked_results": 14,
+   "tokens_removed_by_masking": 8358,
+   "cache_events": {},
+   "sent_tokens": 1857650,
+   "original_tokens": 1947550,
+   "modeled_cost": 758141,
+   "peak_tokens": 80510
+  },
+  "new": {
+   "requests": 46,
+   "masked_results": 14,
+   "tokens_removed_by_masking": 8350,
+   "cache_events": {},
+   "sent_tokens": 1930850,
+   "original_tokens": 1947550,
+   "modeled_cost": 767079,
+   "peak_tokens": 80510
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-20049/A",
+  "billed_units": 208066,
+  "modeled_no_trim": 227414,
+  "old": {
+   "requests": 22,
+   "masked_results": 5,
+   "tokens_removed_by_masking": 3265,
+   "cache_events": {},
+   "sent_tokens": 808569,
+   "original_tokens": 844484,
+   "modeled_cost": 232180,
+   "peak_tokens": 48693
+  },
+  "new": {
+   "requests": 22,
+   "masked_results": 5,
+   "tokens_removed_by_masking": 3265,
+   "cache_events": {},
+   "sent_tokens": 808569,
+   "original_tokens": 844484,
+   "modeled_cost": 232180,
+   "peak_tokens": 48693
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-20154/A",
+  "billed_units": 213321,
+  "modeled_no_trim": 237914,
+  "old": {
+   "requests": 27,
+   "masked_results": 4,
+   "tokens_removed_by_masking": 3945,
+   "cache_events": {},
+   "sent_tokens": 955465,
+   "original_tokens": 1022530,
+   "modeled_cost": 232767,
+   "peak_tokens": 48267
+  },
+  "new": {
+   "requests": 27,
+   "masked_results": 4,
+   "tokens_removed_by_masking": 3945,
+   "cache_events": {},
+   "sent_tokens": 955465,
+   "original_tokens": 1022530,
+   "modeled_cost": 232767,
+   "peak_tokens": 48267
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-20212/A",
+  "billed_units": 177779,
+  "modeled_no_trim": 209789,
+  "old": {
+   "requests": 22,
+   "masked_results": 3,
+   "tokens_removed_by_masking": 2557,
+   "cache_events": {},
+   "sent_tokens": 786736,
+   "original_tokens": 819977,
+   "modeled_cost": 212251,
+   "peak_tokens": 45791
+  },
+  "new": {
+   "requests": 22,
+   "masked_results": 3,
+   "tokens_removed_by_masking": 2557,
+   "cache_events": {},
+   "sent_tokens": 786736,
+   "original_tokens": 819977,
+   "modeled_cost": 212251,
+   "peak_tokens": 45791
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-20322/A",
+  "billed_units": 525294,
+  "modeled_no_trim": 428472,
+  "old": {
+   "requests": 64,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 2605954,
+   "original_tokens": 2605954,
+   "modeled_cost": 428472,
+   "peak_tokens": 54853
+  },
+  "new": {
+   "requests": 64,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 2605954,
+   "original_tokens": 2605954,
+   "modeled_cost": 428472,
+   "peak_tokens": 54853
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-20442/A",
+  "billed_units": 125384,
+  "modeled_no_trim": 169923,
+  "old": {
+   "requests": 16,
+   "masked_results": 2,
+   "tokens_removed_by_masking": 2254,
+   "cache_events": {},
+   "sent_tokens": 518884,
+   "original_tokens": 539170,
+   "modeled_cost": 170095,
+   "peak_tokens": 42964
+  },
+  "new": {
+   "requests": 16,
+   "masked_results": 2,
+   "tokens_removed_by_masking": 2254,
+   "cache_events": {},
+   "sent_tokens": 518884,
+   "original_tokens": 539170,
+   "modeled_cost": 170095,
+   "peak_tokens": 42964
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-20590/A",
+  "billed_units": 232052,
+  "modeled_no_trim": 248917,
+  "old": {
+   "requests": 31,
+   "masked_results": 3,
+   "tokens_removed_by_masking": 1781,
+   "cache_events": {},
+   "sent_tokens": 1079708,
+   "original_tokens": 1118890,
+   "modeled_cost": 245571,
+   "peak_tokens": 46863
+  },
+  "new": {
+   "requests": 31,
+   "masked_results": 3,
+   "tokens_removed_by_masking": 1781,
+   "cache_events": {},
+   "sent_tokens": 1079708,
+   "original_tokens": 1118890,
+   "modeled_cost": 245571,
+   "peak_tokens": 46863
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-20639/A",
+  "billed_units": 159826,
+  "modeled_no_trim": 191728,
+  "old": {
+   "requests": 21,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 736803,
+   "original_tokens": 736803,
+   "modeled_cost": 191728,
+   "peak_tokens": 43338
+  },
+  "new": {
+   "requests": 21,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 736803,
+   "original_tokens": 736803,
+   "modeled_cost": 191728,
+   "peak_tokens": 43338
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-21055/A",
+  "billed_units": 157655,
+  "modeled_no_trim": 192360,
+  "old": {
+   "requests": 19,
+   "masked_results": 3,
+   "tokens_removed_by_masking": 2462,
+   "cache_events": {},
+   "sent_tokens": 691665,
+   "original_tokens": 711361,
+   "modeled_cost": 197759,
+   "peak_tokens": 45238
+  },
+  "new": {
+   "requests": 19,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 711361,
+   "original_tokens": 711361,
+   "modeled_cost": 192360,
+   "peak_tokens": 45238
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-21171/A",
+  "billed_units": 237562,
+  "modeled_no_trim": 258754,
+  "old": {
+   "requests": 29,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1135398,
+   "original_tokens": 1135398,
+   "modeled_cost": 258754,
+   "peak_tokens": 49166
+  },
+  "new": {
+   "requests": 29,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1135398,
+   "original_tokens": 1135398,
+   "modeled_cost": 258754,
+   "peak_tokens": 49166
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-21379/A",
+  "billed_units": 284996,
+  "modeled_no_trim": 275705,
+  "old": {
+   "requests": 30,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1250389,
+   "original_tokens": 1250389,
+   "modeled_cost": 275705,
+   "peak_tokens": 52058
+  },
+  "new": {
+   "requests": 30,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1250389,
+   "original_tokens": 1250389,
+   "modeled_cost": 275705,
+   "peak_tokens": 52058
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-21612/A",
+  "billed_units": 359824,
+  "modeled_no_trim": 324937,
+  "old": {
+   "requests": 41,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1692906,
+   "original_tokens": 1692906,
+   "modeled_cost": 324937,
+   "peak_tokens": 52350
+  },
+  "new": {
+   "requests": 41,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1692906,
+   "original_tokens": 1692906,
+   "modeled_cost": 324937,
+   "peak_tokens": 52350
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-21614/A",
+  "billed_units": 175163,
+  "modeled_no_trim": 214246,
+  "old": {
+   "requests": 28,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 863144,
+   "original_tokens": 863144,
+   "modeled_cost": 214246,
+   "peak_tokens": 42847
+  },
+  "new": {
+   "requests": 28,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 863144,
+   "original_tokens": 863144,
+   "modeled_cost": 214246,
+   "peak_tokens": 42847
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-21627/A",
+  "billed_units": 406899,
+  "modeled_no_trim": 360358,
+  "old": {
+   "requests": 50,
+   "masked_results": 2,
+   "tokens_removed_by_masking": 1288,
+   "cache_events": {},
+   "sent_tokens": 1971953,
+   "original_tokens": 2022185,
+   "modeled_cost": 356601,
+   "peak_tokens": 52864
+  },
+  "new": {
+   "requests": 50,
+   "masked_results": 2,
+   "tokens_removed_by_masking": 1288,
+   "cache_events": {},
+   "sent_tokens": 1971953,
+   "original_tokens": 2022185,
+   "modeled_cost": 356601,
+   "peak_tokens": 52864
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-21847/A",
+  "billed_units": 160027,
+  "modeled_no_trim": 198240,
+  "old": {
+   "requests": 20,
+   "masked_results": 5,
+   "tokens_removed_by_masking": 4871,
+   "cache_events": {},
+   "sent_tokens": 694816,
+   "original_tokens": 731188,
+   "modeled_cost": 203954,
+   "peak_tokens": 46197
+  },
+  "new": {
+   "requests": 20,
+   "masked_results": 2,
+   "tokens_removed_by_masking": 2663,
+   "cache_events": {},
+   "sent_tokens": 699232,
+   "original_tokens": 731188,
+   "modeled_cost": 197265,
+   "peak_tokens": 46197
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-22005/A",
+  "billed_units": 275345,
+  "modeled_no_trim": 279526,
+  "old": {
+   "requests": 33,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1280803,
+   "original_tokens": 1280803,
+   "modeled_cost": 279526,
+   "peak_tokens": 48868
+  },
+  "new": {
+   "requests": 33,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1280803,
+   "original_tokens": 1280803,
+   "modeled_cost": 279526,
+   "peak_tokens": 48868
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-22714/A",
+  "billed_units": 191269,
+  "modeled_no_trim": 215084,
+  "old": {
+   "requests": 24,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 855799,
+   "original_tokens": 855799,
+   "modeled_cost": 215084,
+   "peak_tokens": 45817
+  },
+  "new": {
+   "requests": 24,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 855799,
+   "original_tokens": 855799,
+   "modeled_cost": 215084,
+   "peak_tokens": 45817
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-22840/A",
+  "billed_units": 303114,
+  "modeled_no_trim": 296364,
+  "old": {
+   "requests": 40,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1538952,
+   "original_tokens": 1538952,
+   "modeled_cost": 296364,
+   "peak_tokens": 49663
+  },
+  "new": {
+   "requests": 40,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1538952,
+   "original_tokens": 1538952,
+   "modeled_cost": 296364,
+   "peak_tokens": 49663
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-23117/A",
+  "billed_units": 130224,
+  "modeled_no_trim": 173057,
+  "old": {
+   "requests": 16,
+   "masked_results": 3,
+   "tokens_removed_by_masking": 1494,
+   "cache_events": {},
+   "sent_tokens": 559525,
+   "original_tokens": 574465,
+   "modeled_cost": 173357,
+   "peak_tokens": 43023
+  },
+  "new": {
+   "requests": 16,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 574465,
+   "original_tokens": 574465,
+   "modeled_cost": 173057,
+   "peak_tokens": 43023
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-23191/A",
+  "billed_units": 392894,
+  "modeled_no_trim": 351843,
+  "old": {
+   "requests": 43,
+   "masked_results": 9,
+   "tokens_removed_by_masking": 4445,
+   "cache_events": {},
+   "sent_tokens": 1808302,
+   "original_tokens": 1817192,
+   "modeled_cost": 390493,
+   "peak_tokens": 54367
+  },
+  "new": {
+   "requests": 43,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1817192,
+   "original_tokens": 1817192,
+   "modeled_cost": 351843,
+   "peak_tokens": 54367
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-23262/A",
+  "billed_units": 219166,
+  "modeled_no_trim": 236963,
+  "old": {
+   "requests": 30,
+   "masked_results": 3,
+   "tokens_removed_by_masking": 1107,
+   "cache_events": {},
+   "sent_tokens": 1071078,
+   "original_tokens": 1092111,
+   "modeled_cost": 240556,
+   "peak_tokens": 45953
+  },
+  "new": {
+   "requests": 30,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 1092111,
+   "original_tokens": 1092111,
+   "modeled_cost": 236963,
+   "peak_tokens": 45953
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-24066/A",
+  "billed_units": 137454,
+  "modeled_no_trim": 178161,
+  "old": {
+   "requests": 18,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 611017,
+   "original_tokens": 611017,
+   "modeled_cost": 178161,
+   "peak_tokens": 42309
+  },
+  "new": {
+   "requests": 18,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 611017,
+   "original_tokens": 611017,
+   "modeled_cost": 178161,
+   "peak_tokens": 42309
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-24102/A",
+  "billed_units": 119181,
+  "modeled_no_trim": 167578,
+  "old": {
+   "requests": 15,
+   "masked_results": 4,
+   "tokens_removed_by_masking": 2744,
+   "cache_events": {},
+   "sent_tokens": 483825,
+   "original_tokens": 505777,
+   "modeled_cost": 167537,
+   "peak_tokens": 43140
+  },
+  "new": {
+   "requests": 15,
+   "masked_results": 4,
+   "tokens_removed_by_masking": 2744,
+   "cache_events": {},
+   "sent_tokens": 483825,
+   "original_tokens": 505777,
+   "modeled_cost": 167537,
+   "peak_tokens": 43140
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-24152/A",
+  "billed_units": 147017,
+  "modeled_no_trim": 192711,
+  "old": {
+   "requests": 20,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 665904,
+   "original_tokens": 665904,
+   "modeled_cost": 192711,
+   "peak_tokens": 43626
+  },
+  "new": {
+   "requests": 20,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 665904,
+   "original_tokens": 665904,
+   "modeled_cost": 192711,
+   "peak_tokens": 43626
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-24213/A",
+  "billed_units": 113236,
+  "modeled_no_trim": 161234,
+  "old": {
+   "requests": 14,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 480013,
+   "original_tokens": 480013,
+   "modeled_cost": 161234,
+   "peak_tokens": 42297
+  },
+  "new": {
+   "requests": 14,
+   "masked_results": 0,
+   "tokens_removed_by_masking": 0,
+   "cache_events": {},
+   "sent_tokens": 480013,
+   "original_tokens": 480013,
+   "modeled_cost": 161234,
+   "peak_tokens": 42297
+  }
+ },
+ {
+  "session": "stepd_p1/sympy__sympy-24909/A",
+  "billed_units": 244322,
+  "modeled_no_trim": 193757,
+  "old": {
+   "requests": 19,
+   "masked_results": 4,
+   "tokens_removed_by_masking": 3028,
+   "cache_events": {},
+   "sent_tokens": 652785,
+   "original_tokens": 686093,
+   "modeled_cost": 196098,
+   "peak_tokens": 44840
+  },
+  "new": {
+   "requests": 19,
+   "masked_results": 4,
+   "tokens_removed_by_masking": 3028,
+   "cache_events": {},
+   "sent_tokens": 652785,
+   "original_tokens": 686093,
+   "modeled_cost": 196098,
+   "peak_tokens": 44840
+  }
+ }
+]

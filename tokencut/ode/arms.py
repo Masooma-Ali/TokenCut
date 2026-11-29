@@ -1,8 +1,15 @@
 """ODE's options ("arms"): 4 models x 2 trim levels, with their prices and context windows.
 
-Prices are list prices in USD per million tokens, checked on 2026-11-24 against
+Prices are API list prices in USD per million tokens (what an API-credit customer pays, not
+a subscription plan's usage limits), checked on 2026-11-24 and again on 2026-11-29 against
   Anthropic: https://platform.claude.com/docs/en/about-claude/pricing
+             https://platform.claude.com/docs/en/build-with-claude/prompt-caching
   OpenAI:    https://developers.openai.com/api/docs/models/gpt-6.1-sol
+             https://developers.openai.com/api/docs/guides/prompt-caching
+Cache: Claude reads cost 0.1x (Haiku) or 0.05x (Sonnet, Opus) of input; writes 1.25x (5-minute
+cache) or 2x (1-hour cache). OpenAI (GPT-5.6 and later, so all GPT-6): writes 1.25x for the default
+30-minute lifetime (2.5x for the optional 12-hour one), reads 0.05x (Sol, Terra) or 0.1x (Astra,
+Luna). The 2026-11-24 version of this table had no OpenAI write premium; that was out of date.
 Two prices depend on the size of the request (each request is priced on its own):
   - Claude Haiku 5.5: a prompt over 100,000 tokens (input + cache reads + cache writes) pays the
     higher row for every token of that request;
@@ -72,13 +79,23 @@ SONNET = Model(
 OPUS = Model(
     "opus", "claude-opus-5-5", "anthropic", 1_000_000,
     Price(4.00, 5.00, 8.00, 0.20, 20.00))
-# OpenAI bills no cache-write premium: tokens written to its cache cost the normal input price.
+# OpenAI writes cost 1.25x input (default 30-minute lifetime); the 1-hour column is the same
+# number because the 30-minute lifetime is the only one the gateway asks for. The long-prompt
+# write price (4.00 x 1.25) follows the same rule; it is not listed separately in what was read.
 GPT = Model(
     "gpt", "gpt-6.1-sol", "openai", 922_000,
-    Price(2.00, 2.00, 2.00, 0.10, 10.00),
-    long_price=Price(4.00, 4.00, 4.00, 0.20, 15.00), long_threshold=272_000,
+    Price(2.00, 2.50, 2.50, 0.10, 10.00),
+    long_price=Price(4.00, 5.00, 5.00, 0.20, 15.00), long_threshold=272_000,
     effort="medium")
 MODELS = (HAIKU, SONNET, OPUS, GPT)
+
+# Priced, but not arms (the prior has no arm for them): models agents can still call, e.g. the
+# ChatGPT models `tokencut setup` offers. 1,050,000 context less 128,000 output = 922,000 input.
+# Terra / Luna / Astra write prices are 1.25x input (rule above), not read off a price page.
+GPT_TERRA = Model("terra", "gpt-6.1-terra", "openai", 922_000, Price(1.00, 1.25, 1.25, 0.05, 5.00))
+GPT_ASTRA = Model("astra", "gpt-6-astra", "openai", 922_000, Price(10.00, 12.50, 12.50, 1.00, 50.00))
+GPT_LUNA = Model("luna", "gpt-6-luna", "openai", 922_000, Price(0.10, 0.125, 0.125, 0.01, 0.50))
+PRICED_ONLY = (GPT_TERRA, GPT_ASTRA, GPT_LUNA)
 
 
 @dataclass(frozen=True)

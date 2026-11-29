@@ -1,0 +1,62 @@
+stepd_p1/sympy__sympy-18698/A: masks old 6 new 6, cost old 307095 new 307095 (none 306097, billed 418972)
+stepd_p1/sympy__sympy-18835/A: masks old 3 new 0, cost old 288931 new 286035 (none 286035, billed 295254)
+stepd_p1/sympy__sympy-19007/A: masks old 0 new 0, cost old 236950 new 236950 (none 236950, billed 206927)
+stepd_p1/sympy__sympy-19254/A: masks old 14 new 14, cost old 758141 new 767079 (none 729110, billed 639147)
+stepd_p1/sympy__sympy-20049/A: masks old 5 new 5, cost old 232180 new 232180 (none 227414, billed 208066)
+stepd_p1/sympy__sympy-20154/A: masks old 4 new 4, cost old 232767 new 232767 (none 237914, billed 213321)
+stepd_p1/sympy__sympy-20212/A: masks old 3 new 3, cost old 212251 new 212251 (none 209789, billed 177779)
+stepd_p1/sympy__sympy-20322/A: masks old 0 new 0, cost old 428472 new 428472 (none 428472, billed 525294)
+stepd_p1/sympy__sympy-20442/A: masks old 2 new 2, cost old 170095 new 170095 (none 169923, billed 125384)
+stepd_p1/sympy__sympy-20590/A: masks old 3 new 3, cost old 245571 new 245571 (none 248917, billed 232052)
+stepd_p1/sympy__sympy-20639/A: masks old 0 new 0, cost old 191728 new 191728 (none 191728, billed 159826)
+stepd_p1/sympy__sympy-21055/A: masks old 3 new 0, cost old 197759 new 192360 (none 192360, billed 157655)
+stepd_p1/sympy__sympy-21171/A: masks old 0 new 0, cost old 258754 new 258754 (none 258754, billed 237562)
+stepd_p1/sympy__sympy-21379/A: masks old 0 new 0, cost old 275705 new 275705 (none 275705, billed 284996)
+stepd_p1/sympy__sympy-21612/A: masks old 0 new 0, cost old 324937 new 324937 (none 324937, billed 359824)
+stepd_p1/sympy__sympy-21614/A: masks old 0 new 0, cost old 214246 new 214246 (none 214246, billed 175163)
+stepd_p1/sympy__sympy-21627/A: masks old 2 new 2, cost old 356601 new 356601 (none 360358, billed 406899)
+stepd_p1/sympy__sympy-21847/A: masks old 5 new 2, cost old 203954 new 197265 (none 198240, billed 160027)
+stepd_p1/sympy__sympy-22005/A: masks old 0 new 0, cost old 279526 new 279526 (none 279526, billed 275345)
+stepd_p1/sympy__sympy-22714/A: masks old 0 new 0, cost old 215084 new 215084 (none 215084, billed 191269)
+stepd_p1/sympy__sympy-22840/A: masks old 0 new 0, cost old 296364 new 296364 (none 296364, billed 303114)
+stepd_p1/sympy__sympy-23117/A: masks old 3 new 0, cost old 173357 new 173057 (none 173057, billed 130224)
+stepd_p1/sympy__sympy-23191/A: masks old 9 new 0, cost old 390493 new 351843 (none 351843, billed 392894)
+stepd_p1/sympy__sympy-23262/A: masks old 3 new 0, cost old 240556 new 236963 (none 236963, billed 219166)
+stepd_p1/sympy__sympy-24066/A: masks old 0 new 0, cost old 178161 new 178161 (none 178161, billed 137454)
+stepd_p1/sympy__sympy-24102/A: masks old 4 new 4, cost old 167537 new 167537 (none 167578, billed 119181)
+stepd_p1/sympy__sympy-24152/A: masks old 0 new 0, cost old 192711 new 192711 (none 192711, billed 147017)
+stepd_p1/sympy__sympy-24213/A: masks old 0 new 0, cost old 161234 new 161234 (none 161234, billed 113236)
+stepd_p1/sympy__sympy-24909/A: masks old 4 new 4, cost old 196098 new 196098 (none 193757, billed 244322)
+{
+ "sessions": 29,
+ "seconds": 599,
+ "bill_over_model_median": 0.6,
+ "bill_over_model_min_max": [
+  0.47,
+  0.91
+ ],
+ "old": {
+  "masked_results": 73,
+  "tokens_removed_by_masking": 48814,
+  "modeled_cost": 7627258,
+  "sessions_with_a_mask": 16,
+  "cache_events": {
+   "model_switch": 0,
+   "cache_expired": 0,
+   "context_full": 0
+  }
+ },
+ "new": {
+  "masked_results": 49,
+  "tokens_removed_by_masking": 35577,
+  "modeled_cost": 7578669,
+  "sessions_with_a_mask": 11,
+  "cache_events": {
+   "model_switch": 0,
+   "cache_expired": 0,
+   "context_full": 0
+  }
+ },
+ "modeled_no_trim": 7543227,
+ "peak_tokens_max": 80510
+}

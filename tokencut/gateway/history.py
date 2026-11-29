@@ -51,14 +51,45 @@ DEFAULT_CORE_TOOLS = (
     "mcp__tokencut__repo_map", "mcp__tokencut__find_code", "mcp__tokencut__symbol",
 )
 _ONE_HOUR_TTL = re.compile(r'"ttl"\s*:\s*"1h"')
-# Provider prices relative to uncached input (Anthropic): a cache read ~0.1x, a write ~1.25x.
+# Fallback prices relative to uncached input (Anthropic, 5-minute cache): read 0.1x, write 1.25x.
 CACHE_READ_PRICE = 0.1
 CACHE_WRITE_PRICE = 1.25
 
 
+def cache_price_ratios(model: str, ttl_seconds: int) -> tuple[float, float]:
+    """(cache read, cache write) price relative to uncached input for this model and cache TTL.
+
+    From the price table in tokencut/ode/arms.py (list prices, checked 2026-11-24): Claude reads
+    cost 0.1x and writes 1.25x (5-minute cache) or 2x (1-hour cache); GPT reads cost 0.05x and
+    writes the normal input price. An unknown model keeps the Anthropic 5-minute pair."""
+    from tokencut.ode.reward import model_for  # local: only the price table is needed here
+
+    try:
+        m = model_for(model)
+    except ValueError:
+        return CACHE_READ_PRICE, CACHE_WRITE_PRICE
+    p = m.price
+    return (round(p.cache_read / p.input, 4),
+            round(p.cache_write("1h" if ttl_seconds > 300 else "5m") / p.input, 4))
+
+
+def _is_openai_model(model: str) -> bool:
+    return bool(model) and model.startswith(("gpt-", "o1", "o3", "o4", "chatgpt"))
+
+
+def _ttl_seconds(body: dict, config, model: str = "") -> int:
+    """Cache lifetime of this request. OpenAI (GPT-6): 30 minutes by default; Claude: 1 hour if the
+    system prompt asks for it (Claude Code's marker stays in the body when ODE sends the task to
+    a GPT model, so it must not count there), else 5 minutes."""
+    if _is_openai_model(model or str(body.get("model", ""))):
+        return config.gpt_cache_ttl_seconds
+    return 3600 if _ONE_HOUR_TTL.search(json.dumps(body.get("system", ""))) else config.cache_ttl_seconds
+
+
 @dataclass
 class CacheEventConfig:
-    cache_ttl_seconds: int = 300  # provider default; requests marked ttl "1h" use 3600
+    cache_ttl_seconds: int = 300  # Anthropic default; requests marked ttl "1h" use 3600
+    gpt_cache_ttl_seconds: int = 1800  # OpenAI GPT-6 default lifetime (30 minutes; may live longer)
     compact_at_tokens: int = 110_000  # proxy tokens (~165k Claude tokens): context nearly full
     compact_growth_tokens: int = 20_000  # re-trigger "nearly full" only after this much growth
     history_min_tokens: int = 200  # older results smaller than this are left alone
@@ -76,7 +107,7 @@ def detect_event(state: ConversationState | None, model: str, now: float, total_
                  body: dict, config: CacheEventConfig) -> str | None:
     if state is None:
         return None  # first time we see this conversation: its cache may still be valid
-    ttl = 3600 if _ONE_HOUR_TTL.search(json.dumps(body.get("system", ""))) else config.cache_ttl_seconds
+    ttl = _ttl_seconds(body, config, model)
     if model and state.model and model != state.model:
         # Each model has its own cache: only a model not used here within the TTL starts cold.
         seen = dict(state.model_seen)
@@ -240,7 +271,9 @@ def _real_user_positions(segments: list[Segment]) -> list[int]:
 
 def _task_replacements(segments: list[Segment], state: ConversationState,
                        config: CacheEventConfig, task_start: int,
-                       ccr: bool = False) -> dict[str, tuple[str, str]]:
+                       ccr: bool = False,
+                       prices: tuple[float, float] = (CACHE_READ_PRICE, CACHE_WRITE_PRICE),
+                       ) -> dict[str, tuple[str, str]]:
     """fingerprint -> (note, "task_masked") for large tool results before `task_start`.
 
     Masking changes cached history, so the request is re-cached from the first masked
@@ -280,7 +313,8 @@ def _task_replacements(segments: list[Segment], state: ConversationState,
     # A masked result is not re-sent for the rest of the session. Its length is unknown, so a
     # session that already lasted N requests is assumed to last about N more (with a floor).
     expected = max(config.task_min_expected_requests, state.requests)
-    if CACHE_READ_PRICE * removed * expected < (CACHE_WRITE_PRICE - CACHE_READ_PRICE) * rewrite:
+    read, write = prices
+    if read * removed * expected < (write - read) * rewrite:
         return {}  # the one-time cache rewrite would cost more than it saves
     for _, info in candidates.values():
         if info.path:
@@ -382,8 +416,9 @@ def trim_with_cache_events(provider: str, model: str, body: dict, segments: list
         elif (events_config.task_masking and not first_sight and user_positions
               and len(user_positions) > state.user_turns):
             # R10: the user started a new task; its own outputs are still to come.
-            decided = _task_replacements(segments, state, events_config, user_positions[-1],
-                                         config.ccr)
+            decided = _task_replacements(
+                segments, state, events_config, user_positions[-1], config.ccr,
+                cache_price_ratios(model, _ttl_seconds(body, events_config, model)))
             for fp, (text, _) in decided.items():
                 state.pinned[fp] = text
         else:
