@@ -140,6 +140,7 @@ agent ──► TokenCut gateway (python -m tokencut.gateway, 127.0.0.1:8787) �
 | `TOKENCUT_MIN_TRIM_TOKENS` | `2000` | smaller tool results are never trimmed (use `300` on the tiny playground repo) |
 | `TOKENCUT_CACHE_EVENTS` | `1` | `0` disables history re-trimming at cache events |
 | `TOKENCUT_CACHE_TTL` | `300` | idle seconds after which the cache counts as expired (requests marked `"ttl": "1h"` use 3600 — Claude Code appears to use this) |
+| `TOKENCUT_GPT_CACHE_TTL` | `1800` | cache lifetime (seconds) assumed for GPT models: OpenAI GPT-6 default is 30 minutes; GPT models ignore the Claude `"ttl":"1h"` marker |
 | `TOKENCUT_PRUNE_TOOLS` | off | `1` = at cache events keep only tools used so far + core tools |
 | `TOKENCUT_CORE_TOOLS` | Claude Code / Gemini CLI basics | comma-separated tools always kept when pruning |
 | `TOKENCUT_TASK_MASK` | **on** (P1) | at a new user task, mask earlier tasks' large outputs if the cache rewrite pays off (R10); `0` = off |
