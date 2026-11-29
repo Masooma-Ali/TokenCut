@@ -19,7 +19,7 @@ from dataclasses import fields
 
 from tokencut.gateway.usage import Usage
 from tokencut.ode import settings
-from tokencut.ode.arms import MODELS, Model, Price
+from tokencut.ode.arms import MODELS, PRICED_ONLY, Model, Price
 
 LAMBDA = settings.LAMBDA  # 0.4: OrcaRouter's cost weight on a [0,1]-clipped cost (settings.py)
 # Used only when the usage does not split cache writes by lifetime (usage.py reads the split
@@ -31,7 +31,13 @@ DEFAULT_CACHE_TTL = "1h"
 # Claude Code sent some side requests to Claude Sonnet 5). Same price page and date as arms.py.
 SIDE_MODELS = (
     Model("sonnet5", "claude-sonnet-5", "anthropic", 1_000_000, Price(2.00, 2.50, 4.00, 0.20, 10.00)),
+    *PRICED_ONLY,
 )
+# The ChatGPT route (LiteLLM) reports no cache writes (seen live), while GPT-6 bills the new part
+# of a prompt that is written to the cache at 1.25x. With no write count reported, the new
+# prompt tokens of an OpenAI model are priced as writes: the API-credit cost of an agent loop,
+# where every turn appends text that is cached. Reported writes are used as given.
+OPENAI_NEW_TOKENS_ARE_WRITES = True
 
 
 def model_for(model_id: str) -> Model:
@@ -64,7 +70,10 @@ def request_cost(model: Model, usage: Usage, ttl: str = DEFAULT_CACHE_TTL) -> fl
             + usage.cache_write_1h_tokens * p.cache_write_1h
     else:
         writes = usage.cache_write_tokens * p.cache_write(ttl)
-    return (usage.input_tokens * p.input + usage.cache_read_tokens * p.cache_read
+    fresh = usage.input_tokens
+    if OPENAI_NEW_TOKENS_ARE_WRITES and model.provider == "openai" and not usage.cache_write_tokens:
+        writes, fresh = fresh * p.cache_write(ttl), 0
+    return (fresh * p.input + usage.cache_read_tokens * p.cache_read
             + writes + usage.output_tokens * p.output) / 1e6
 
 

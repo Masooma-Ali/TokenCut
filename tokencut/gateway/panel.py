@@ -60,6 +60,7 @@ def gateway(config) -> dict:
     return {"mode": config.mode, "tier": config.trim.tier.value,
             "min_trim_tokens": config.trim.min_tokens, "cache_events": config.cache_events,
             "cache_ttl_s": config.events.cache_ttl_seconds,
+            "gpt_cache_ttl_s": config.events.gpt_cache_ttl_seconds,
             "compact_at_tokens": config.events.compact_at_tokens,
             "prune_tools": config.events.prune_tools, "task_masking": config.events.task_masking,
             "ccr": config.virtual.ccr, "lazy_tools": config.virtual.lazy_tools,

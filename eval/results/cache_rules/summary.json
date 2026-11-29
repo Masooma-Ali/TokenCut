@@ -1,0 +1,33 @@
+{
+ "sessions": 29,
+ "seconds": 599,
+ "bill_over_model_median": 0.6,
+ "bill_over_model_min_max": [
+  0.47,
+  0.91
+ ],
+ "old": {
+  "masked_results": 73,
+  "tokens_removed_by_masking": 48814,
+  "modeled_cost": 7627258,
+  "sessions_with_a_mask": 16,
+  "cache_events": {
+   "model_switch": 0,
+   "cache_expired": 0,
+   "context_full": 0
+  }
+ },
+ "new": {
+  "masked_results": 49,
+  "tokens_removed_by_masking": 35577,
+  "modeled_cost": 7578669,
+  "sessions_with_a_mask": 11,
+  "cache_events": {
+   "model_switch": 0,
+   "cache_expired": 0,
+   "context_full": 0
+  }
+ },
+ "modeled_no_trim": 7543227,
+ "peak_tokens_max": 80510
+}
