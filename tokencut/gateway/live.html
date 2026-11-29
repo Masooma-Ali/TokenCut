@@ -85,6 +85,7 @@
     <span class="sub"><span id="dot" class="dot"></span><span id="status">connecting…</span></span>
     <span class="sub" id="proc"></span>
   </header>
+  <div class="tabs" id="scope" style="margin-top:0"></div>
 
   <section class="grid kpi" id="kpis"></section>
 
@@ -114,7 +115,7 @@
   <div class="card" id="inspect"><div class="muted">Select a request. Needs <code>TOKENCUT_INSPECT=1</code> on the gateway
     (full bodies kept in RAM only, newest 30 requests, never written to disk).</div></div>
 
-  <h3>Latest requests</h3>
+  <h3>Latest requests <span class="muted" style="text-transform:none;letter-spacing:0">— the last 200 only; totals above are not capped</span></h3>
   <div class="tbl"><table>
     <thead><tr><th>Time</th><th>Route</th><th>Model</th><th>ODE arm</th><th>Before</th><th>After</th>
       <th>Removed</th><th>Cache read</th><th>Billed in/out</th><th>Cost</th><th>What was trimmed</th>
@@ -148,21 +149,51 @@ function stack(entries) {
   return `<div class="bar" style="height:12px">${bars}</div><div class="legend">${legend}</div>`;
 }
 
-function kpis(stats, feed) {
+// Which totals the cards show: this gateway process only, or everything in the logs (persistent).
+const SCOPES = [["all_time", "All time (from logs)"], ["since_start", "Since gateway started"]];
+let SCOPE = "all_time";
+try { SCOPE = localStorage.getItem("tc_scope") || SCOPE; } catch (e) { /* no storage: default */ }
+if (!SCOPES.some(([k]) => k === SCOPE)) SCOPE = "all_time";
+
+// The numbers the cards need, from the chosen totals (not capped by the recent-requests window).
+function scoped(stats) {
+  const t = (stats.totals || {})[SCOPE] || {};
+  const live = stats.ode_choices || {};
+  return {
+    t, raw: stats, requests: t.requests || 0, tokens_total: t.tokens_total || 0,
+    trimming: { tokens_saved_applied: t.tokens_saved_applied || 0, tokens_saved_possible: t.tokens_saved_possible || 0,
+                saved_by: t.saved_by || {}, cache_events: t.cache_events || {} },
+    billed_usage: t.billed_usage || { input_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, output_tokens: 0 },
+    by_route: t.by_route || {}, tokens_by_kind: t.tokens_by_kind || {}, tool_result_tokens: t.tool_result_tokens || {},
+    tasks: t.tasks || {},
+    ode_choices: { decisions: t.ode_decisions || 0, by_arm: t.ode_by_arm || {}, random_tries: t.ode_random_tries || 0,
+                   conversations: live.conversations || 0 },
+  };
+}
+
+function scopeBar(stats) {
+  const t = stats.totals || {}, since = (t.all_time || {}).first_ts;
+  return SCOPES.map(([k, name]) => `<button data-scope="${k}" class="${k === SCOPE ? "on" : ""}">${name}</button>`).join("") +
+    `<span class="muted" style="align-self:center;font-size:12.5px">${SCOPE === "all_time" && since ? "logs start " + esc(since.slice(0, 10)) + " · " : ""}` +
+    `the tables below show only the latest requests</span>`;
+}
+
+function kpis(stats) {
   const t = stats.trimming, total = stats.tokens_total, applied = t.tokens_saved_applied;
   const u = stats.billed_usage, input = u.input_tokens + u.cache_read_tokens + u.cache_write_tokens;
-  const cost = feed.reduce((a, r) => a + (r.cost_usd || 0), 0);
-  const errors = feed.filter(r => r.error || (r.status_code && r.status_code >= 400)).length;
+  const both = stats.raw.totals || {}, tt = stats.t;
   const k = (big, lbl, extra = "") => `<div class="card"><div class="big">${big}</div><div class="lbl">${lbl}</div>${extra}</div>`;
   return [
-    k(fmt(stats.requests), "requests (recent window)", row("analysis errors", fmt(stats.analysis_errors))),
+    k(fmt(stats.requests), "requests", row("since gateway started", fmt((both.since_start || {}).requests)) +
+      row("all time (logs)", fmt((both.all_time || {}).requests))),
     k(`${fmt(total)} → ${fmt(total - applied)}`, "tokens: before → sent",
       row(applied >= 0 ? "removed" : "added (net)", `<span class="${applied > 0 ? "saved" : "muted"}">${fmt(Math.abs(applied))} (${pct(Math.abs(applied), total)}%)</span>`) +
       row("possible (shadow)", fmt(t.tokens_saved_possible))),
     k(fmt(input), "billed input tokens", row("cache reads", pct(u.cache_read_tokens, input) + "%") +
       row("output", fmt(u.output_tokens))),
-    k(usd(cost), `list-price cost, last ${feed.length} requests`),
-    k(fmt(errors), "errors / non-200 in feed", errors ? row("see Status column", "") : ""),
+    k(usd(tt.cost_usd), "list-price cost (estimate)", row("priced requests", fmt(tt.cost_priced_requests))),
+    k(tt.latency_ms && tt.latency_ms.avg != null ? Math.round(tt.latency_ms.avg) + " ms" : "–", "average latency",
+      row("average trim time", tt.trim_ms && tt.trim_ms.avg != null ? tt.trim_ms.avg + " ms" : "–")),
   ].join("");
 }
 
@@ -187,7 +218,7 @@ function setup(sys) {
       row("GPT upstream (LiteLLM)", esc(R.gpt_upstream || "none")) +
       row("Claude via LiteLLM", onoff(R.claude_via_litellm)) +
       row("GPT model prefixes", esc((R.gpt_prefixes || []).join(", ")))),
-    card("Trimming settings", row("mode / tier", `${esc(G.mode)} / ${esc(G.tier)}`) +
+    card("Trimming settings", row("mode / base tier", `${esc(G.mode)} / ${esc(G.tier)}`) +
       row("min tokens to trim", fmt(G.min_trim_tokens)) + row("cache events", onoff(G.cache_events)) +
       row("cache TTL", fmt(G.cache_ttl_s) + " s") + row("task masking", onoff(G.task_masking)) +
       row("lazy tools / prune tools / CCR", `${onoff(G.lazy_tools)} ${onoff(G.prune_tools)} ${onoff(G.ccr)}`) +
@@ -357,6 +388,13 @@ async function inspectRequest(id) {
 }
 
 document.addEventListener("click", e => {
+  const scope = e.target.closest("[data-scope]");
+  if (scope) {
+    SCOPE = scope.dataset.scope;
+    try { localStorage.setItem("tc_scope", SCOPE); } catch (err) { /* not remembered */ }
+    refresh();
+    return;
+  }
   const tab = e.target.closest("[data-tab]");
   if (tab && INSPECTED) { TAB = tab.dataset.tab; document.getElementById("inspect").innerHTML = inspectView(INSPECTED); return; }
   const tr = e.target.closest("tr.pick");
@@ -372,18 +410,20 @@ async function getJson(path) { return (await fetch(`/tokencut/${path}`)).json();
 async function refresh() {
   try {
     const [stats, feed, health] = await Promise.all([getJson("stats"), getJson("recent?limit=200"), getJson("health")]);
-    document.getElementById("kpis").innerHTML = kpis(stats, feed);
-    document.getElementById("routes").innerHTML = routes(stats, SYSTEM);
-    document.getElementById("ode-state").innerHTML = odeState(SYSTEM, stats);
-    document.getElementById("ode-arms").innerHTML = odeArms(SYSTEM, stats);
+    const scopedStats = scoped(stats);
+    document.getElementById("scope").innerHTML = scopeBar(stats);
+    document.getElementById("kpis").innerHTML = kpis(scopedStats);
+    document.getElementById("routes").innerHTML = routes(scopedStats, SYSTEM);
+    document.getElementById("ode-state").innerHTML = odeState(SYSTEM, scopedStats);
+    document.getElementById("ode-arms").innerHTML = odeArms(SYSTEM, scopedStats);
     document.getElementById("ode-rows").innerHTML = odeRows(feed);
-    document.getElementById("ctx").innerHTML = context(stats);
-    document.getElementById("removed").innerHTML = removed(stats);
+    document.getElementById("ctx").innerHTML = context(scopedStats);
+    document.getElementById("removed").innerHTML = removed(scopedStats);
     document.getElementById("rows").innerHTML = feed.length ? feed.slice(0, 60).map(requestRow).join("")
       : `<tr><td colspan="14" class="empty">Waiting for the agent's first request…</td></tr>`;
     document.getElementById("dot").className = "dot";
     document.getElementById("status").textContent =
-      `running · mode ${health.mode} · tier ${health.tier} · ODE ${health.ode}${health.ode_choosing ? "" : " (not choosing)"}`;
+      `running · mode ${health.mode} · base tier ${health.tier} (ODE sets the trim level per request) · ODE ${health.ode}${health.ode_choosing ? "" : " (not choosing)"}`;
   } catch (e) {
     document.getElementById("dot").className = "dot off";
     document.getElementById("status").textContent = "gateway not reachable";
@@ -395,7 +435,7 @@ async function refreshSystem() {
     SYSTEM = await getJson("system");
     document.getElementById("setup").innerHTML = setup(SYSTEM);
     const p = SYSTEM.process || {};
-    document.getElementById("proc").textContent = p.version ? `v${p.version} · python ${p.python} · up ${Math.floor(p.uptime_s / 60)} min · pid ${p.pid}` : "";
+    document.getElementById("proc").textContent = p.version ? `v${p.version} · up ${Math.floor(p.uptime_s / 60)} min` : "";
   } catch (e) { /* the gateway status line shows the problem */ }
 }
 
