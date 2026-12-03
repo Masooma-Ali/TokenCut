@@ -312,9 +312,17 @@ _NODE = re.compile(r"^(PASSED|FAILED|ERROR|XFAIL|XPASS)\s+(.+?)(?:\s+-\s.*)?$", 
 
 def run_suite(root: Path, python: str, paths: list[str], timeout: int,
               cwd: Path | None = None) -> tuple[dict[str, str], dict[str, int], str]:
-    """Whole pytest run: ({node id: outcome}, {"passed": n, "failed": n incl. errors}, tail)."""
+    """Whole pytest run: ({node id: outcome}, {"passed": n, "failed": n incl. errors}, tail).
+    Task set 2 runs (requests, flask, RefactorBench checks) also get:
+    - UTF-8 mode: RefactorBench checks call open(path) with no encoding, which on Windows
+      reads cp1252 and crashed on UTF-8 test files (flask test_basic.py, requests
+      test_requests.py): a check failed whatever the agent did.
+    - their own empty temp folder: requests' test_zipped_paths_extracted unzips test_utils.py
+      into the temp folder and keeps an existing copy, so once any run had edited
+      test_utils.py the test failed on every later run, the unchanged code included."""
     try:
-        with grading_env() as env:
+        with grading_env() as env, tempfile.TemporaryDirectory(prefix="odetmp") as tmp:
+            env = {**env, "PYTHONUTF8": "1", "TEMP": tmp, "TMP": tmp, "TMPDIR": tmp}
             proc = subprocess.run([python, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rA",
                                    *paths], cwd=cwd or root, capture_output=True, text=True,
                                   encoding="utf-8", errors="replace", timeout=timeout,
@@ -346,14 +354,16 @@ def refactor_checks(row: dict, run_dir: Path, python: str, timeout: int = 300) -
 
 
 def grade_refactor(row: dict, run_dir: Path, python: str, baseline: list[str],
-                   timeout: int = 900, keep: float = 0.98) -> dict:
+                   timeout: int = 900) -> dict:
     """Solved: every RefactorBench check passes, no test that passed before the refactor fails
-    now, and at least `keep` of them still pass (a refactor may rename a few tests)."""
+    now, and no fewer tests pass than before. A test the agent renamed (asked for: "update the
+    repo and tests") is missing under its old name but counts again under its new one; the
+    earlier rule (98% of the old names still pass) failed agents that renamed a test class."""
     checks = refactor_checks(row, run_dir, python)
     outcomes, counts, _ = run_suite(run_dir, python, ["tests"], timeout)
     broken = [t for t in baseline if outcomes.get(t) in ("FAILED", "ERROR")]
     still = sum(outcomes.get(t) == "PASSED" for t in baseline)
-    solved = checks["ok"] and not broken and still >= keep * len(baseline)
+    solved = checks["ok"] and not broken and counts["passed"] >= len(baseline)
     return {"solved": solved, "checks": checks["checks"], "checks_passed": checks["checks_passed"],
             "baseline": len(baseline), "baseline_still_pass": still, "baseline_broken": len(broken),
             "suite_passed": counts["passed"], "suite_failed": counts["failed"]}
