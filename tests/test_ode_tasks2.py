@@ -133,6 +133,30 @@ def test_grade_refactor_needs_checks_and_unbroken_tests(tmp_path):
     assert not broken["solved"] and broken["baseline_broken"] == 1
 
 
+def test_grade_refactor_counts_a_renamed_test_but_not_a_deleted_one(tmp_path):
+    repo = refactor_repo(tmp_path)
+    row = {"check": CHECK}
+    baseline = ["tests/test_mod.py::test_value", "tests/test_mod.py::test_other"]
+    (repo / "src/pkg/mod.py").write_text("def new_name():\n    return 1\n", encoding="utf-8")
+    test = repo / "tests/test_mod.py"
+    text = test.read_text(encoding="utf-8")
+    test.write_text(text.replace("def test_value", "def test_new_value"), encoding="utf-8")
+    renamed = T.grade_refactor(row, repo, PY, baseline, timeout=120)
+    assert renamed["solved"] and renamed["baseline_still_pass"] == 1, renamed
+    test.write_text(text.split("def test_value")[0], encoding="utf-8")  # both tests deleted
+    deleted = T.grade_refactor(row, repo, PY, baseline, timeout=120)
+    assert not deleted["solved"], deleted
+
+
+def test_run_suite_gives_utf8_open_and_an_own_temp_folder(tmp_path):
+    repo = make_repo(tmp_path, {"tests/test_env.py": (
+        "import os, tempfile\n\n"
+        "def test_utf8():\n    assert open(__file__).read().endswith('# é\\n')\n\n"
+        "def test_temp():\n    assert 'odetmp' in tempfile.gettempdir()\n# é\n")})
+    outcomes, counts, _ = T.run_suite(repo, PY, ["tests"], 120)
+    assert counts == {"passed": 2, "failed": 0}, outcomes
+
+
 # ---------- run_action (commit) grading ----------
 
 def test_grade_run_action_needs_the_commit_the_hash_and_no_extra_changes(tmp_path):

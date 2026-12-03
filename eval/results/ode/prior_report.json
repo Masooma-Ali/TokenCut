@@ -3,281 +3,492 @@
   "lam": 0.4,
   "c_ref_estimates": {
     "opus_turns": 12,
-    "sonnet_turns": 174,
+    "sonnet_turns": 294,
     "opus_sonnet_price_ratio": 2.0,
     "opus_p95": 0.3812753499999999,
     "sonnet_p95_x_ratio": 0.3374969
   },
-  "rows": 533,
+  "rows": 893,
   "main": {
     "ODE per turn (leave-one-task-out)": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 2.7823,
-      "mean_reward": 0.7916,
+      "turns": 146,
+      "solved": 127,
+      "cost": 5.503,
+      "mean_reward": 0.8303,
       "arms": {
-        "haiku-aggressive": 41,
-        "haiku-standard": 20,
-        "gpt-aggressive": 16,
-        "gpt-standard": 5,
-        "sonnet-standard": 4
-      }
-    },
-    "ODE per session (leave-one-task-out)": {
-      "turns": 86,
-      "solved": 73,
-      "cost": 2.6827,
-      "mean_reward": 0.817,
-      "arms": {
-        "haiku-aggressive": 38,
-        "haiku-standard": 36,
-        "sonnet-standard": 12
-      }
-    },
-    "always haiku-standard": {
-      "turns": 86,
-      "solved": 66,
-      "cost": 1.6537,
-      "mean_reward": 0.7473,
-      "arms": {
-        "haiku-standard": 86
-      }
-    },
-    "always haiku-aggressive": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 1.4813,
-      "mean_reward": 0.8075,
-      "arms": {
-        "haiku-aggressive": 86
-      }
-    },
-    "always gpt-standard": {
-      "turns": 86,
-      "solved": 69,
-      "cost": 8.2173,
-      "mean_reward": 0.7035,
-      "arms": {
-        "gpt-standard": 86
-      }
-    },
-    "always gpt-aggressive": {
-      "turns": 86,
-      "solved": 70,
-      "cost": 6.4248,
-      "mean_reward": 0.7356,
-      "arms": {
-        "gpt-aggressive": 86
-      }
-    },
-    "always sonnet-standard": {
-      "turns": 86,
-      "solved": 70,
-      "cost": 8.1504,
-      "mean_reward": 0.7154,
-      "arms": {
-        "sonnet-standard": 86
-      }
-    },
-    "always sonnet-aggressive": {
-      "turns": 86,
-      "solved": 70,
-      "cost": 6.4349,
-      "mean_reward": 0.7355,
-      "arms": {
-        "sonnet-aggressive": 86
-      }
-    },
-    "best per turn (oracle)": {
-      "turns": 86,
-      "solved": 79,
-      "cost": 1.4939,
-      "mean_reward": 0.9004,
-      "arms": {
-        "haiku-aggressive": 56,
-        "haiku-standard": 24,
-        "sonnet-aggressive": 3,
-        "gpt-aggressive": 2,
+        "haiku-aggressive": 70,
+        "gpt-aggressive": 40,
+        "haiku-standard": 16,
+        "gpt-standard": 14,
+        "sonnet-aggressive": 5,
         "sonnet-standard": 1
       }
     },
-    "best per session (oracle)": {
-      "turns": 86,
-      "solved": 79,
-      "cost": 2.2319,
-      "mean_reward": 0.8914,
+    "ODE per session (leave-one-task-out)": {
+      "turns": 146,
+      "solved": 118,
+      "cost": 2.9947,
+      "mean_reward": 0.7867,
       "arms": {
-        "haiku-aggressive": 62,
-        "haiku-standard": 12,
-        "sonnet-aggressive": 6,
+        "haiku-aggressive": 89,
+        "haiku-standard": 45,
+        "sonnet-aggressive": 9,
+        "sonnet-standard": 3
+      }
+    },
+    "always haiku-standard": {
+      "turns": 146,
+      "solved": 119,
+      "cost": 2.6039,
+      "mean_reward": 0.7964,
+      "arms": {
+        "haiku-standard": 146
+      }
+    },
+    "always haiku-aggressive": {
+      "turns": 146,
+      "solved": 122,
+      "cost": 2.2215,
+      "mean_reward": 0.8197,
+      "arms": {
+        "haiku-aggressive": 146
+      }
+    },
+    "always gpt-standard": {
+      "turns": 146,
+      "solved": 124,
+      "cost": 16.0729,
+      "mean_reward": 0.7372,
+      "arms": {
+        "gpt-standard": 146
+      }
+    },
+    "always gpt-aggressive": {
+      "turns": 146,
+      "solved": 126,
+      "cost": 12.9513,
+      "mean_reward": 0.7699,
+      "arms": {
+        "gpt-aggressive": 146
+      }
+    },
+    "always sonnet-standard": {
+      "turns": 146,
+      "solved": 124,
+      "cost": 13.2348,
+      "mean_reward": 0.7547,
+      "arms": {
+        "sonnet-standard": 146
+      }
+    },
+    "always sonnet-aggressive": {
+      "turns": 146,
+      "solved": 125,
+      "cost": 10.6442,
+      "mean_reward": 0.7797,
+      "arms": {
+        "sonnet-aggressive": 146
+      }
+    },
+    "best per turn (oracle)": {
+      "turns": 146,
+      "solved": 137,
+      "cost": 2.4819,
+      "mean_reward": 0.9205,
+      "arms": {
+        "haiku-aggressive": 85,
+        "haiku-standard": 51,
+        "sonnet-aggressive": 4,
         "gpt-aggressive": 3,
+        "sonnet-standard": 2,
+        "gpt-standard": 1
+      }
+    },
+    "best per session (oracle)": {
+      "turns": 146,
+      "solved": 137,
+      "cost": 3.7932,
+      "mean_reward": 0.9111,
+      "arms": {
+        "haiku-aggressive": 83,
+        "haiku-standard": 39,
+        "gpt-aggressive": 9,
+        "sonnet-aggressive": 9,
+        "gpt-standard": 3,
         "sonnet-standard": 3
       }
     },
     "random arm (expected)": {
-      "turns": 86,
-      "solved": 69.3,
-      "cost": 5.3937,
-      "mean_reward": 0.7408,
+      "turns": 146,
+      "solved": 123.3,
+      "cost": 9.6214,
+      "mean_reward": 0.7763,
       "arms": {}
+    }
+  },
+  "by_turn_type": {
+    "bugfix": {
+      "ODE per turn": {
+        "turns": 29,
+        "solved": 22,
+        "cost": 0.7293,
+        "mean_reward": 0.7322,
+        "arms": {
+          "haiku-aggressive": 29
+        }
+      },
+      "best fixed rule (always haiku-aggressive)": {
+        "turns": 29,
+        "solved": 22,
+        "cost": 0.7293,
+        "mean_reward": 0.7322,
+        "arms": {
+          "haiku-aggressive": 29
+        }
+      },
+      "best per turn (oracle)": {
+        "turns": 29,
+        "solved": 24,
+        "cost": 0.6373,
+        "mean_reward": 0.8045,
+        "arms": {
+          "haiku-aggressive": 18,
+          "haiku-standard": 9,
+          "sonnet-standard": 1,
+          "sonnet-aggressive": 1
+        }
+      }
+    },
+    "explain": {
+      "ODE per turn": {
+        "turns": 49,
+        "solved": 48,
+        "cost": 0.9415,
+        "mean_reward": 0.9594,
+        "arms": {
+          "haiku-aggressive": 30,
+          "haiku-standard": 15,
+          "sonnet-aggressive": 3,
+          "sonnet-standard": 1
+        }
+      },
+      "best fixed rule (always haiku-aggressive)": {
+        "turns": 49,
+        "solved": 48,
+        "cost": 0.6199,
+        "mean_reward": 0.9663,
+        "arms": {
+          "haiku-aggressive": 49
+        }
+      },
+      "best per turn (oracle)": {
+        "turns": 49,
+        "solved": 48,
+        "cost": 0.5578,
+        "mean_reward": 0.9676,
+        "arms": {
+          "haiku-aggressive": 30,
+          "haiku-standard": 19
+        }
+      }
+    },
+    "feature": {
+      "ODE per turn": {
+        "turns": 10,
+        "solved": 8,
+        "cost": 1.2168,
+        "mean_reward": 0.6723,
+        "arms": {
+          "gpt-standard": 8,
+          "sonnet-aggressive": 2
+        }
+      },
+      "best fixed rule (always sonnet-aggressive)": {
+        "turns": 10,
+        "solved": 9,
+        "cost": 0.5395,
+        "mean_reward": 0.8434,
+        "arms": {
+          "sonnet-aggressive": 10
+        }
+      },
+      "best per turn (oracle)": {
+        "turns": 10,
+        "solved": 10,
+        "cost": 0.3035,
+        "mean_reward": 0.9682,
+        "arms": {
+          "haiku-standard": 5,
+          "haiku-aggressive": 2,
+          "gpt-standard": 1,
+          "sonnet-aggressive": 1,
+          "sonnet-standard": 1
+        }
+      }
+    },
+    "refactor": {
+      "ODE per turn": {
+        "turns": 10,
+        "solved": 7,
+        "cost": 0.1593,
+        "mean_reward": 0.6833,
+        "arms": {
+          "haiku-aggressive": 9,
+          "haiku-standard": 1
+        }
+      },
+      "best fixed rule (always haiku-standard)": {
+        "turns": 10,
+        "solved": 8,
+        "cost": 0.2869,
+        "mean_reward": 0.7699,
+        "arms": {
+          "haiku-standard": 10
+        }
+      },
+      "best per turn (oracle)": {
+        "turns": 10,
+        "solved": 9,
+        "cost": 0.2603,
+        "mean_reward": 0.8727,
+        "arms": {
+          "haiku-standard": 5,
+          "haiku-aggressive": 4,
+          "gpt-aggressive": 1
+        }
+      }
+    },
+    "run_action": {
+      "ODE per turn": {
+        "turns": 10,
+        "solved": 10,
+        "cost": 0.4131,
+        "mean_reward": 0.9567,
+        "arms": {
+          "gpt-standard": 6,
+          "gpt-aggressive": 2,
+          "haiku-aggressive": 2
+        }
+      },
+      "best fixed rule (always haiku-aggressive)": {
+        "turns": 10,
+        "solved": 10,
+        "cost": 0.0727,
+        "mean_reward": 0.9924,
+        "arms": {
+          "haiku-aggressive": 10
+        }
+      },
+      "best per turn (oracle)": {
+        "turns": 10,
+        "solved": 10,
+        "cost": 0.0686,
+        "mean_reward": 0.9928,
+        "arms": {
+          "haiku-aggressive": 7,
+          "haiku-standard": 3
+        }
+      }
+    },
+    "tests": {
+      "ODE per turn": {
+        "turns": 38,
+        "solved": 32,
+        "cost": 2.043,
+        "mean_reward": 0.7857,
+        "arms": {
+          "gpt-aggressive": 38
+        }
+      },
+      "best fixed rule (always gpt-aggressive)": {
+        "turns": 38,
+        "solved": 32,
+        "cost": 2.043,
+        "mean_reward": 0.7857,
+        "arms": {
+          "gpt-aggressive": 38
+        }
+      },
+      "best per turn (oracle)": {
+        "turns": 38,
+        "solved": 36,
+        "cost": 0.6544,
+        "mean_reward": 0.9293,
+        "arms": {
+          "haiku-aggressive": 24,
+          "haiku-standard": 10,
+          "gpt-aggressive": 2,
+          "sonnet-aggressive": 2
+        }
+      }
     }
   },
   "lambda_sweep": {
     "0.0": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 6.1648,
-      "mean_reward": 0.8256,
+      "turns": 146,
+      "solved": 123,
+      "cost": 11.1306,
+      "mean_reward": 0.8425,
       "arms": {
-        "gpt-standard": 36,
-        "haiku-aggressive": 17,
-        "gpt-aggressive": 13,
+        "gpt-standard": 47,
+        "gpt-aggressive": 43,
+        "haiku-aggressive": 33,
         "sonnet-aggressive": 10,
-        "sonnet-standard": 7,
+        "sonnet-standard": 10,
         "haiku-standard": 3
       }
     },
     "0.1": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 5.0712,
-      "mean_reward": 0.8105,
+      "turns": 146,
+      "solved": 125,
+      "cost": 7.441,
+      "mean_reward": 0.8428,
       "arms": {
+        "haiku-aggressive": 53,
+        "gpt-aggressive": 38,
         "gpt-standard": 34,
-        "haiku-aggressive": 23,
-        "gpt-aggressive": 13,
-        "haiku-standard": 11,
-        "sonnet-standard": 5
+        "haiku-standard": 14,
+        "sonnet-aggressive": 4,
+        "sonnet-standard": 3
       }
     },
     "0.2": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 3.9221,
-      "mean_reward": 0.8017,
+      "turns": 146,
+      "solved": 125,
+      "cost": 6.1841,
+      "mean_reward": 0.8339,
       "arms": {
-        "haiku-aggressive": 34,
-        "gpt-standard": 23,
-        "gpt-aggressive": 13,
-        "haiku-standard": 11,
-        "sonnet-standard": 5
+        "haiku-aggressive": 66,
+        "gpt-aggressive": 39,
+        "gpt-standard": 21,
+        "haiku-standard": 14,
+        "sonnet-aggressive": 5,
+        "sonnet-standard": 1
       }
     },
     "0.4": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 2.7823,
-      "mean_reward": 0.7916,
+      "turns": 146,
+      "solved": 127,
+      "cost": 5.503,
+      "mean_reward": 0.8303,
       "arms": {
-        "haiku-aggressive": 41,
-        "haiku-standard": 20,
-        "gpt-aggressive": 16,
-        "gpt-standard": 5,
-        "sonnet-standard": 4
+        "haiku-aggressive": 70,
+        "gpt-aggressive": 40,
+        "haiku-standard": 16,
+        "gpt-standard": 14,
+        "sonnet-aggressive": 5,
+        "sonnet-standard": 1
       }
     },
     "0.6": {
-      "turns": 86,
-      "solved": 69,
-      "cost": 2.3923,
-      "mean_reward": 0.7585,
+      "turns": 146,
+      "solved": 126,
+      "cost": 4.6716,
+      "mean_reward": 0.8127,
       "arms": {
-        "haiku-aggressive": 46,
-        "haiku-standard": 23,
-        "gpt-aggressive": 12,
-        "sonnet-standard": 3,
-        "gpt-standard": 2
+        "haiku-aggressive": 75,
+        "gpt-aggressive": 37,
+        "haiku-standard": 19,
+        "gpt-standard": 7,
+        "sonnet-aggressive": 7,
+        "sonnet-standard": 1
       }
     },
     "0.8": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 2.1378,
-      "mean_reward": 0.7734,
+      "turns": 146,
+      "solved": 125,
+      "cost": 4.3218,
+      "mean_reward": 0.7941,
       "arms": {
-        "haiku-aggressive": 49,
-        "haiku-standard": 25,
-        "gpt-aggressive": 10,
-        "sonnet-standard": 2
+        "haiku-aggressive": 79,
+        "gpt-aggressive": 35,
+        "haiku-standard": 19,
+        "sonnet-aggressive": 7,
+        "gpt-standard": 5,
+        "sonnet-standard": 1
       }
     },
     "1.0": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 1.7034,
-      "mean_reward": 0.7736,
+      "turns": 146,
+      "solved": 123,
+      "cost": 3.9565,
+      "mean_reward": 0.7714,
       "arms": {
-        "haiku-aggressive": 55,
-        "haiku-standard": 28,
-        "sonnet-standard": 1,
-        "gpt-standard": 1,
-        "gpt-aggressive": 1
+        "haiku-aggressive": 85,
+        "gpt-aggressive": 28,
+        "haiku-standard": 20,
+        "sonnet-aggressive": 7,
+        "gpt-standard": 5,
+        "sonnet-standard": 1
       }
     },
     "2.0": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 1.6792,
-      "mean_reward": 0.7232,
+      "turns": 146,
+      "solved": 121,
+      "cost": 2.4693,
+      "mean_reward": 0.74,
       "arms": {
-        "haiku-aggressive": 56,
-        "haiku-standard": 28,
-        "sonnet-aggressive": 1,
-        "gpt-standard": 1
+        "haiku-aggressive": 97,
+        "haiku-standard": 44,
+        "gpt-aggressive": 5
       }
     }
   },
   "c_ref_sensitivity": {
     "C_ref (Opus p95) = $0.381": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 2.7823,
-      "mean_reward": 0.7916,
+      "turns": 146,
+      "solved": 127,
+      "cost": 5.503,
+      "mean_reward": 0.8303,
       "arms": {
-        "haiku-aggressive": 41,
-        "haiku-standard": 20,
-        "gpt-aggressive": 16,
-        "gpt-standard": 5,
-        "sonnet-standard": 4
+        "haiku-aggressive": 70,
+        "gpt-aggressive": 40,
+        "haiku-standard": 16,
+        "gpt-standard": 14,
+        "sonnet-aggressive": 5,
+        "sonnet-standard": 1
       }
     },
     "Sonnet p95 x 2 = $0.337": {
-      "turns": 86,
-      "solved": 70,
-      "cost": 2.6182,
-      "mean_reward": 0.7779,
+      "turns": 146,
+      "solved": 126,
+      "cost": 5.099,
+      "mean_reward": 0.8216,
       "arms": {
-        "haiku-aggressive": 42,
-        "haiku-standard": 23,
-        "gpt-aggressive": 14,
-        "sonnet-standard": 4,
-        "gpt-standard": 3
+        "haiku-aggressive": 71,
+        "gpt-aggressive": 39,
+        "haiku-standard": 18,
+        "gpt-standard": 10,
+        "sonnet-aggressive": 7,
+        "sonnet-standard": 1
       }
     },
     "C_ref / 2 = $0.191": {
-      "turns": 86,
-      "solved": 69,
-      "cost": 2.2392,
-      "mean_reward": 0.748,
+      "turns": 146,
+      "solved": 125,
+      "cost": 4.3218,
+      "mean_reward": 0.7942,
       "arms": {
-        "haiku-aggressive": 49,
-        "haiku-standard": 23,
-        "gpt-aggressive": 11,
-        "sonnet-standard": 2,
-        "gpt-standard": 1
+        "haiku-aggressive": 79,
+        "gpt-aggressive": 35,
+        "haiku-standard": 19,
+        "sonnet-aggressive": 7,
+        "gpt-standard": 5,
+        "sonnet-standard": 1
       }
     },
     "C_ref x 2 = $0.763": {
-      "turns": 86,
-      "solved": 71,
-      "cost": 3.8551,
-      "mean_reward": 0.8021,
+      "turns": 146,
+      "solved": 125,
+      "cost": 6.0117,
+      "mean_reward": 0.8346,
       "arms": {
-        "haiku-aggressive": 35,
-        "gpt-standard": 22,
-        "gpt-aggressive": 13,
-        "haiku-standard": 11,
-        "sonnet-standard": 5
+        "haiku-aggressive": 67,
+        "gpt-aggressive": 39,
+        "gpt-standard": 20,
+        "haiku-standard": 14,
+        "sonnet-aggressive": 5,
+        "sonnet-standard": 1
       }
     }
   },
@@ -285,70 +496,139 @@
     "bugfix": {
       "choice": "opus-aggressive",
       "estimates": {
-        "haiku-standard": 0.616,
-        "haiku-aggressive": 0.736,
-        "sonnet-standard": 0.564,
-        "sonnet-aggressive": 0.483,
-        "opus-standard": 0.54,
-        "opus-aggressive": 0.729,
-        "gpt-standard": 0.671,
-        "gpt-aggressive": 0.619
+        "haiku-standard": 0.647,
+        "haiku-aggressive": 0.723,
+        "sonnet-standard": 0.582,
+        "sonnet-aggressive": 0.589,
+        "opus-standard": 0.55,
+        "opus-aggressive": 0.733,
+        "gpt-standard": 0.627,
+        "gpt-aggressive": 0.627
       },
       "bonus": {
-        "haiku-standard": 0.187,
-        "haiku-aggressive": 0.186,
-        "sonnet-standard": 0.223,
-        "sonnet-aggressive": 0.242,
-        "opus-standard": 0.777,
-        "opus-aggressive": 0.777,
-        "gpt-standard": 0.204,
-        "gpt-aggressive": 0.2
+        "haiku-standard": 0.155,
+        "haiku-aggressive": 0.155,
+        "sonnet-standard": 0.182,
+        "sonnet-aggressive": 0.197,
+        "opus-standard": 0.764,
+        "opus-aggressive": 0.766,
+        "gpt-standard": 0.164,
+        "gpt-aggressive": 0.163
       }
     },
     "explain": {
       "choice": "opus-aggressive",
       "estimates": {
-        "haiku-standard": 0.944,
-        "haiku-aggressive": 0.95,
-        "sonnet-standard": 0.775,
-        "sonnet-aggressive": 0.866,
-        "opus-standard": 0.38,
-        "opus-aggressive": 0.741,
-        "gpt-standard": 0.824,
-        "gpt-aggressive": 0.852
+        "haiku-standard": 0.961,
+        "haiku-aggressive": 0.967,
+        "sonnet-standard": 0.812,
+        "sonnet-aggressive": 0.879,
+        "opus-standard": 0.339,
+        "opus-aggressive": 0.734,
+        "gpt-standard": 0.834,
+        "gpt-aggressive": 0.871
       },
       "bonus": {
-        "haiku-standard": 0.185,
-        "haiku-aggressive": 0.185,
-        "sonnet-standard": 0.185,
-        "sonnet-aggressive": 0.185,
-        "opus-standard": 1.265,
-        "opus-aggressive": 1.283,
-        "gpt-standard": 0.185,
-        "gpt-aggressive": 0.185
+        "haiku-standard": 0.142,
+        "haiku-aggressive": 0.142,
+        "sonnet-standard": 0.142,
+        "sonnet-aggressive": 0.142,
+        "opus-standard": 1.444,
+        "opus-aggressive": 1.487,
+        "gpt-standard": 0.142,
+        "gpt-aggressive": 0.142
+      }
+    },
+    "feature": {
+      "choice": "opus-aggressive",
+      "estimates": {
+        "haiku-standard": 0.675,
+        "haiku-aggressive": 0.685,
+        "sonnet-standard": 0.748,
+        "sonnet-aggressive": 0.759,
+        "opus-standard": -0.046,
+        "opus-aggressive": 0.486,
+        "gpt-standard": 0.766,
+        "gpt-aggressive": 0.737
+      },
+      "bonus": {
+        "haiku-standard": 0.292,
+        "haiku-aggressive": 0.292,
+        "sonnet-standard": 0.303,
+        "sonnet-aggressive": 0.309,
+        "opus-standard": 3.895,
+        "opus-aggressive": 4.37,
+        "gpt-standard": 0.296,
+        "gpt-aggressive": 0.292
+      }
+    },
+    "refactor": {
+      "choice": "opus-aggressive",
+      "estimates": {
+        "haiku-standard": 0.653,
+        "haiku-aggressive": 0.698,
+        "sonnet-standard": 0.604,
+        "sonnet-aggressive": 0.577,
+        "opus-standard": 0.602,
+        "opus-aggressive": 0.746,
+        "gpt-standard": 0.603,
+        "gpt-aggressive": 0.6
+      },
+      "bonus": {
+        "haiku-standard": 0.197,
+        "haiku-aggressive": 0.198,
+        "sonnet-standard": 0.211,
+        "sonnet-aggressive": 0.224,
+        "opus-standard": 0.931,
+        "opus-aggressive": 0.956,
+        "gpt-standard": 0.208,
+        "gpt-aggressive": 0.206
+      }
+    },
+    "run_action": {
+      "choice": "opus-aggressive",
+      "estimates": {
+        "haiku-standard": 0.97,
+        "haiku-aggressive": 0.988,
+        "sonnet-standard": 0.882,
+        "sonnet-aggressive": 0.902,
+        "opus-standard": -0.162,
+        "opus-aggressive": 0.699,
+        "gpt-standard": 1.043,
+        "gpt-aggressive": 1.022
+      },
+      "bonus": {
+        "haiku-standard": 0.315,
+        "haiku-aggressive": 0.316,
+        "sonnet-standard": 0.366,
+        "sonnet-aggressive": 0.387,
+        "opus-standard": 4.517,
+        "opus-aggressive": 5.058,
+        "gpt-standard": 0.346,
+        "gpt-aggressive": 0.334
       }
     },
     "tests": {
       "choice": "opus-standard",
       "estimates": {
-        "haiku-standard": 0.767,
-        "haiku-aggressive": 0.763,
-        "sonnet-standard": 0.647,
-        "sonnet-aggressive": 0.59,
-        "opus-standard": 0.571,
-        "opus-aggressive": 0.349,
-        "gpt-standard": 0.796,
-        "gpt-aggressive": 0.817
+        "haiku-standard": 0.751,
+        "haiku-aggressive": 0.737,
+        "sonnet-standard": 0.654,
+        "sonnet-aggressive": 0.69,
+        "opus-standard": 0.601,
+        "opus-aggressive": 0.365,
+        "gpt-standard": 0.777,
+        "gpt-aggressive": 0.821
       },
       "bonus": {
-        "haiku-standard": 0.193,
-        "haiku-aggressive": 0.192,
-        "sonnet-standard": 0.266,
-        "sonnet-aggressive": 0.334,
-        "opus-standard": 0.854,
-        "opus-aggressive": 0.814,
-        "gpt-standard": 0.231,
-        "gpt-aggressive": 0.22
+        "haiku-standard": 0.163,
+        "haiku-aggressive": 0.162,
+        "sonnet-standard": 0.222,
+        "sonnet-aggressive": 0.258,
+        "opus-standard": 0.848,
+        "opus-aggressive": 0.808,
+        "gpt-standard": 0.185,
+        "gpt-aggressive": 0.178
       }
     }
   },
