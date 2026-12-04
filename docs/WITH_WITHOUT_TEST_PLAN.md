@@ -130,3 +130,22 @@ Nothing has been run. No model calls. The test has not started.
 5. Rebuild the run_action setup.
 6. Start `tokencut` and check that the ChatGPT connector responds, with no model request.
 7. Record the TokenCut commit for the run.
+
+---
+
+## 8. Decisions after review (2026-12-04, later)
+
+| # | Topic | Decision |
+|---|---|---|
+| D19 | Pilot | **No pilot.** Go straight to the full run. Plan-usage per session is measured during the full run instead. (Closes O1.) |
+| D20 | RepoQA threshold | **0.8**, the standard value in the RepoQA paper (arXiv:2406.06025): a minimal BLEU similarity of 0.8 between the model's function and the needle, with the paper's headline results at 0.8. Full curve kept as a secondary result. (Closes the threshold part of O5.) |
+| D21 | run_action name | Keep the name **run_action**. |
+| D22 | SWT-bench Verified | Download is allowed if needed, after the space check (section 9). |
+
+### 9. Disk space check (2026-12-04)
+- Free space: C: 16.1 GB, D: 7.4 GB (the repo drive), F: 2.3 GB.
+- Existing repo checkouts in `swebench_repos/` (django 141 MB, matplotlib 187 MB, scikit-learn 74 MB, plus others): about 0.8 GB in total, already on disk.
+- RepoQA package: 0.03 MB (wheel). Its test data is a separate download, size not checked.
+- SWT-bench Verified and FEA-Bench Hugging Face metadata: about 2 MB and 1 MB. The FEA-Bench full data needs GitHub clones, not checked.
+- Environments (one per repo) are the largest item and were not measured. Estimate: 1–2 GB each.
+- Estimated total for the whole test: roughly 5–12 GB, which does not fit comfortably on D: (7.4 GB free) with a safety margin. C: is the better place for new environments and downloads.
