@@ -1,0 +1,89 @@
+# With / without TokenCut test: plan and decisions
+
+**Recorded:** 2026-12-04, branch `test/with-without-tokencut` (from `origin/main` at `dae6c0a`).
+
+**How to read this file.** It records the decisions taken on 2026-12-04 and the items still open.
+It is a snapshot. Later decisions are added as new dated sections at the end, not by editing the
+decisions below. Anything listed under "Open" has not been decided and must be decided when needed.
+
+---
+
+## 1. Decisions (2026-12-04)
+
+| # | Topic | Decision |
+|---|---|---|
+| D1 | Comparison | Each task is run twice on the same starting state: **without TokenCut** and **with TokenCut**. |
+| D2 | With arm | The installed `tokencut` command (`tokencut-proxy` 0.2.0, same code as this repo's main). Trimming on, moderate tier, R8 and R10 as in main. **ODE on.** |
+| D3 | ODE during the test | **Frozen.** ODE uses its saved weights (`tokencut/ode/priors/ode_prior.npz`) and does not learn from results during the test. |
+| D4 | Order | **Phase by phase:** all without-TokenCut runs first, then all with-TokenCut runs. |
+| D5 | Without arm model | **Sonnet 5.5**, through Claude Code on the Claude Pro plan. The model is set explicitly for the run. |
+| D6 | Task types | **Six:** bugfix, tests, explain, feature, refactor, run_action. **Commit is dropped.** |
+| D7 | Task count | **20 tasks per type**, so 120 tasks, each run twice = 240 sessions. Same count for every type. |
+| D8 | Datasets | bugfix: unused SWE-bench Lite (django, matplotlib, scikit-learn; not old sympy). tests: **SWT-bench Verified**, tasks not used in ODE or step D. explain: **RepoQA, Python only**. feature: unused FEA-Bench. refactor: unused RefactorBench. run_action: local git setup. |
+| D9 | Docker | **Not used.** run_action uses the local git setup like ODE's. Docker is installed but not running. |
+| D10 | Every task is new | No task used in ODE training, tuning, or step D. |
+| D11 | Pass rules | bugfix: fail-to-pass and pass-to-pass tests. tests: fail-to-pass rate. explain: RepoQA similarity above the threshold (default 0.8). feature: feature tests pass. refactor: refactor checks and baseline tests pass. run_action: commit message, file set and clean tree match. **Same rule for both arms.** |
+| D12 | Measures | For each type separately: solve rate without and with, cost at list price, **warm-start cost**, tokens, turns, ODE's chosen arms (with run), margin of error. |
+| D13 | Reporting | Each type is reported on its own, with its task count. **Types are not ranked against each other.** |
+| D14 | Budget | Claude Pro plan ($20 a month). **Extra usage is off**, so runs stop at the plan limit and nothing is charged beyond it. |
+| D15 | Pilot | **Not run.** The decision to run one is deferred (see Open). |
+
+## 2. Limits and facts at the time of the decision
+
+- Plan: Pro. Weekly limit (all models): 14% used, resets 9 Dec 2026 (about 5 days 6 hours after the check). 5-hour limit: 20% used at the check.
+- How much plan limit one session uses: **not measured**.
+- ChatGPT route (used by the with arm's GPT models): billed to the ChatGPT subscription, which the Claude plan check does not show. Its limit is **not checked**.
+- Claude Code's global setting `~/.claude/settings.json` sets the default model to `gpt-6.1-sol`. Test runs must set the model explicitly for each arm, so the default does not matter.
+
+## 3. Setup status (2026-12-04)
+
+| Item | Status |
+|---|---|
+| Repo branch | `test/with-without-tokencut` from `origin/main` (`dae6c0a`), clean. |
+| Installed `tokencut` | Present (`C:\Users\pc\.local\bin\tokencut.exe`, pipx `tokencut-proxy` 0.2.0). Code identical to the repo's main. |
+| ODE prior | Ships inside the installed package. |
+| ChatGPT route | Config enabled (`gpt-6.1-sol`, `gpt-6-luna`, `gpt-6-astra`). Login file and LiteLLM key present. Connector **not started**; login **not verified**. |
+| LiteLLM install | Present in `~/.tokencut/litellm-venv`. |
+| Docker | Installed, daemon **not running**. Not needed (D9). |
+| Gateway | Not running. |
+| Bugfix tasks | Unused task list is in `cache/swebench_lite_test.json`. **Not chosen yet. Not validated** (official fail-before / pass-after check not run). |
+| Bugfix environments | Old laptop path `E:/FYP/swebench-envs/` **not present**. New environments needed for django, matplotlib and scikit-learn. |
+| tests (SWT-bench Verified) | **Not downloaded.** Tasks not chosen. Must exclude ODE and step D tasks. |
+| explain (RepoQA) | **Not installed.** Similarity measure **not confirmed** (PyPI page says tree-sitter comparison; project homepage says BLEU). |
+| feature (FEA-Bench) | Unused count **not known**. Not chosen, not validated. |
+| refactor (RefactorBench) | Unused count **not known**. Not chosen, not validated. |
+| run_action | Local git setup needs rebuilding (old environments missing). |
+| Claude Code model | Set explicitly for each run (D5). |
+
+## 4. Steps before the first run
+
+1. Choose the 20 task IDs for each type and record them in a task list file (one per type).
+2. Validate every chosen task: the official test fails on the base code and passes with the fix. Drop and replace any task that fails.
+3. Exclude every task used in ODE training, ODE tuning, or step D.
+4. Build the environments for the chosen bugfix and feature/refactor tasks, and the local run_action setup.
+5. Install RepoQA and check its similarity measure in the code. Record the threshold used.
+6. Download and index SWT-bench Verified; choose 20 tasks not used in ODE or step D.
+7. Start `tokencut` and confirm the ChatGPT connector responds. Record that the login works.
+8. Confirm the Claude Code version and settings are identical for both arms.
+9. Record the TokenCut commit used for the run.
+10. Restart the gateway between phases.
+
+## 5. Open items (not decided)
+
+- **O1 Pilot:** whether to run a small pilot (2 tasks) to measure plan usage per session. Deferred by D15.
+- **O2 Turns per session:** the estimate of 720 turns assumed 3 turns per session, as in the ODE runs. The number of turns for each type has **not been decided**. RepoQA is a single question, so it may be one turn. Each type should use the number of turns its dataset needs.
+- **O3 Plan usage:** whether 240 sessions fit in the remaining weekly limit. Depends on O1 and O2.
+- **O4 ChatGPT route limit:** how much the with arm's GPT runs can use, and whether it is affordable.
+- **O5 RepoQA similarity measure:** which measure and threshold the scoring code uses.
+- **O6 Feature and refactor pools:** how many unused tasks exist. Needed to confirm 20 per type is possible.
+- **O7 Task selection rule:** how the 20 tasks per type are chosen (random seed, or a fixed list).
+- **O8 Cache and time gap:** the phase order gives a long gap between the arms' runs. Warm-start cost corrects the first request only. Whether to change the order (for example, paired per task) is open.
+
+## 6. Limits of the test (to state in any report)
+
+- The with arm combines trimming and ODE's model choices, so their effects cannot be separated.
+- Phase order means the arms run at different times. Warm-start cost corrects only the first request.
+- ODE's results so far are offline estimates. This is the first live test at this scale.
+- With 20 tasks per type, only large differences will be clear.
+- The types are different kinds of work. Do not rank them.
+- The without arm (Sonnet) and the with arm (mostly cheaper models) differ in model. Any cost saving mixes trimming with model choice.
