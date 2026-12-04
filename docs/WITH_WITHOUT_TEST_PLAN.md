@@ -250,3 +250,24 @@ Pool sizes with this rule: bugfix 82 of 110; tests 196 of 367.
 - FEA-Bench problem statements and patches from GitHub for the 20 chosen features.
 - RepoQA's Python dataset (not downloaded).
 - Results recorder (not built).
+
+---
+
+## 16. Open items: status (2026-12-04, late)
+
+| # | Topic | Status |
+|---|---|---|
+| D26 | RefactorBench prompt variant | **Decided: base** (the variant in the selection). Other variants (descriptive, lazy) are not used. |
+| RepoQA data | Python test data | **Downloaded**: release 2024-06-23, 12.5 MB, `cache/repoqa-2024-06-23.json.gz`. The package's default release (2024-04-20) gives 404, so the later release is used. |
+| RepoQA selection | 20 of 100 Python needle tests | **Done** (seed 20261204): `eval/results/with_without/selection_explain.json`. RepoQA needs no environment: the code is in the data. |
+| FEA-Bench full data | Problem statements and patches | **Blocked.** The released file has only metadata. The full data is built by `feabench.get_dataset`, which needs a **read-only GitHub token**. Without one, the GitHub API limit (60 requests per hour) was already exceeded on this machine. |
+| Results recorder | Fields in section 13 | **Built**: `eval/with_without_record.py`, one JSON line per session in `eval/results/with_without/runs/<type>.jsonl`. Checked with a self-test (removed). |
+| Environments and official check | bugfix, tests, feature, refactor | **Not done.** See below. |
+
+**Environments and checks (what is left)**
+- bugfix: 20 tasks in django (3.2–5.0), matplotlib 3.7 and scikit-learn 1.3.
+- tests: 20 tasks in django, sympy, astropy, sphinx, xarray, pytest and matplotlib.
+- feature: 20 tasks from sympy, scikit-learn, matplotlib, sphinx and astropy, after the GitHub fetch.
+- refactor: 20 tasks in requests, flask and django (RefactorBench).
+- Each chosen task must fail before the fix and pass after, using its official test command. Failing tasks are replaced from the seeded list, and each replacement is recorded.
+- Environments are built on C: (about 2–4 GB estimated, not measured).
