@@ -1,0 +1,163 @@
+{
+  "bugfix": {
+    "tasks": 20,
+    "repos": {
+      "django/django": 14,
+      "matplotlib/matplotlib": 6
+    },
+    "versions": {
+      "3.7": 5,
+      "3.2": 4,
+      "4.0": 4,
+      "4.2": 4,
+      "4.1": 1,
+      "5.0": 1,
+      "3.6": 1
+    },
+    "created_at_range": [
+      "2020-05-13",
+      "2023-05-31"
+    ],
+    "numeric": {
+      "fail_to_pass_tests": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 7.0
+      },
+      "pass_to_pass_tests": {
+        "median": 29.0,
+        "min": 8.0,
+        "max": 817.0
+      },
+      "patch_files": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "patch_changed_lines": {
+        "median": 8.0,
+        "min": 1.0,
+        "max": 69.0
+      },
+      "test_patch_changed_lines": {
+        "median": 11.0,
+        "min": 1.0,
+        "max": 321.0
+      },
+      "problem_chars": {
+        "median": 1043.0,
+        "min": 387.0,
+        "max": 19267.0
+      }
+    }
+  },
+  "tests": {
+    "tasks": 20,
+    "repos": {
+      "django/django": 14,
+      "astropy/astropy": 2,
+      "matplotlib/matplotlib": 2,
+      "sphinx-doc/sphinx": 1,
+      "sympy/sympy": 1
+    },
+    "versions": {
+      "3.2": 4,
+      "5.0": 4,
+      "4.1": 3,
+      "5.1": 2,
+      "4.0": 2,
+      "4.2": 1,
+      "3.6": 1,
+      "3.7": 1,
+      "7.2": 1,
+      "1.9": 1
+    },
+    "created_at_range": [
+      "2020-07-21",
+      "2023-07-17"
+    ],
+    "numeric": {
+      "fail_to_pass_tests": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 9.0
+      },
+      "pass_to_pass_tests": {
+        "median": 52.5,
+        "min": 2.0,
+        "max": 786.0
+      },
+      "patch_files": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 6.0
+      },
+      "patch_changed_lines": {
+        "median": 21.5,
+        "min": 10.0,
+        "max": 117.0
+      },
+      "test_patch_changed_lines": {
+        "median": 5.5,
+        "min": 2.0,
+        "max": 55.0
+      },
+      "problem_chars": {
+        "median": 1624.5,
+        "min": 145.0,
+        "max": 4907.0
+      }
+    }
+  },
+  "explain": {
+    "tasks": 20,
+    "repos": {
+      "psf/black": 3,
+      "openai/openai-python": 3,
+      "locustio/locust": 3,
+      "marshmallow-code/marshmallow": 3,
+      "Ciphey/Ciphey": 2,
+      "reactive-python/reactpy": 2,
+      "python-poetry/poetry": 2,
+      "ethereum/web3.py": 2
+    },
+    "numeric": {
+      "function_lines": {
+        "median": 16.0,
+        "min": 5.0,
+        "max": 43.0
+      },
+      "code_ratio": {
+        "median": 0.19974999999999998,
+        "min": 0.0,
+        "max": 0.7868
+      },
+      "question_chars": {
+        "median": 840.0,
+        "min": 525.0,
+        "max": 1251.0
+      }
+    }
+  },
+  "refactor": {
+    "tasks": 20,
+    "repos": {
+      "django": 15,
+      "requests": 3,
+      "flask": 2
+    }
+  },
+  "cross_type_overlap": 0,
+  "cleaning_log": {
+    "bugfix: kept": 20,
+    "bugfix: rows read": 20,
+    "bugfix: selected IDs not found in raw data": 0,
+    "explain: kept": 20,
+    "explain: rows read": 20,
+    "refactor: kept": 20,
+    "refactor: rows read": 20,
+    "tests: kept": 20,
+    "tests: rows read": 20,
+    "tests: selected IDs not found in raw data": 0
+  }
+}
