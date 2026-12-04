@@ -1,9 +1,26 @@
 {
   "type": "refactor",
   "seed": 20261204,
-  "per_type": 20,
-  "pool_size": 24,
+  "per_type": 14,
+  "pool_size": 18,
   "selected": [
+    "refactorbench__django-add-log-parameter-constant-time-compare",
+    "refactorbench__django-add-log-parameter-get-resolver",
+    "refactorbench__django-add-log-parameter-resolve-error-handler",
+    "refactorbench__django-add-none-handling-duration-string",
+    "refactorbench__django-combine-utils-dates-dateformat",
+    "refactorbench__django-new-converter-to-python-class",
+    "refactorbench__django-new-path-traversal-exception",
+    "refactorbench__django-new-reference-context-field-class",
+    "refactorbench__django-new-reference-context-graph-class",
+    "refactorbench__django-new-timezone-class",
+    "refactorbench__django-remove-core-cache-utils",
+    "refactorbench__django-remove-db-models-constants",
+    "refactorbench__django-rename-file-move-safe",
+    "refactorbench__django-split-parse-apps-and-model-labels"
+  ],
+  "note": "RefactorBench Django base problems, 14 after dropping 4 whose check file points to a file missing in the 5.2 alpha snapshot (FileNotFoundError on the untouched snapshot).",
+  "previous_selected": [
     "refactorbench__requests-rename-lookup-dict-dict-lookup",
     "refactorbench__django-remove-db-models-constants",
     "refactorbench__django-add-log-parameter-constant-time-compare",
@@ -25,5 +42,10 @@
     "refactorbench__django-new-utils-path-from-module",
     "refactorbench__django-new-path-traversal-exception"
   ],
-  "note": "RefactorBench base problems; eligible repos requests, flask, django (provisional, see D25); ODE tasks matched after stripping .py"
+  "dropped": [
+    "refactorbench__django-new-utils-adapt-method-mode",
+    "refactorbench__django-new-utils-check-response",
+    "refactorbench__django-combine-utils-hashable-itercompat",
+    "refactorbench__django-new-utils-path-from-module"
+  ]
 }
