@@ -149,3 +149,32 @@ Nothing has been run. No model calls. The test has not started.
 - SWT-bench Verified and FEA-Bench Hugging Face metadata: about 2 MB and 1 MB. The FEA-Bench full data needs GitHub clones, not checked.
 - Environments (one per repo) are the largest item and were not measured. Estimate: 1–2 GB each.
 - Estimated total for the whole test: roughly 5–12 GB, which does not fit comfortably on D: (7.4 GB free) with a safety margin. C: is the better place for new environments and downloads.
+
+---
+
+## 10. Turns per type, from the ODE runs (2026-12-04)
+
+Each session is 3 turns, as in the ODE runs. The three turns follow the ODE data for each dataset:
+
+| Type | Dataset | Turns (ODE pattern) |
+|---|---|---|
+| bugfix | SWE-bench Lite | explain, fix, tests |
+| feature | FEA-Bench | explain, feature, tests |
+| refactor | RefactorBench | explain, refactor, run_action |
+| tests | SWT-bench Verified | **No ODE sessions.** ODE's tests turn was the third turn of bugfix and feature sessions. **Open:** the three turns for this type. |
+| explain | RepoQA | **No ODE sessions** for RepoQA. **Open:** the three turns for this type. |
+
+## 11. Downloads and selections (2026-12-04)
+
+- **SWT-bench Verified** downloaded: `eth-sri/SWT-bench_Verified_bm25_27k_zsb` (433 tasks, 21.6 MB), saved to `cache/swt_bench/` (gitignored). This is the Verified subset with 433 tasks. Earlier notes gave 90 for Verified, which came from a search snippet and is wrong.
+- **Tests selection** (seed 20261204): 20 tasks from the 433, excluding ODE, step D, the dev and test sets, sympy 13471 and the bugfix selection. Saved to `eval/results/with_without/selection_tests.json`.
+- **Bugfix selection** unchanged: `selection_bugfix.json`.
+- Script: `eval/with_without_select.py`, run as `python -m eval.with_without_select bugfix` or `... tests`.
+
+## 12. Environment space (measured and estimated)
+
+- **Measured:** a django virtual environment with three packages took **29 MB** (on C:). It was deleted after the measurement.
+- **Estimated (not measured):** one environment per repository needed by the selected tasks. Scientific packages are much larger: numpy wheel 14 MB, scipy 30 MB, matplotlib 9 MB, scikit-learn 8 MB (PyPI wheel sizes, from the PyPI index). Installed size is usually 2–4 times the wheel size. Compiled repositories (scikit-learn, astropy) can need more while building.
+- **Repositories needed by the selected tasks:** django, matplotlib, scikit-learn (bugfix), and django, sympy, astropy, scikit-learn, sphinx, xarray, pytest (tests). Their checkouts are already in `swebench_repos/` (about 0.8 GB).
+- **Estimate for all environments:** roughly **2–4 GB**. C: has 16 GB free, which fits comfortably. D: has 7.4 GB free, which is tight.
+- **Feature and refactor** environments are not counted yet, because their tasks are not selected.
