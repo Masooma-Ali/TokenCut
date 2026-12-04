@@ -21,7 +21,14 @@
     "django__django-15128",
     "astropy__astropy-14539",
     "matplotlib__matplotlib-24637",
-    "django__django-13212",
+    "django__django-13343",
     "django__django-17087"
+  ],
+  "replacements": [
+    {
+      "replaced": "django__django-13212",
+      "by": "django__django-13343",
+      "reason": "fails validation on Python 3.9 (urlsplit rejects the IPv6 URL used in the test; D27 deviation)"
+    }
   ]
 }

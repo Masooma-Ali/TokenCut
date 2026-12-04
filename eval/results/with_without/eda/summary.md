@@ -9,6 +9,7 @@
 - explain: rows read: 20
 - refactor: kept: 20
 - refactor: rows read: 20
+- tests: columns swapped to SWE-bench meaning (SWT-bench layout): 20
 - tests: kept: 20
 - tests: rows read: 20
 - tests: selected IDs not found in raw data: 0
@@ -42,9 +43,9 @@
 |---|---|---|---|
 | fail_to_pass_tests | 1.0 | 1.0 | 9.0 |
 | pass_to_pass_tests | 52.5 | 2.0 | 786.0 |
-| patch_files | 1.0 | 1.0 | 6.0 |
-| patch_changed_lines | 21.5 | 10.0 | 117.0 |
-| test_patch_changed_lines | 5.5 | 2.0 | 55.0 |
+| patch_files | 0.0 | 0.0 | 1.0 |
+| patch_changed_lines | 5.5 | 2.0 | 55.0 |
+| test_patch_changed_lines | 21.5 | 10.0 | 117.0 |
 | problem_chars | 1624.5 | 145.0 | 4907.0 |
 
 ### explain (20 needles)

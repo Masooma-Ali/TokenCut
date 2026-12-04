@@ -110,6 +110,11 @@ def tests_clean(log: Counter) -> pd.DataFrame:
                                   "PASS_TO_PASS", "difficulty"])
     chosen = df[df["instance_id"].isin(set(sel))].to_dict("records")
     log["tests: selected IDs not found in raw data"] += len(set(sel)) - len(chosen)
+    # SWT-bench columns are swapped relative to SWE-bench: "patch" is the test patch in <patch>
+    # tags, "test_patch" is the reference fix. Map them to the SWE-bench meaning before cleaning.
+    for r in chosen:
+        r["patch"], r["test_patch"] = r["test_patch"], re.sub(r"^<patch>\n?|</patch>\s*$", "", r["patch"].strip())
+    log["tests: columns swapped to SWE-bench meaning (SWT-bench layout)"] += len(chosen)
     return clean_frame(chosen, log, "tests")
 
 
