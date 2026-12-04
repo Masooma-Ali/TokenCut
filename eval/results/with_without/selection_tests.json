@@ -1,0 +1,27 @@
+{
+  "type": "tests",
+  "seed": 20261204,
+  "per_type": 20,
+  "selected": [
+    "sympy__sympy-21596",
+    "pydata__xarray-4629",
+    "astropy__astropy-13579",
+    "django__django-16116",
+    "django__django-11740",
+    "django__django-13821",
+    "django__django-13410",
+    "django__django-11999",
+    "pytest-dev__pytest-5631",
+    "scikit-learn__scikit-learn-12973",
+    "django__django-16485",
+    "django__django-13449",
+    "scikit-learn__scikit-learn-11310",
+    "sympy__sympy-12489",
+    "django__django-15851",
+    "astropy__astropy-14539",
+    "sphinx-doc__sphinx-9591",
+    "django__django-11555",
+    "sphinx-doc__sphinx-10673",
+    "django__django-13513"
+  ]
+}
