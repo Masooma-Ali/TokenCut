@@ -2,12 +2,6 @@
   "type": "bugfix",
   "seed": 20261204,
   "per_type": 20,
-  "repos": [
-    "django/django",
-    "matplotlib/matplotlib",
-    "scikit-learn/scikit-learn"
-  ],
-  "pool_size": 110,
   "selected": [
     "matplotlib__matplotlib-25332",
     "django__django-15695",
