@@ -1,4 +1,4 @@
-"""ODE phase 5b: learn the starting bandit (prior) from the saved practice turns (no model calls).
+﻿"""ODE phase 5b: learn the starting bandit (prior) from the saved practice turns (no model calls).
 
     python -m eval.ode_learn                       # prior + report with the Phase 0 values
     python -m eval.ode_learn --lam 0.4 --c-ref 0.38
@@ -234,6 +234,16 @@ def report(turns: list[Turn], c_ref: float, lam: float, est: dict) -> tuple[str,
             "ODE per session (leave-one-task-out)": summarize(loto["per_session"], grid, c_ref,
                                                               lam),
             **baselines(grid, c_ref, lam)}
+    by_type: dict[str, dict] = {}
+    for kind in sorted({next(iter(c.values())).task_type for c in grid.values()}):
+        keys = {k for k, c in grid.items() if next(iter(c.values())).task_type == kind}
+        sub = {k: grid[k] for k in keys}
+        ode = summarize([c for c in loto["per_turn"] if (c[0], c[1]) in keys], sub, c_ref, lam)
+        base = baselines(sub, c_ref, lam)
+        best_fixed = max((a for a in base if a.startswith("always")),
+                         key=lambda a: base[a]["mean_reward"])
+        by_type[kind] = {"ODE per turn": ode, f"best fixed rule ({best_fixed})": base[best_fixed],
+                         "best per turn (oracle)": base["best per turn (oracle)"]}
     sweep = {}
     for lam_i in LAMBDAS:
         lo = leave_one_task_out(turns, c_ref, lam_i)
@@ -269,6 +279,10 @@ def report(turns: list[Turn], c_ref: float, lam: float, est: dict) -> tuple[str,
         "Per turn ignores switch costs (the data has no mid-session switches); per session keeps",
         "the turn-1 choice. Oracles know every arm's real result: an upper bound, not a policy.",
         "",
+        "## By turn type (per turn, leave-one-task-out; best fixed rule = highest mean reward)",
+        "",
+        *[line for kind, rows in by_type.items()
+          for line in (f"### {kind}", "", *_table(rows), "")],
         "## Lambda sweep (per turn, leave-one-task-out; reward scored with that lambda)",
         "",
         *_table({f"lambda = {k}": v for k, v in sweep.items()}),
@@ -286,7 +300,7 @@ def report(turns: list[Turn], c_ref: float, lam: float, est: dict) -> tuple[str,
         est_s = ", ".join(f"{a} {e:.2f} (+{p['bonus'][a]:.2f})" for a, e in p["estimates"].items())
         lines.append(f"| {kind} | {p['choice']} | {est_s} |")
     data = {"c_ref": c_ref, "lam": lam, "c_ref_estimates": est, "rows": len(turns),
-            "main": main, "lambda_sweep": {str(k): v for k, v in sweep.items()},
+            "main": main, "by_turn_type": by_type, "lambda_sweep": {str(k): v for k, v in sweep.items()},
             "c_ref_sensitivity": sens, "prior_picks": picks, "context_over_100k": over_100k}
     return "\n".join(lines) + "\n", data
 
