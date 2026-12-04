@@ -20,6 +20,11 @@ its results are in `docs/RESULTS_REPORT.md`. The team now works on:
 3. **ODE** (contextual bandit for model × effort per task): now in scope, not started.
    Step D showed the tier hardly matters, so ODE's actions are the model (and effort).
 
+**With / without TokenCut testing** (the main result for the report and the presentation):
+read `docs/DATASETS.md` before choosing tasks. It lists every dataset used so far, the 49
+tasks ODE's packaged prior was trained on (not fair to test on), the 40 tuning tasks, and the
+unused pool.
+
 How to work:
 - Build what the user asks for, test-first, small PRs; plan first when the user asks for a
   plan (do not start coding during a planning question).
