@@ -178,3 +178,42 @@ Each session is 3 turns, as in the ODE runs. The three turns follow the ODE data
 - **Repositories needed by the selected tasks:** django, matplotlib, scikit-learn (bugfix), and django, sympy, astropy, scikit-learn, sphinx, xarray, pytest (tests). Their checkouts are already in `swebench_repos/` (about 0.8 GB).
 - **Estimate for all environments:** roughly **2–4 GB**. C: has 16 GB free, which fits comfortably. D: has 7.4 GB free, which is tight.
 - **Feature and refactor** environments are not counted yet, because their tasks are not selected.
+
+---
+
+## 13. Setup check (2026-12-04, evening): status before any run
+
+Nothing has been run. No model request was sent. Services were started only to check them, and then stopped.
+
+| Item | Status |
+|---|---|
+| Git identity | Commits use the configured name `Masooma-Ali` and the configured address. No change made. |
+| TokenCut gateway | **Works** when started with the installed package's Python and the saved config: trim mode, moderate tier, ODE on with 6 arms, Claude and GPT routes. (Started by hand with the wrong Python, it failed; started with the right one, it works.) |
+| LiteLLM connector (port 8788) | **Works.** Health check passes and it lists `gpt-6.1-sol`, `gpt-6-luna`, `gpt-6-astra`. |
+| ChatGPT login | **Not verified.** A real request would spend ChatGPT subscription usage, so it needs approval. |
+| SWT-bench Verified | Downloaded (433 tasks). Tests selection saved. |
+| Bugfix selection | Saved, unchanged. |
+| Environments on C: | **Not built.** Blockers below. |
+| Official check for each task | **Not done** (needs environments). |
+| Results recorder | **Not built.** Fields listed below. |
+
+**Blockers for the environments**
+- **Many library versions.** The selected tasks pin 15 different versions. Some are very old (scikit-learn 0.20 and 0.21, xarray 0.12, pytest 5.0, sympy 1.0, astropy 5.0). They need older Python versions, which are not installed.
+- **No C compiler** on this machine (`gcc` and `cl` not found). Some old packages must be compiled.
+- **No Linux environment.** The only WSL distribution is Docker's internal one. Docker Desktop is installed but stopped.
+- **Disk.** Per-task Docker images can take several GB each. C: has 16 GB free.
+
+**Options**
+1. Start Docker Desktop and use the official per-task images. This is the standard route for these benchmarks, but it needs disk space and time.
+2. Use a smaller set of tasks whose versions can run here, which would change the 20-per-type plan.
+3. Run the environment build on a Linux machine.
+
+**Result record: fields requested** (to be built, and checked before the run)
+- Per session: type, task ID, arm (without or with), ODE's chosen arm, trim mode and tier, model requested and model used, Claude Code version, TokenCut commit, start and end time.
+- Outcome: pass or fail under the type's rule, the grader's output, the exact commands and tests run.
+- Tokens: input, output, cache read, cache write, before and after trimming (with), and per turn.
+- Cost: list-price cost per session and per turn, billed usage, warm-start cost.
+- Latency: time to first token, total time, time added by TokenCut.
+- Turns: number of requests per turn, re-reads, agent confusion notes.
+- Outputs: the agent's final answer and the patch or test it produced.
+- Aggregates per type: solve rate with and without, cost and token change, latency change, margin of error, ODE's arm mix.
