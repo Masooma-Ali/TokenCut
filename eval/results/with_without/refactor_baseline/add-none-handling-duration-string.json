@@ -1,0 +1,43 @@
+{
+  "task": "add-none-handling-duration-string",
+  "labels": [
+    "forms_tests.field_tests.test_durationfield",
+    "utils_tests.test_duration"
+  ],
+  "checks": 3,
+  "checks_passed": 0,
+  "check_detail": {
+    "__main__.TestDurationStringHandling.test_duration_string_none_handling": "FAIL",
+    "__main__.TestDurationStringHandling.test_named_none_test_in_TestDurationString": "FAIL",
+    "__main__.TestDurationStringHandling.test_value_to_string_none_check_removed": "FAIL"
+  },
+  "suite_passed_at_baseline": [
+    "forms_tests.field_tests.test_durationfield.DurationFieldTest.test_durationfield_clean",
+    "forms_tests.field_tests.test_durationfield.DurationFieldTest.test_durationfield_clean_not_required",
+    "forms_tests.field_tests.test_durationfield.DurationFieldTest.test_durationfield_integer_value",
+    "forms_tests.field_tests.test_durationfield.DurationFieldTest.test_durationfield_prepare_value",
+    "forms_tests.field_tests.test_durationfield.DurationFieldTest.test_durationfield_render",
+    "forms_tests.field_tests.test_durationfield.DurationFieldTest.test_overflow",
+    "forms_tests.field_tests.test_durationfield.DurationFieldTest.test_overflow_translation",
+    "utils_tests.test_duration.TestDurationMicroseconds.test",
+    "utils_tests.test_duration.TestDurationString.test_days",
+    "utils_tests.test_duration.TestDurationString.test_microseconds",
+    "utils_tests.test_duration.TestDurationString.test_negative",
+    "utils_tests.test_duration.TestDurationString.test_simple",
+    "utils_tests.test_duration.TestISODurationString.test_days",
+    "utils_tests.test_duration.TestISODurationString.test_microseconds",
+    "utils_tests.test_duration.TestISODurationString.test_negative",
+    "utils_tests.test_duration.TestISODurationString.test_simple",
+    "utils_tests.test_duration.TestParseDurationRoundtrip.test_days",
+    "utils_tests.test_duration.TestParseDurationRoundtrip.test_microseconds",
+    "utils_tests.test_duration.TestParseDurationRoundtrip.test_negative",
+    "utils_tests.test_duration.TestParseDurationRoundtrip.test_simple",
+    "utils_tests.test_duration.TestParseISODurationRoundtrip.test_days",
+    "utils_tests.test_duration.TestParseISODurationRoundtrip.test_microseconds",
+    "utils_tests.test_duration.TestParseISODurationRoundtrip.test_negative",
+    "utils_tests.test_duration.TestParseISODurationRoundtrip.test_simple"
+  ],
+  "suite_counts": {
+    "ok": 24
+  }
+}
