@@ -48,14 +48,15 @@ def load_tasks(repo: str, version: str) -> list[dict]:
     """Bugfix tasks from SWE-bench Lite and tests tasks from SWT-bench, cleaned by eda rules."""
     tasks = []
     lite = json.loads((ROOT / "cache/swebench_lite_test.json").read_text(encoding="utf-8"))
-    cleaned = {r["task_id"] for kind in ("bugfix", "tests")
-               for r in csv.DictReader(open(SEL / "eda" / f"{kind}_clean.csv", encoding="utf-8"))}
+    # Each type loads only its own selected IDs: SWT-bench shares some IDs with SWE-bench Lite.
+    bug_sel = set(json.loads((SEL / "selection_bugfix.json").read_text(encoding="utf-8"))["selected"])
+    tests_sel = set(json.loads((SEL / "selection_tests.json").read_text(encoding="utf-8"))["selected"])
     for r in lite:
-        if r["instance_id"] in cleaned and r["repo"] == repo and r["version"] == version:
+        if r["instance_id"] in bug_sel and r["repo"] == repo and r["version"] == version:
             tasks.append({"kind": "bugfix", **{k: r[k] for k in ("instance_id", "base_commit", "patch", "test_patch", "FAIL_TO_PASS")}})
     swt = pd.read_parquet(SWT)
     for r in swt.to_dict("records"):
-        if r["instance_id"] in cleaned and r["repo"] == repo and r["version"] == version:
+        if r["instance_id"] in tests_sel and r["repo"] == repo and r["version"] == version:
             # SWT-bench columns are swapped relative to SWE-bench: "patch" holds the test patch
             # wrapped in <patch> tags, "test_patch" holds the reference fix.
             tasks.append({"kind": "tests", "instance_id": r["instance_id"], "base_commit": r["base_commit"],
@@ -74,8 +75,21 @@ def django_labels(f2p_json: str) -> list[str]:
     labels = []
     for item in json.loads(f2p_json):
         m = DJANGO_LABEL.match(item)
-        labels.append(f"{m.group(2)}.{m.group(1)}" if m else item)
+        if m:
+            name, path = m.group(1), m.group(2)
+            # some IDs already end with the test name in the path: do not repeat it
+            labels.append(path if path.endswith("." + name) else f"{path}.{name}")
+        else:
+            labels.append(item)
     return labels
+
+
+def test_modules(test_patch: str) -> list[str]:
+    """Django test modules touched by the test patch, e.g. tests/a/test_b.py -> a.test_b."""
+    mods = []
+    for m in re.finditer(r"^diff --git a/(tests/\S+?)\.py ", test_patch, flags=re.M):
+        mods.append(m.group(1)[len("tests/"):].replace("/", "."))
+    return sorted(set(mods))
 
 
 def git(clone: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -101,7 +115,14 @@ def run_tests(clone: Path, python: Path, labels: list[str]) -> tuple[int, str]:
 def validate(task: dict, clone: Path, python: Path) -> dict:
     result = {"task_id": task["instance_id"], "kind": task["kind"], "base_commit": task["base_commit"]}
     labels = django_labels(task["FAIL_TO_PASS"])
+    if any(not DJANGO_LABEL.match(x) for x in json.loads(task["FAIL_TO_PASS"])):
+        # docstring-named tests cannot be selected by name: run the modules the test patch touches
+        labels = test_modules(task["test_patch"])
+        result_note = "module-level run"
+    else:
+        result_note = "test-level run"
     result["fail_to_pass_labels"] = len(labels)
+    result["run_mode"] = result_note
     git(clone, "checkout", "-f", "-q", task["base_commit"])
     git(clone, "clean", "-fdq")
     try:
