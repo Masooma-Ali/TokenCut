@@ -1,0 +1,21 @@
+task_id,repo,change
+refactorbench__requests-rename-lookup-dict-dict-lookup,requests,rename lookup dict dict lookup
+refactorbench__django-remove-db-models-constants,django,remove db models constants
+refactorbench__django-add-log-parameter-constant-time-compare,django,add log parameter constant time compare
+refactorbench__django-new-utils-adapt-method-mode,django,new utils adapt method mode
+refactorbench__django-add-log-parameter-resolve-error-handler,django,add log parameter resolve error handler
+refactorbench__django-new-converter-to-python-class,django,new converter to python class
+refactorbench__django-combine-utils-hashable-itercompat,django,combine utils hashable itercompat
+refactorbench__django-add-none-handling-duration-string,django,add none handling duration string
+refactorbench__flask-add-log-parameter-get-debug-flag,flask,add log parameter get debug flag
+refactorbench__django-split-parse-apps-and-model-labels,django,split parse apps and model labels
+refactorbench__flask-stream-template-str,flask,stream template str
+refactorbench__django-new-reference-context-field-class,django,new reference context field class
+refactorbench__django-new-timezone-class,django,new timezone class
+refactorbench__django-remove-core-cache-utils,django,remove core cache utils
+refactorbench__requests-add-log-parameter-select-proxy,requests,add log parameter select proxy
+refactorbench__requests-add-log-parameter-resolve-proxies,requests,add log parameter resolve proxies
+refactorbench__django-add-log-parameter-get-resolver,django,add log parameter get resolver
+refactorbench__django-combine-utils-dates-dateformat,django,combine utils dates dateformat
+refactorbench__django-new-utils-path-from-module,django,new utils path from module
+refactorbench__django-new-path-traversal-exception,django,new path traversal exception

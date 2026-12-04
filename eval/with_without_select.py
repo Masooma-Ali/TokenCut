@@ -28,6 +28,23 @@ SEED = 20261204  # the decision date, 2026-12-04; recorded in the output file
 PER_TYPE = 20
 REPOS = ("django/django", "matplotlib/matplotlib", "scikit-learn/scikit-learn")
 EXCLUDE_EXTRA = {"sympy__sympy-13471"}  # live check (DATASETS §2.4)
+# D23: only versions that can run on this machine (Windows, Python 3.11). Minimum version per repo.
+CUTOFFS = {
+    "django/django": (3, 2), "matplotlib/matplotlib": (3, 5), "scikit-learn/scikit-learn": (1, 0),
+    "sympy/sympy": (1, 9), "sphinx-doc/sphinx": (4, 2), "pydata/xarray": (2022, 1),
+    "pytest-dev/pytest": (6, 0), "astropy/astropy": (5, 1),
+}
+
+
+def eligible(repo: str, version: str) -> bool:
+    """D23: the repo has a cutoff and the version is at or above it."""
+    if repo not in CUTOFFS:
+        return False
+    try:
+        parts = tuple(int(x) for x in str(version).split("."))
+    except ValueError:
+        return False
+    return parts >= CUTOFFS[repo]
 SWT_PARQUET = ROOT / "cache/swt_bench/SWT-bench_Verified_bm25_27k_zsb-test.parquet"
 
 
@@ -46,16 +63,18 @@ def bugfix_selection() -> list[str]:
     records = json.loads((ROOT / "cache/swebench_lite_test.json").read_text(encoding="utf-8"))
     used = used_ids()
     ids = sorted(r["instance_id"] for r in records
-                 if r["repo"] in REPOS and r["instance_id"] not in used)
+                 if r["repo"] in REPOS and r["instance_id"] not in used
+                 and eligible(r["repo"], r["version"]))
     return random.Random(SEED).sample(ids, PER_TYPE)
 
 
 def tests_selection() -> list[str]:
     import pandas as pd  # imported here: only this type needs it
 
-    df = pd.read_parquet(SWT_PARQUET, columns=["instance_id"])
+    df = pd.read_parquet(SWT_PARQUET, columns=["instance_id", "repo", "version"])
     used = used_ids() | set(bugfix_selection())
-    ids = sorted(i for i in df["instance_id"] if i not in used)
+    ids = sorted(row.instance_id for row in df.itertuples()
+                 if row.instance_id not in used and eligible(row.repo, row.version))
     return random.Random(SEED).sample(ids, PER_TYPE)
 
 
