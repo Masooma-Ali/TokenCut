@@ -217,3 +217,13 @@ Nothing has been run. No model request was sent. Services were started only to c
 - Turns: number of requests per turn, re-reads, agent confusion notes.
 - Outputs: the agent's final answer and the patch or test it produced.
 - Aggregates per type: solve rate with and without, cost and token change, latency change, margin of error, ODE's arm mix.
+
+---
+
+## 14. Decision after the environment check (2026-12-04)
+
+| # | Topic | Decision |
+|---|---|---|
+| D23 | Version cutoffs | **Only tasks whose library versions can run on this machine** (Windows, Python 3.11, no compiler) are eligible. Cutoffs (minimum version, my choice, not from a paper): django ≥ 3.2, matplotlib ≥ 3.5, scikit-learn ≥ 1.0, sympy ≥ 1.9, sphinx ≥ 4.2, xarray ≥ 2022.01, pytest ≥ 6.0, astropy ≥ 5.1. Selection is still a seeded random sample (seed 20261204) from the eligible pool. The report must state that the sample is filtered this way and that results describe this subset. |
+
+Pool sizes with this rule: bugfix 82 of 110; tests 196 of 367.
