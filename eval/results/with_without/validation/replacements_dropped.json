@@ -1,0 +1,188 @@
+{
+  "bugfix": [
+    {
+      "task_id": "django__django-14580",
+      "kind": "bugfix",
+      "version": "4.0",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-13028",
+      "kind": "bugfix",
+      "version": "3.2",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-16910",
+      "kind": "bugfix",
+      "version": "5.0",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-14155",
+      "kind": "bugfix",
+      "version": "4.0",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-15996",
+      "kind": "bugfix",
+      "version": "4.2",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-14915",
+      "kind": "bugfix",
+      "version": "4.1",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    }
+  ],
+  "tests": [
+    {
+      "task_id": "django__django-16263",
+      "kind": "tests",
+      "version": "4.2",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-14787",
+      "kind": "tests",
+      "version": "4.1",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-15554",
+      "kind": "tests",
+      "version": "4.1",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-14122",
+      "kind": "tests",
+      "version": "4.0",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    }
+  ],
+  "attempts": [
+    {
+      "task_id": "django__django-14580",
+      "kind": "bugfix",
+      "version": "4.0",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-13028",
+      "kind": "bugfix",
+      "version": "3.2",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-16910",
+      "kind": "bugfix",
+      "version": "5.0",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-14155",
+      "kind": "bugfix",
+      "version": "4.0",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-15996",
+      "kind": "bugfix",
+      "version": "4.2",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-14915",
+      "kind": "bugfix",
+      "version": "4.1",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-16263",
+      "kind": "tests",
+      "version": "4.2",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-14787",
+      "kind": "tests",
+      "version": "4.1",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-15554",
+      "kind": "tests",
+      "version": "4.1",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    },
+    {
+      "task_id": "django__django-14122",
+      "kind": "tests",
+      "version": "4.0",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    }
+  ]
+}

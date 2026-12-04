@@ -10,18 +10,62 @@
     "django__django-14752",
     "django__django-14608",
     "django__django-13933",
-    "matplotlib__matplotlib-24265",
-    "matplotlib__matplotlib-25311",
-    "matplotlib__matplotlib-26020",
     "django__django-15819",
-    "matplotlib__matplotlib-26011",
     "django__django-15738",
     "django__django-12915",
-    "matplotlib__matplotlib-25433",
     "django__django-13757",
-    "matplotlib__matplotlib-25442",
     "django__django-14667",
     "django__django-15851",
-    "django__django-15347"
+    "django__django-15347",
+    "django__django-14580",
+    "django__django-13028",
+    "django__django-16910",
+    "django__django-14155",
+    "django__django-15996",
+    "django__django-14915"
+  ],
+  "replacements": [
+    {
+      "dropped": "matplotlib__matplotlib-24265",
+      "reason": "matplotlib: needs a C compiler or Docker on this machine (D29)"
+    },
+    {
+      "dropped": "matplotlib__matplotlib-25311",
+      "reason": "matplotlib: needs a C compiler or Docker on this machine (D29)"
+    },
+    {
+      "dropped": "matplotlib__matplotlib-26020",
+      "reason": "matplotlib: needs a C compiler or Docker on this machine (D29)"
+    },
+    {
+      "dropped": "matplotlib__matplotlib-26011",
+      "reason": "matplotlib: needs a C compiler or Docker on this machine (D29)"
+    },
+    {
+      "dropped": "matplotlib__matplotlib-25433",
+      "reason": "matplotlib: needs a C compiler or Docker on this machine (D29)"
+    },
+    {
+      "dropped": "matplotlib__matplotlib-25442",
+      "reason": "matplotlib: needs a C compiler or Docker on this machine (D29)"
+    },
+    {
+      "added": "django__django-14580"
+    },
+    {
+      "added": "django__django-13028"
+    },
+    {
+      "added": "django__django-16910"
+    },
+    {
+      "added": "django__django-14155"
+    },
+    {
+      "added": "django__django-15996"
+    },
+    {
+      "added": "django__django-14915"
+    }
   ]
 }

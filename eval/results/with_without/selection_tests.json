@@ -5,7 +5,6 @@
   "selected": [
     "sphinx-doc__sphinx-10614",
     "django__django-16256",
-    "astropy__astropy-14309",
     "django__django-15278",
     "django__django-13297",
     "django__django-14140",
@@ -17,18 +16,42 @@
     "django__django-15380",
     "django__django-13925",
     "django__django-16667",
-    "matplotlib__matplotlib-25287",
     "django__django-15128",
-    "astropy__astropy-14539",
-    "matplotlib__matplotlib-24637",
     "django__django-13343",
-    "django__django-17087"
+    "django__django-17087",
+    "django__django-16263",
+    "django__django-14787",
+    "django__django-15554",
+    "django__django-14122"
   ],
   "replacements": [
     {
-      "replaced": "django__django-13212",
-      "by": "django__django-13343",
-      "reason": "fails validation on Python 3.9 (urlsplit rejects the IPv6 URL used in the test; D27 deviation)"
+      "dropped": "astropy__astropy-14309",
+      "reason": "matplotlib/astropy: needs C compiler or Docker (D29)"
+    },
+    {
+      "dropped": "matplotlib__matplotlib-25287",
+      "reason": "matplotlib/astropy: needs C compiler or Docker (D29)"
+    },
+    {
+      "dropped": "astropy__astropy-14539",
+      "reason": "matplotlib/astropy: needs C compiler or Docker (D29)"
+    },
+    {
+      "dropped": "matplotlib__matplotlib-24637",
+      "reason": "matplotlib/astropy: needs C compiler or Docker (D29)"
+    },
+    {
+      "added": "django__django-16263"
+    },
+    {
+      "added": "django__django-14787"
+    },
+    {
+      "added": "django__django-15554"
+    },
+    {
+      "added": "django__django-14122"
     }
   ]
 }
