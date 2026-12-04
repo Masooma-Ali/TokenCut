@@ -1,0 +1,14 @@
+{
+  "replaces": "sphinx-doc__sphinx-10614",
+  "attempts": [
+    {
+      "task_id": "django__django-16255",
+      "kind": "tests",
+      "version": "4.2",
+      "valid": true,
+      "before_exit": 1,
+      "after_exit": 0,
+      "error": ""
+    }
+  ]
+}

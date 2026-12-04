@@ -1,0 +1,14 @@
+{
+  "task_id": "sympy__sympy-21596",
+  "base_commit": "110997fe18b9f7d5ba7d22f624d156a29bf40759",
+  "checkout": "HEAD",
+  "run_mode": "test files",
+  "targets": [
+    "sympy/sets/tests/test_fancysets.py"
+  ],
+  "before_exit": 1,
+  "before_tail": "                               DO *NOT* COMMIT!                               \n=========================== short test summary info ===========================\nFAILED sympy/sets/tests/test_fancysets.py::test_imageset_intersect_real - ass...\n1 failed, 47 passed, 1 xfailed, 1 warning in 5.65s",
+  "after_exit": 0,
+  "after_tail": "    self._warn_or_fail_if_strict(f\"Unknown config option: {key}\\n\")\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n48 passed, 1 xfailed, 1 warning in 5.91s",
+  "valid": true
+}
