@@ -87,3 +87,46 @@ decisions below. Anything listed under "Open" has not been decided and must be d
 - With 20 tasks per type, only large differences will be clear.
 - The types are different kinds of work. Do not rank them.
 - The without arm (Sonnet) and the with arm (mostly cheaper models) differ in model. Any cost saving mixes trimming with model choice.
+
+---
+
+## 7. Setup progress (2026-12-04, after the plan was recorded)
+
+Nothing has been run. No model calls. The test has not started.
+
+### Decisions added on 2026-12-04
+| # | Topic | Decision |
+|---|---|---|
+| D16 | Turns per session | **3 turns per session**, the same as the earlier ODE testing, for every type. The turns for explain (RepoQA, one question) are **not yet defined** (open, see O2). |
+| D17 | Task selection (O7) | **Random sample with a fixed seed.** Seed **20261204** (the decision date). The same code and seed give the same tasks. |
+| D18 | RepoQA measure (O5) | Read from RepoQA 0.1.2 (PyPI) source, not from the web page. See section 7.3. **Proposed primary threshold: 0.8**, with the full curve (0.0–1.0) also reported. The primary threshold is a choice, so it is listed as proposed until confirmed. |
+
+### 7.1 Bugfix tasks: done
+- Script: `eval/with_without_select.py` (no model calls, no network).
+- Pool: **110 unused SWE-bench Lite tasks** (django 88, matplotlib 11, scikit-learn 11). Excludes ODE training tasks, step D, the dev and test sets in `eval/tasks_iter2.json`, and sympy 13471.
+- Selected 20 with seed 20261204: `eval/results/with_without/selection_bugfix.json`.
+- **Not yet done:** the official check for each task (fail before the fix, pass after). The environments for django, matplotlib and scikit-learn are not built.
+
+### 7.2 Other types: not yet selected
+| Type | Dataset | Status |
+|---|---|---|
+| tests | SWT-bench Verified | **Hosting not confirmed.** The web search did not find an official Hugging Face dataset for the Verified split. Its upstream is SWE-bench Verified (`princeton-nlp/SWE-bench_Verified`), but the SWT-bench Verified subset itself must be confirmed on the logic-star-ai SWT-Bench repository (github.com/logic-star-ai/SWT-Bench) before selecting. |
+| explain | RepoQA, Python only | Code read (7.3). Dataset not yet downloaded. |
+| feature | FEA-Bench | **Partial release.** Microsoft's Hugging Face dataset (`microsoft/FEA-Bench`) is a partial release. The rest has to be fetched from GitHub with the released scraping code. The usable pool is not yet counted (O6). |
+| refactor | RefactorBench | Dataset is on GitHub (`microsoft/RefactorBench`). Usable pool not yet counted (O6). |
+| run_action | Local git setup | The old environments (`E:/FYP/swebench-envs/`) are missing. Not rebuilt. |
+
+### 7.3 RepoQA scoring, read from the code (RepoQA 0.1.2)
+- The model's answer is compared with **every function** in the repository's candidate list (the needles), using **BLEU** (`sentence_bleu`, smoothing method 4) on whitespace-split tokens.
+- A task passes when the **best-matching function is the correct one** and that BLEU score is **at or above the threshold**.
+- The code reports results at every threshold from 0.0 to 1.0. **I found no default threshold of 0.8 in the code.** The 0.8 figure comes from the PyPI description, so it is a proposal, not a code default.
+- So "exact match" was wrong, and the score is BLEU-based, not a tree-sitter comparison.
+
+### 7.4 Still to do before the first run
+1. Confirm SWT-bench Verified's hosting and select 20 tasks with the same seed rule, excluding ODE and step D tasks.
+2. Decide the explain turns (O2) and check the RepoQA Python subset (20 tests).
+3. Decide the feature and refactor pools after counting them (O6), then select 20 each with the seed rule.
+4. Build the environments and run the official check on every chosen task. Replace any task that fails.
+5. Rebuild the run_action setup.
+6. Start `tokencut` and check that the ChatGPT connector responds, with no model request.
+7. Record the TokenCut commit for the run.
