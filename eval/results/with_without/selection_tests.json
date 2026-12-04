@@ -3,7 +3,7 @@
   "seed": 20261204,
   "per_type": 20,
   "selected": [
-    "sphinx-doc__sphinx-10614",
+    "django__django-16255",
     "django__django-16256",
     "django__django-15278",
     "django__django-13297",
@@ -52,6 +52,11 @@
     },
     {
       "added": "django__django-14122"
+    },
+    {
+      "dropped": "sphinx-doc__sphinx-10614",
+      "added": "django__django-16255",
+      "reason": "sphinx needs Graphviz dot for the test; skipped, not valid (no install per user)"
     }
   ]
 }

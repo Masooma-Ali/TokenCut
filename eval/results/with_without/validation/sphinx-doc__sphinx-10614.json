@@ -1,0 +1,14 @@
+{
+  "task_id": "sphinx-doc__sphinx-10614",
+  "base_commit": "ac2b7599d212af7d04649959ce6926c63c3133fa",
+  "checkout": "ac2b7599d212af7d04649959ce6926c63c3133fa",
+  "run_mode": "node ids",
+  "targets": [
+    "tests/test_ext_inheritance_diagram.py::test_inheritance_diagram_svg_html"
+  ],
+  "before_exit": 0,
+  "before_tail": "s                                                                        [100%]\n1 skipped in 1.15s",
+  "after_exit": 0,
+  "after_tail": "s                                                                        [100%]\n1 skipped in 1.15s",
+  "valid": false
+}
