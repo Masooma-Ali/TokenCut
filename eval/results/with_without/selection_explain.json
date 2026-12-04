@@ -1,0 +1,131 @@
+{
+  "type": "explain",
+  "benchmark": "RepoQA SNF (python)",
+  "data_release": "2024-06-23",
+  "seed": 20261204,
+  "per_type": 20,
+  "pool_size": 100,
+  "selected": [
+    {
+      "repo": "Ciphey/Ciphey",
+      "needle_index": 3,
+      "needle_name": "strip_punctuation",
+      "path": "ciphey/mathsHelper.py"
+    },
+    {
+      "repo": "reactive-python/reactpy",
+      "needle_index": 2,
+      "needle_name": "image",
+      "path": "src/py/reactpy/reactpy/widgets.py"
+    },
+    {
+      "repo": "psf/black",
+      "needle_index": 1,
+      "needle_name": "convert_unchanged_lines",
+      "path": "src/black/ranges.py"
+    },
+    {
+      "repo": "openai/openai-python",
+      "needle_index": 5,
+      "needle_name": "_transform_value",
+      "path": "src/openai/_utils/_transform.py"
+    },
+    {
+      "repo": "python-poetry/poetry",
+      "needle_index": 0,
+      "needle_name": "_find_best_version_for_package",
+      "path": "src/poetry/console/commands/init.py"
+    },
+    {
+      "repo": "locustio/locust",
+      "needle_index": 6,
+      "needle_name": "test_request_stats_named_endpoint_rename_request",
+      "path": "locust/test/test_stats.py"
+    },
+    {
+      "repo": "Ciphey/Ciphey",
+      "needle_index": 8,
+      "needle_name": "getSentenceCombo",
+      "path": "ciphey/basemods/Crackers/soundex.py"
+    },
+    {
+      "repo": "locustio/locust",
+      "needle_index": 2,
+      "needle_name": "get_poller",
+      "path": "locust/input_events.py"
+    },
+    {
+      "repo": "python-poetry/poetry",
+      "needle_index": 2,
+      "needle_name": "_validate_group_options",
+      "path": "src/poetry/console/commands/group_command.py"
+    },
+    {
+      "repo": "reactive-python/reactpy",
+      "needle_index": 7,
+      "needle_name": "set_context_provider",
+      "path": "src/py/reactpy/reactpy/core/_life_cycle_hook.py"
+    },
+    {
+      "repo": "marshmallow-code/marshmallow",
+      "needle_index": 1,
+      "needle_name": "store_error",
+      "path": "src/marshmallow/error_store.py"
+    },
+    {
+      "repo": "openai/openai-python",
+      "needle_index": 7,
+      "needle_name": "_basic_config",
+      "path": "src/openai/_utils/_logs.py"
+    },
+    {
+      "repo": "marshmallow-code/marshmallow",
+      "needle_index": 0,
+      "needle_name": "register",
+      "path": "src/marshmallow/class_registry.py"
+    },
+    {
+      "repo": "ethereum/web3.py",
+      "needle_index": 2,
+      "needle_name": "get_default_middlewares",
+      "path": "web3/manager.py"
+    },
+    {
+      "repo": "openai/openai-python",
+      "needle_index": 2,
+      "needle_name": "transcribe",
+      "path": "src/openai/cli/_api/audio.py"
+    },
+    {
+      "repo": "psf/black",
+      "needle_index": 2,
+      "needle_name": "make_simple_prefix",
+      "path": "src/black/nodes.py"
+    },
+    {
+      "repo": "ethereum/web3.py",
+      "needle_index": 0,
+      "needle_name": "test_eth_get_logs_with_logs_none_topic_args",
+      "path": "web3/_utils/module_testing/eth_module.py"
+    },
+    {
+      "repo": "psf/black",
+      "needle_index": 9,
+      "needle_name": "should_split_funcdef_with_rhs",
+      "path": "src/black/linegen.py"
+    },
+    {
+      "repo": "marshmallow-code/marshmallow",
+      "needle_index": 5,
+      "needle_name": "_run_validator",
+      "path": "src/marshmallow/schema.py"
+    },
+    {
+      "repo": "locustio/locust",
+      "needle_index": 3,
+      "needle_name": "test_ramp_down_users_to_3_workers_with_spawn_rate_of_9",
+      "path": "locust/test/test_dispatch.py"
+    }
+  ],
+  "pass_rule": "best-matching function is the needle and BLEU >= 0.8 (paper)"
+}
