@@ -227,3 +227,26 @@ Nothing has been run. No model request was sent. Services were started only to c
 | D23 | Version cutoffs | **Only tasks whose library versions can run on this machine** (Windows, Python 3.11, no compiler) are eligible. Cutoffs (minimum version, my choice, not from a paper): django ≥ 3.2, matplotlib ≥ 3.5, scikit-learn ≥ 1.0, sympy ≥ 1.9, sphinx ≥ 4.2, xarray ≥ 2022.01, pytest ≥ 6.0, astropy ≥ 5.1. Selection is still a seeded random sample (seed 20261204) from the eligible pool. The report must state that the sample is filtered this way and that results describe this subset. |
 
 Pool sizes with this rule: bugfix 82 of 110; tests 196 of 367.
+
+---
+
+## 15. Remaining setup items (2026-12-04, night)
+
+### Decisions
+| # | Topic | Decision |
+|---|---|---|
+| D24 | Turns for explain and tests | Same pattern as the ODE runs for bugfix (explain, fix, tests). **explain (RepoQA):** turn 1 is the RepoQA question (graded by the RepoQA rule); turns 2 and 3 are follow-up questions on the same function (not graded). **tests (SWT-bench):** turn 1 explain the issue, turn 2 fix, turn 3 write the reproducing test (graded). **To review:** RepoQA turns 2 and 3 are my choice, since no ODE explain run had a single question. |
+| D25 | Eligible pools for feature and refactor | **Feature (FEA-Bench):** only the five repositories with a D23 cutoff (sympy, scikit-learn, matplotlib, sphinx, astropy). The other 78 repositories are not eligible until their versions are checked. **Refactor (RefactorBench):** requests, flask and django only (small environments). This is provisional until the environments are built. Both exclude every ODE task. |
+| D26 | RefactorBench prompt variant | **Not decided.** RefactorBench has three prompt variants (base, descriptive, lazy). The selection uses the base variant. |
+
+### Results
+- **ChatGPT login: works.** One minimal request to `gpt-6.1-sol` through the connector returned `ok` (1,641 tokens). The connector was then stopped.
+- **FEA-Bench pool:** 1,401 released tasks. Eligible after D23 and D25: **129**. Feature sample of 20 drawn with seed 20261204: `eval/results/with_without/selection_feature.json`. FEA-Bench's released file has no problem statements or patches, so each chosen task must be fetched from GitHub before the run.
+- **RefactorBench pool:** 100 base tasks in 9 repositories. Eligible (requests, flask, django) after excluding ODE's 10: **24**. Refactor sample of 20 drawn with seed 20261204: `eval/results/with_without/selection_refactor.json`.
+- A duplicate was found and removed: `flask-debughelpers-to-helpers.py` is the same task as ODE's `flask-debughelpers-to-helpers`.
+
+### Still not done
+- Environments for all chosen tasks, and the official check (fails before, passes after).
+- FEA-Bench problem statements and patches from GitHub for the 20 chosen features.
+- RepoQA's Python dataset (not downloaded).
+- Results recorder (not built).
