@@ -1,0 +1,62 @@
+[
+  {
+    "task_id": "django__django-15738",
+    "kind": "bugfix",
+    "base_commit": "6f73eb9d90cfec684529aab48d517e3d6449ba8c",
+    "fail_to_pass_labels": 1,
+    "run_mode": "module-level run",
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=2)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-15790",
+    "kind": "bugfix",
+    "base_commit": "c627226d05dd52aef59447dcfb29cec2c2b11b8a",
+    "fail_to_pass_labels": 1,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nFAILED (failures=1)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nOK",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-15819",
+    "kind": "bugfix",
+    "base_commit": "877c800f255ccaa7abde1fb944de45d1616f5cc9",
+    "fail_to_pass_labels": 1,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=1)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-15851",
+    "kind": "bugfix",
+    "base_commit": "b4817d20b9e55df30be0b1b2ca8c8bb6d61aab07",
+    "fail_to_pass_labels": 1,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-16256",
+    "kind": "tests",
+    "base_commit": "76e37513e22f4d9a01c7f15eee36fe44388e6670",
+    "fail_to_pass_labels": 9,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=4, errors=5)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  }
+]

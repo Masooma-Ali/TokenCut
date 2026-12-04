@@ -1,0 +1,62 @@
+[
+  {
+    "task_id": "django__django-16595",
+    "kind": "tests",
+    "base_commit": "f9fe062de5fc0896d6bbbf3f260b5c44473b3c77",
+    "fail_to_pass_labels": 1,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 1 test in 0.012s\n\nFAILED (failures=1)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nOK",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-16667",
+    "kind": "tests",
+    "base_commit": "02c356f2f3945b8075735d485c3cf48cad991011",
+    "fail_to_pass_labels": 2,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 2 tests in 0.039s\n\nFAILED (errors=2)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 2 tests in 0.028s\n\nOK",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-16819",
+    "kind": "tests",
+    "base_commit": "0b0998dc151feb77068e2387c34cc50ef6b356ae",
+    "fail_to_pass_labels": 1,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nFAILED (failures=1)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-16820",
+    "kind": "bugfix",
+    "base_commit": "c61219a7ae051d2baab53f041e00592011fc550c",
+    "fail_to_pass_labels": 2,
+    "run_mode": "module-level run",
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=7)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-17087",
+    "kind": "tests",
+    "base_commit": "4a72da71001f154ea60906a2f74898d32b7322a7",
+    "fail_to_pass_labels": 1,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK",
+    "valid": true
+  }
+]

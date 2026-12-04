@@ -1,0 +1,74 @@
+[
+  {
+    "task_id": "django__django-13925",
+    "kind": "tests",
+    "base_commit": "0c42cdf0d2422f4c080e93594d5d15381d6e955e",
+    "fail_to_pass_labels": 2,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 2 tests in 0.010s\n\nFAILED (failures=2)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 2 tests in 0.008s\n\nOK",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-13933",
+    "kind": "bugfix",
+    "base_commit": "42e8cf47c7ee2db238bf91197ea398126c546741",
+    "fail_to_pass_labels": 1,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=1)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-14140",
+    "kind": "tests",
+    "base_commit": "45814af6197cfd8f4dc72ee43b90ecde305a1d5a",
+    "fail_to_pass_labels": 4,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=2, errors=2)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-14608",
+    "kind": "bugfix",
+    "base_commit": "7f33c1e22dbc34a7afae7967783725b10f1f13b1",
+    "fail_to_pass_labels": 2,
+    "run_mode": "module-level run",
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=4, skipped=15)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK (skipped=15)\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-14667",
+    "kind": "bugfix",
+    "base_commit": "6a970a8b4600eb91be25f38caed0a52269d6303d",
+    "fail_to_pass_labels": 1,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=1)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-14752",
+    "kind": "bugfix",
+    "base_commit": "b64db05b9cedd96905d637a2d824cbbf428e40e7",
+    "fail_to_pass_labels": 1,
+    "run_mode": "test-level run",
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=1)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  }
+]
