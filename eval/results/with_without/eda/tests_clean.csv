@@ -1,21 +1,21 @@
 task_id,repo,version,created_at,base_commit,fail_to_pass_tests,pass_to_pass_tests,patch_files,patch_changed_lines,test_patch_changed_lines,problem_chars,difficulty
-astropy__astropy-14309,astropy/astropy,5.1,2023-01-23,cdb66059a2feb44ee49021874605ba90801f9986,1,141,1,14,5,4907,<15 min fix
-astropy__astropy-14539,astropy/astropy,5.1,2023-03-16,c0a24c1dc957a3b565294213f435fefb2ec99714,2,46,1,25,2,1462,15 min - 1 hour
-django__django-13212,django/django,3.2,2020-07-21,f4e93919e4608cfc50849a1f764fd856e0917401,5,2,1,104,44,467,1-4 hours
-django__django-13297,django/django,3.2,2020-08-12,8954f255bbf5f4ee997fd6de62cb50fc9b5dd697,1,52,1,22,5,1383,<15 min fix
-django__django-13363,django/django,3.2,2020-08-29,76e0151ea0e0f56dca66cee846a78b89346d2c4c,1,76,1,10,4,1675,<15 min fix
-django__django-13837,django/django,3.2,2021-01-04,415f50298f97fb17f841a9df38d995ccf347dfcc,1,57,2,14,10,1642,1-4 hours
-django__django-13925,django/django,4.0,2021-01-21,0c42cdf0d2422f4c080e93594d5d15381d6e955e,2,24,1,63,5,4085,15 min - 1 hour
-django__django-14140,django/django,4.0,2021-03-17,45814af6197cfd8f4dc72ee43b90ecde305a1d5a,4,199,3,43,12,1151,15 min - 1 hour
-django__django-15128,django/django,4.1,2021-11-25,cb383753c0e0eb52306e1024d32a782549c27e61,1,282,2,25,28,2661,1-4 hours
-django__django-15278,django/django,4.1,2022-01-03,0ab58c120939093fea90822f376e1866fc714d1f,1,138,1,12,13,1221,15 min - 1 hour
-django__django-15380,django/django,4.1,2022-01-31,71e7c8e73712419626f1c2b6ec036e8559a2d667,1,133,1,20,2,1607,<15 min fix
-django__django-16256,django/django,4.2,2022-11-04,76e37513e22f4d9a01c7f15eee36fe44388e6670,9,53,3,88,55,2109,15 min - 1 hour
-django__django-16595,django/django,5.0,2023-02-24,f9fe062de5fc0896d6bbbf3f260b5c44473b3c77,1,37,1,18,6,1539,<15 min fix
-django__django-16667,django/django,5.0,2023-03-20,02c356f2f3945b8075735d485c3cf48cad991011,2,24,2,16,2,1757,15 min - 1 hour
-django__django-16819,django/django,5.0,2023-05-01,0b0998dc151feb77068e2387c34cc50ef6b356ae,1,38,1,14,5,145,15 min - 1 hour
-django__django-17087,django/django,5.0,2023-07-17,4a72da71001f154ea60906a2f74898d32b7322a7,1,53,1,13,2,1134,<15 min fix
-matplotlib__matplotlib-24637,matplotlib/matplotlib,3.6,2022-12-06,a9ba9d5d3fe9d5ac15fbdb06127f97d381148dd0,1,29,1,32,2,2254,15 min - 1 hour
-matplotlib__matplotlib-25287,matplotlib/matplotlib,3.7,2023-02-22,f8ffce6d44127d4ea7d6491262ab30046b03294b,2,786,1,22,15,2096,<15 min fix
-sphinx-doc__sphinx-10614,sphinx-doc/sphinx,7.2,2022-06-29,ac2b7599d212af7d04649959ce6926c63c3133fa,1,5,6,117,11,3077,15 min - 1 hour
-sympy__sympy-21596,sympy/sympy,1.9,2021-06-10,110997fe18b9f7d5ba7d22f624d156a29bf40759,1,46,1,21,37,567,15 min - 1 hour
+astropy__astropy-14309,astropy/astropy,5.1,2023-01-23,cdb66059a2feb44ee49021874605ba90801f9986,1,141,0,5,14,4907,<15 min fix
+astropy__astropy-14539,astropy/astropy,5.1,2023-03-16,c0a24c1dc957a3b565294213f435fefb2ec99714,2,46,0,2,25,1462,15 min - 1 hour
+django__django-13212,django/django,3.2,2020-07-21,f4e93919e4608cfc50849a1f764fd856e0917401,5,2,1,44,104,467,1-4 hours
+django__django-13297,django/django,3.2,2020-08-12,8954f255bbf5f4ee997fd6de62cb50fc9b5dd697,1,52,0,5,22,1383,<15 min fix
+django__django-13363,django/django,3.2,2020-08-29,76e0151ea0e0f56dca66cee846a78b89346d2c4c,1,76,0,4,10,1675,<15 min fix
+django__django-13837,django/django,3.2,2021-01-04,415f50298f97fb17f841a9df38d995ccf347dfcc,1,57,0,10,14,1642,1-4 hours
+django__django-13925,django/django,4.0,2021-01-21,0c42cdf0d2422f4c080e93594d5d15381d6e955e,2,24,0,5,63,4085,15 min - 1 hour
+django__django-14140,django/django,4.0,2021-03-17,45814af6197cfd8f4dc72ee43b90ecde305a1d5a,4,199,0,12,43,1151,15 min - 1 hour
+django__django-15128,django/django,4.1,2021-11-25,cb383753c0e0eb52306e1024d32a782549c27e61,1,282,0,28,25,2661,1-4 hours
+django__django-15278,django/django,4.1,2022-01-03,0ab58c120939093fea90822f376e1866fc714d1f,1,138,0,13,12,1221,15 min - 1 hour
+django__django-15380,django/django,4.1,2022-01-31,71e7c8e73712419626f1c2b6ec036e8559a2d667,1,133,0,2,20,1607,<15 min fix
+django__django-16256,django/django,4.2,2022-11-04,76e37513e22f4d9a01c7f15eee36fe44388e6670,9,53,1,55,88,2109,15 min - 1 hour
+django__django-16595,django/django,5.0,2023-02-24,f9fe062de5fc0896d6bbbf3f260b5c44473b3c77,1,37,0,6,18,1539,<15 min fix
+django__django-16667,django/django,5.0,2023-03-20,02c356f2f3945b8075735d485c3cf48cad991011,2,24,0,2,16,1757,15 min - 1 hour
+django__django-16819,django/django,5.0,2023-05-01,0b0998dc151feb77068e2387c34cc50ef6b356ae,1,38,0,5,14,145,15 min - 1 hour
+django__django-17087,django/django,5.0,2023-07-17,4a72da71001f154ea60906a2f74898d32b7322a7,1,53,0,2,13,1134,<15 min fix
+matplotlib__matplotlib-24637,matplotlib/matplotlib,3.6,2022-12-06,a9ba9d5d3fe9d5ac15fbdb06127f97d381148dd0,1,29,0,2,32,2254,15 min - 1 hour
+matplotlib__matplotlib-25287,matplotlib/matplotlib,3.7,2023-02-22,f8ffce6d44127d4ea7d6491262ab30046b03294b,2,786,0,15,22,2096,<15 min fix
+sphinx-doc__sphinx-10614,sphinx-doc/sphinx,7.2,2022-06-29,ac2b7599d212af7d04649959ce6926c63c3133fa,1,5,0,11,117,3077,15 min - 1 hour
+sympy__sympy-21596,sympy/sympy,1.9,2021-06-10,110997fe18b9f7d5ba7d22f624d156a29bf40759,1,46,0,37,21,567,15 min - 1 hour

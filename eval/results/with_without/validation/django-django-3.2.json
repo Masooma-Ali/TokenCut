@@ -1,0 +1,90 @@
+[
+  {
+    "task_id": "django__django-12908",
+    "kind": "bugfix",
+    "base_commit": "49ae7ce50a874f8a04cd910882fb9571ff3a0d7a",
+    "fail_to_pass_labels": 2,
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=3)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-12915",
+    "kind": "bugfix",
+    "base_commit": "4652f1f0aa459a7b980441d629648707c32e36bf",
+    "fail_to_pass_labels": 3,
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 3 tests in 1.041s\n\nFAILED (errors=3)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 3 tests in 0.467s\n\nOK",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-13212",
+    "kind": "tests",
+    "base_commit": "f4e93919e4608cfc50849a1f764fd856e0917401",
+    "fail_to_pass_labels": 5,
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 5 tests in 0.291s\n\nFAILED (failures=18, errors=5)",
+    "after_exit": 1,
+    "after_tail": "----------------------------------------------------------------------\nRan 5 tests in 0.282s\n\nFAILED (errors=1)",
+    "valid": false
+  },
+  {
+    "task_id": "django__django-13297",
+    "kind": "tests",
+    "base_commit": "8954f255bbf5f4ee997fd6de62cb50fc9b5dd697",
+    "fail_to_pass_labels": 1,
+    "before_exit": 1,
+    "before_tail": "\nFAILED (errors=1)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-13363",
+    "kind": "tests",
+    "base_commit": "76e0151ea0e0f56dca66cee846a78b89346d2c4c",
+    "fail_to_pass_labels": 1,
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=1)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-13757",
+    "kind": "bugfix",
+    "base_commit": "3f140dde51c0fe6c350acb7727bbe489a99f0632",
+    "fail_to_pass_labels": 1,
+    "before_exit": 1,
+    "before_tail": "\nFAILED (failures=1)\nDestroying test database for alias 'default'...\n",
+    "after_exit": 0,
+    "after_tail": "\nOK\nDestroying test database for alias 'default'...\n",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-13768",
+    "kind": "bugfix",
+    "base_commit": "965d2d95c630939b53eb60d9c169f5dfc77ee0c6",
+    "fail_to_pass_labels": 1,
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nOK",
+    "valid": true
+  },
+  {
+    "task_id": "django__django-13837",
+    "kind": "tests",
+    "base_commit": "415f50298f97fb17f841a9df38d995ccf347dfcc",
+    "fail_to_pass_labels": 1,
+    "before_exit": 1,
+    "before_tail": "----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)",
+    "after_exit": 0,
+    "after_tail": "----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK",
+    "valid": true
+  }
+]
