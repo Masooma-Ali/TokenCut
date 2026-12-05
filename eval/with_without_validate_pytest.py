@@ -23,12 +23,12 @@ UP = Path("C:/Users/pc/tokencut-testenvs/swe/upstream")
 
 
 def test_files(test_patch: str) -> list[str]:
-    return sorted(set(m.group(1) for m in re.finditer(r"^diff --git a/(\S+test\S*\.py) ", test_patch, flags=re.M)))
+    return sorted({m.group(1) for m in re.finditer(r"^diff --git a/(\S+test\S*\.py) ", test_patch, flags=re.MULTILINE)})
 
 
 def run_pytest(clone: Path, python: Path, targets: list[str]) -> tuple[int, str]:
     proc = subprocess.run([str(python), "-m", "pytest", "-q", "-p", "no:cacheprovider", *targets],
-                          cwd=clone, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1200)
+                          cwd=clone, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1200, check=False)
     return proc.returncode, "\n".join((proc.stdout + proc.stderr).splitlines()[-4:])
 
 

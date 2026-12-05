@@ -1,0 +1,141 @@
+task,kind,arm,solved,status,turns,wall_s,requests,claude_turns,input_tokens,cache_read_tokens,cache_write_tokens,output_tokens,cost_usd,api_s,models,arms,median_request_ms,trim_tokens_saved,overhead_median_ms,cli_cost_usd
+django__django-12908,bugfix,without,1,completed,3,105,,3,30,540515,25719,4787,0.204857,77,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.204857
+django__django-12915,bugfix,without,1,completed,3,174,,3,46,1016409,29284,7076,0.289629,121,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.289629
+django__django-13028,bugfix,without,1,completed,3,92,,3,30,594461,26318,4978,0.214558,68,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.214558
+django__django-13297,tests,without,1,completed,3,100,,3,30,585437,23821,5637,0.210258,73,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.210258
+django__django-13343,tests,without,1,completed,3,107,,3,34,615311,21984,4440,0.193935,63,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.193935
+django__django-13363,tests,without,1,completed,3,72,,3,22,459492,27315,5293,0.208183,74,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.208183
+django__django-13757,bugfix,without,1,completed,3,89,,3,24,405330,21530,4464,0.171341,75,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.171341
+django__django-13768,bugfix,without,1,completed,3,80,,3,26,422074,18388,3796,0.153771,60,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.153771
+django__django-13837,tests,without,1,completed,3,117,,3,28,561564,27416,6518,0.231056,95,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.231056
+django__django-13925,tests,without,1,completed,3,88,,3,26,447831,21111,3850,0.167779,68,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.167779
+django__django-13933,bugfix,without,1,completed,3,112,,3,36,742304,30486,7192,0.268166,107,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.268166
+django__django-14122,tests,without,1,completed,3,82,,3,32,574135,22847,4819,0.197055,66,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.197055
+django__django-14140,tests,without,1,completed,3,76,,3,30,528718,21511,4655,0.185526,79,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.185526
+django__django-14155,bugfix,without,0,completed,3,68,,3,22,408027,24290,4789,0.185897,66,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.185897
+django__django-14580,bugfix,without,1,completed,3,66,,3,26,434130,20274,3473,0.159291,55,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.159291
+django__django-14608,bugfix,without,0,completed,3,155,,3,38,736208,25470,6502,0.240597,91,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.240597
+django__django-14667,bugfix,without,1,completed,3,82,,3,28,564977,26509,5178,0.21437,86,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.21437
+django__django-14752,bugfix,without,1,completed,3,71,,3,20,364625,23071,3744,0.166226,51,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.166226
+django__django-14787,tests,without,0,completed,3,81,,3,30,514633,22554,4101,0.182749,69,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.182749
+django__django-14915,bugfix,without,1,completed,3,103,,3,34,696735,25950,5650,0.230041,85,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.230041
+django__django-15128,tests,without,1,completed,3,105,,3,26,539296,29957,7389,0.2477,117,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.2477
+django__django-15278,tests,without,1,completed,3,62,,3,28,470265,18747,3932,0.16139,61,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.16139
+django__django-15347,bugfix,without,0,completed,3,63,,3,24,380251,18227,2892,0.139901,43,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.139901
+django__django-15380,tests,without,1,completed,3,72,,3,26,443035,21525,3920,0.169656,58,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.169656
+django__django-15554,tests,without,1,completed,3,186,,3,52,1249183,39333,10748,0.389834,168,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.389834
+django__django-15738,bugfix,without,0,completed,3,199,,3,54,1348762,43648,14560,0.455176,239,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.455176
+django__django-15790,bugfix,without,1,completed,3,82,,3,26,502220,24252,3930,0.186582,60,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.186582
+django__django-15819,bugfix,without,1,completed,3,69,,3,22,354619,22224,4329,0.167692,65,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.167692
+django__django-15851,bugfix,without,1,completed,3,65,,3,26,425482,19143,3713,0.156302,60,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.156302
+django__django-15996,bugfix,without,1,completed,3,188,,3,66,1428967,36450,12264,0.411469,140,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.411469
+django__django-16255,tests,without,1,completed,3,77,,3,28,507809,26205,5368,0.209337,59,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.209337
+django__django-16256,tests,without,1,completed,3,141,,3,48,1021794,30363,9169,0.315417,127,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.315417
+django__django-16263,tests,without,0,completed,3,106,,3,32,614800,28083,10100,0.274876,138,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.274876
+django__django-16595,tests,without,1,completed,3,251,,3,18,320789,25214,3398,0.166951,246,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.166951
+django__django-16667,tests,without,0,completed,3,72,,3,26,552196,26331,3795,0.198546,67,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.198546
+django__django-16819,tests,without,1,completed,3,105,,3,28,573490,25958,4470,0.205937,96,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.205937
+django__django-16820,bugfix,without,0,completed,3,171,,3,32,758965,39685,8224,0.31694,175,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.31694
+django__django-16910,bugfix,without,1,completed,3,144,,3,46,994591,32222,7796,0.306399,175,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.306399
+django__django-17087,tests,without,1,completed,3,85,,3,28,532456,21604,3510,0.174818,74,"{""claude-sonnet-5-5"": 3}",sonnet-direct,,,,0.174818
+repoqa__Ciphey-Ciphey-strip_punctuation,explain,without,0,completed,1,9,,1,4,57814,14366,277,0.066023,5,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.066023
+repoqa__reactive-python-reactpy-image,explain,without,1,completed,1,11,,1,4,57955,15108,341,0.069645,6,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.069645
+repoqa__psf-black-convert_unchanged_lines,explain,without,1,completed,1,10,,1,4,57998,15363,455,0.07181,6,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.07181
+repoqa__openai-openai-python-_transform_value,explain,without,1,completed,1,13,,1,6,77513,40668,619,0.176625,8,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.176625
+repoqa__python-poetry-poetry-_find_best_version_for_package,explain,without,1,completed,1,10,,1,4,57934,14689,354,0.068097,5,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.068097
+repoqa__locustio-locust-test_request_stats_named_endpoint_rename_request,explain,without,1,completed,1,12,,1,6,95016,14517,470,0.072282,7,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.072282
+repoqa__Ciphey-Ciphey-getSentenceCombo,explain,without,1,completed,1,11,,1,4,58038,15591,487,0.073046,6,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.073046
+repoqa__locustio-locust-get_poller,explain,without,1,completed,1,8,,1,4,57891,14145,209,0.064467,4,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.064467
+repoqa__python-poetry-poetry-_validate_group_options,explain,without,0,completed,1,10,,1,4,57869,14627,370,0.068003,6,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.068003
+repoqa__reactive-python-reactpy-set_context_provider,explain,without,1,completed,1,11,,1,4,57827,14266,274,0.065595,7,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.065595
+repoqa__marshmallow-code-marshmallow-store_error,explain,without,0,completed,1,8,,1,4,57955,14704,340,0.06802,4,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.06802
+repoqa__openai-openai-python-_basic_config,explain,without,1,completed,1,8,,1,4,57811,14516,367,0.067523,4,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.067523
+repoqa__marshmallow-code-marshmallow-register,explain,without,1,completed,1,12,,1,6,103790,14128,530,0.072203,6,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.072203
+repoqa__ethereum-web3.py-get_default_middlewares,explain,without,1,completed,1,10,,1,4,63901,14031,376,0.066282,4,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.066282
+repoqa__openai-openai-python-transcribe,explain,without,1,completed,1,19,,1,10,170054,15075,892,0.086245,13,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.086245
+repoqa__psf-black-make_simple_prefix,explain,without,0,completed,1,9,,1,4,57905,14390,310,0.066459,5,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.066459
+repoqa__ethereum-web3.py-test_eth_get_logs_with_logs_none_topic_args,explain,without,1,completed,1,9,,1,4,57887,14509,300,0.066833,4,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.066833
+repoqa__psf-black-should_split_funcdef_with_rhs,explain,without,1,completed,1,18,,1,8,133705,15419,958,0.084643,14,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.084643
+repoqa__marshmallow-code-marshmallow-_run_validator,explain,without,0,completed,1,9,,1,4,57920,14969,362,0.069296,5,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.069296
+repoqa__locustio-locust-test_ramp_down_users_to_3_workers_with_spawn_rate_of_9,explain,without,1,completed,1,15,,1,6,95932,15590,694,0.078905,10,"{""claude-sonnet-5-5"": 1}",sonnet-direct,,,,0.078905
+refactorbench__django-add-log-parameter-constant-time-compare,refactor,without,0,completed,2,345,,2,24,525060,28563,6765,0.234456,80,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.234456
+refactorbench__django-add-log-parameter-get-resolver,refactor,without,0,completed,2,145,,2,26,554018,27575,6681,0.232564,82,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.232564
+refactorbench__django-add-log-parameter-resolve-error-handler,refactor,without,0,completed,2,122,,2,26,550451,28263,7194,0.240089,78,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.240089
+refactorbench__django-add-none-handling-duration-string,refactor,without,0,completed,2,85,,2,26,555765,27868,5197,0.219071,54,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.219071
+refactorbench__django-combine-utils-dates-dateformat,refactor,without,1,completed,2,111,,2,26,596505,31896,7622,0.263507,68,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.263507
+refactorbench__django-new-converter-to-python-class,refactor,without,0,completed,2,182,,2,30,688109,32565,8512,0.284251,73,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.284251
+refactorbench__django-new-path-traversal-exception,refactor,without,0,completed,2,637,,2,52,1478513,50869,16592,0.517351,129,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.517351
+refactorbench__django-new-reference-context-field-class,refactor,without,1,completed,2,116,,2,26,573932,28675,7065,0.242795,67,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.242795
+refactorbench__django-new-reference-context-graph-class,refactor,without,1,completed,2,142,,2,40,979613,34204,8651,0.321367,79,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.321367
+refactorbench__django-new-timezone-class,refactor,without,1,completed,2,207,,2,28,613294,28350,7807,0.252855,84,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.252855
+refactorbench__django-remove-core-cache-utils,refactor,without,1,completed,2,264,,2,26,552044,27181,6266,0.22664,75,"{""claude-sonnet-5-5"": 2}",sonnet-direct,,,,0.22664
+django__django-12908,bugfix,with,1,completed,3,139,23,,25679,421355,169247,8047,0.320192,88,{},"{""gpt-aggressive"": 6, ""haiku-aggressive"": 9, ""haiku-standard"": 4}",3748,240372,36.8,0.638948
+django__django-12915,bugfix,with,1,completed,3,229,32,,32764,710901,58016,8617,0.216125,151,{},"{""gpt-aggressive"": 16, ""haiku-aggressive"": 8}",4500,452778,35.5,0.4037568000000001
+django__django-13028,bugfix,with,1,completed,3,171,30,,27690,827189,86014,8135,0.170096,109,{},"{""gpt-aggressive"": 9, ""haiku-aggressive"": 7, ""haiku-standard"": 8}",3296,222709,25.9,0.5232860999999999
+django__django-13297,tests,with,1,completed,3,236,35,,32435,900599,108699,19879,0.193128,179,{},"{""gpt-aggressive"": 10, ""haiku-aggressive"": 20}",4201,573960,116.9,0.7514880999999999
+django__django-13343,tests,with,1,completed,3,163,29,,42513,689668,85276,9288,0.209138,116,{},"{""gpt-aggressive"": 10, ""haiku-aggressive"": 10, ""haiku-standard"": 3}",3480,301732,27.0,0.5459554999999999
+django__django-13363,tests,with,1,completed,3,491,36,,56186,867321,89436,12148,0.253251,444,{},"{""gpt-aggressive"": 11, ""haiku-aggressive"": 14, ""haiku-standard"": 4}",3546,414937,37.4,0.6322737000000002
+django__django-13757,bugfix,with,1,completed,3,190,26,,29433,676643,98619,16861,0.173591,138,{},"{""gpt-aggressive"": 7, ""haiku-aggressive"": 10, ""haiku-standard"": 4}",4526,367319,146.7,0.6474851
+django__django-13768,bugfix,with,0,completed,3,148,22,,23551,476423,80540,8717,0.130955,107,{},"{""gpt-aggressive"": 6, ""haiku-aggressive"": 8, ""haiku-standard"": 4}",3745,227023,67.0,0.47252840000000007
+django__django-13837,tests,with,1,completed,3,124,18,,23967,358864,73385,10474,0.281341,85,{},"{""gpt-aggressive"": 3, ""haiku-aggressive"": 9, ""sonnet-standard"": 3}",4835,186567,35.1,0.46322940000000007
+django__django-13925,tests,with,1,completed,3,166,28,,25739,618874,93829,10656,0.167188,105,{},"{""gpt-aggressive"": 11, ""haiku-aggressive"": 7, ""haiku-standard"": 4}",3275,266994,28.8,0.5492700999999999
+django__django-13933,bugfix,with,1,completed,3,168,28,,55532,653299,87392,12136,0.23911,119,{},"{""gpt-aggressive"": 7, ""haiku-aggressive"": 13, ""haiku-standard"": 3}",3597,340641,37.1,0.6013479
+django__django-14122,tests,with,1,completed,3,111,17,,21501,275491,44877,7712,0.182854,70,{},"{""gpt-aggressive"": 3, ""haiku-aggressive"": 8, ""sonnet-aggressive"": 3}",3580,218559,34.9,0.30889610000000006
+django__django-14140,tests,with,0,completed,3,174,30,,28021,710134,78628,11104,0.160694,129,{},"{""gpt-aggressive"": 9, ""haiku-aggressive"": 13, ""haiku-standard"": 4}",3181,338519,30.7,0.5182834999999999
+django__django-14155,bugfix,with,0,completed,3,127,19,,35631,654597,31673,9950,0.146887,86,{},"{""gpt-standard"": 3, ""haiku-standard"": 12}",3821,16662,19.8,0.3324038000000001
+django__django-14580,bugfix,with,1,completed,3,241,33,,51174,794411,65379,11713,0.228334,187,{},"{""gpt-aggressive"": 12, ""haiku-aggressive"": 15}",3910,504030,83.3,0.5112402
+django__django-14608,bugfix,with,0,completed,3,104,14,,20229,248648,31807,5161,0.157087,64,{},"{""gpt-aggressive"": 4, ""haiku-aggressive"": 4, ""sonnet-standard"": 3}",4030,125696,26.5,0.2252158
+django__django-14667,bugfix,with,0,completed,3,138,25,,24522,544946,59155,9432,0.144945,89,{},"{""gpt-aggressive"": 7, ""haiku-aggressive"": 12}",3150,283680,30.2,0.395314
+django__django-14752,bugfix,with,1,completed,3,144,22,,21096,526890,87932,8447,0.141364,95,{},"{""gpt-aggressive"": 6, ""haiku-aggressive"": 8, ""haiku-standard"": 3}",3242,203586,33.8,0.48997860000000004
+django__django-14787,tests,with,0,completed,3,111,18,,2530,386785,137796,8394,0.047469,58,{},"{""haiku-aggressive"": 11, ""haiku-standard"": 4}",2287,160010,26.1,0.6665494999999999
+django__django-14915,bugfix,with,1,completed,3,145,26,,24941,782710,29143,6212,0.135489,87,{},"{""gpt-aggressive"": 9, ""haiku-standard"": 12}",3044,138807,19.9,0.2761833
+django__django-15128,tests,with,1,completed,3,351,48,,3284,2341630,207698,47346,0.100979,268,{},"{""haiku-aggressive"": 40, ""haiku-standard"": 4}",3637,641050,42.0,1.5321846000000003
+django__django-15278,tests,with,1,completed,3,160,30,,48023,796756,102299,10876,0.220262,109,{},"{""gpt-aggressive"": 8, ""haiku-aggressive"": 11, ""haiku-standard"": 5}",3680,294142,29.9,0.6514319
+django__django-15347,bugfix,with,0,completed,3,159,32,,25522,832510,90770,8531,0.168322,108,{},"{""gpt-aggressive"": 10, ""haiku-aggressive"": 13, ""haiku-standard"": 3}",2975,406591,34.8,0.5420477
+django__django-15380,tests,with,1,completed,3,97,15,,21423,202385,39356,4322,0.172143,60,{},"{""gpt-aggressive"": 5, ""haiku-aggressive"": 4, ""sonnet-aggressive"": 3}",3000,190309,33.1,0.2478815
+django__django-15554,tests,with,0,completed,3,207,31,,2747,999956,182472,26569,0.079437,154,{},"{""haiku-aggressive"": 21, ""haiku-standard"": 7}",3298,488840,55.8,1.0805525999999999
+django__django-15738,bugfix,with,0,completed,3,610,65,,2832,3885549,294673,60493,0.139636,333,{},"{""haiku-aggressive"": 39, ""haiku-standard"": 22}",3318,705879,45.3,2.165817900000001
+django__django-15790,bugfix,with,1,completed,3,145,25,,22728,556664,60291,7712,0.141363,94,{},"{""gpt-aggressive"": 8, ""haiku-aggressive"": 11}",3432,281686,28.7,0.38339909999999994
+django__django-15819,bugfix,with,0,completed,3,201,34,,21680,937113,90086,16277,0.168585,154,{},"{""gpt-aggressive"": 10, ""haiku-aggressive"": 11, ""haiku-standard"": 7}",4143,368914,62.8,0.6167387
+django__django-15851,bugfix,with,1,completed,3,105,15,,22377,314908,15627,4746,0.094394,68,{},"{""gpt-aggressive"": 7, ""haiku-standard"": 5}",4514,107835,13.4,0.17142380000000002
+django__django-15996,bugfix,with,1,completed,3,197,29,,53827,747895,84577,14877,0.229606,126,{},"{""gpt-aggressive"": 8, ""haiku-aggressive"": 11, ""haiku-standard"": 5}",3067,277507,34.8,0.6315029999999998
+django__django-16255,tests,with,1,completed,3,161,31,,27694,711918,78001,9362,0.172983,108,{},"{""gpt-aggressive"": 9, ""haiku-aggressive"": 14, ""haiku-standard"": 2}",2512,394974,31.3,0.4879106
+django__django-16256,tests,with,0,completed,3,211,34,,31616,907327,105715,14970,0.23014,162,{},"{""gpt-aggressive"": 11, ""haiku-aggressive"": 12, ""haiku-standard"": 4}",3706,368703,70.9,0.6625851
+django__django-16263,tests,with,0,completed,3,298,40,,30410,1403225,111814,36638,0.220318,249,{},"{""gpt-aggressive"": 11, ""haiku-aggressive"": 18, ""haiku-standard"": 4}",3867,419989,36.8,0.9646567
+django__django-16595,tests,with,1,completed,3,137,19,,20875,402596,96686,10107,0.128084,92,{},"{""gpt-aggressive"": 5, ""haiku-aggressive"": 7, ""haiku-standard"": 3}",3703,180037,27.2,0.5373357
+django__django-16667,tests,with,0,completed,3,163,30,,26996,837561,66070,8949,0.157124,101,{},"{""gpt-aggressive"": 10, ""haiku-aggressive"": 7, ""haiku-standard"": 8}",2888,233577,28.0,0.45671660000000003
+django__django-16819,tests,with,1,completed,3,240,37,,32765,1060397,111790,25130,0.22226,193,{},"{""gpt-aggressive"": 11, ""haiku-aggressive"": 19}",4172,480210,34.8,0.8191546000000001
+django__django-16820,bugfix,with,0,completed,3,234,37,,3658,1514458,204772,37574,0.090211,196,{},"{""haiku-aggressive"": 24, ""haiku-standard"": 9}",3491,495626,43.1,1.3376993999999998
+django__django-16910,bugfix,with,1,completed,3,258,39,,65560,1486754,115284,21228,0.313033,175,{},"{""gpt-aggressive"": 9, ""haiku-aggressive"": 15, ""haiku-standard"": 9}",3516,352464,31.2,0.8922578999999999
+django__django-17087,tests,with,1,completed,3,146,29,,22033,733669,83230,8026,0.153974,102,{},"{""gpt-aggressive"": 10, ""haiku-aggressive"": 10, ""haiku-standard"": 4}",3344,286807,35.8,0.4946767
+repoqa__Ciphey-Ciphey-strip_punctuation,explain,with,0,completed,1,34,4,,402,107840,13937,726,0.006659,9,{},"{""haiku-standard"": 3}",1918,0,10.2,0.07204300000000001
+repoqa__reactive-python-reactpy-image,explain,with,1,completed,1,35,4,,510,108180,14406,825,0.007013,9,{},"{""haiku-standard"": 3}",2050,0,11.4,0.07495299999999999
+repoqa__psf-black-convert_unchanged_lines,explain,with,1,completed,1,35,4,,534,108622,16606,1092,0.007648,11,{},"{""haiku-standard"": 3}",2328,1104,11.6,0.0864572
+repoqa__openai-openai-python-_transform_value,explain,with,1,completed,1,35,4,,447,108558,14635,1060,0.006949,10,{},"{""haiku-standard"": 3}",1894,0,10.7,0.0783668
+repoqa__python-poetry-poetry-_find_best_version_for_package,explain,with,0,completed,1,33,4,,384,108010,14295,623,0.006455,8,{},"{""haiku-standard"": 3}",1811,0,12.1,0.072662
+repoqa__locustio-locust-test_request_stats_named_endpoint_rename_request,explain,with,0,completed,1,34,4,,431,109040,15432,793,0.0071,9,{},"{""haiku-standard"": 3}",2207,0,11.2,0.078773
+repoqa__Ciphey-Ciphey-getSentenceCombo,explain,with,0,completed,1,38,4,,534,108569,16167,1396,0.007617,12,{},"{""haiku-standard"": 3}",3178,0,16.7,0.08783590000000001
+repoqa__locustio-locust-get_poller,explain,with,1,completed,1,38,4,,345,109442,15384,679,0.006694,9,{},"{""haiku-standard"": 3}",2111,0,14.1,0.0776612
+repoqa__python-poetry-poetry-_validate_group_options,explain,with,0,completed,1,37,4,,488,107927,14265,865,0.006853,11,{},"{""haiku-standard"": 3}",2648,0,13.8,0.0748737
+repoqa__reactive-python-reactpy-set_context_provider,explain,with,0,completed,1,33,4,,346,108381,14463,707,0.006848,9,{},"{""haiku-standard"": 3}",1822,0,11.8,0.0738011
+repoqa__marshmallow-code-marshmallow-store_error,explain,with,0,completed,1,35,4,,523,108415,15016,1046,0.007321,11,{},"{""haiku-standard"": 3}",2421,0,10.7,0.07957650000000001
+repoqa__openai-openai-python-_basic_config,explain,with,1,completed,1,34,4,,438,107754,13954,630,0.006686,8,{},"{""haiku-standard"": 3}",1836,0,10.4,0.0711424
+repoqa__marshmallow-code-marshmallow-register,explain,with,1,completed,1,35,4,,454,108049,14429,808,0.006772,9,{},"{""haiku-standard"": 3}",1956,0,11.4,0.0749919
+repoqa__ethereum-web3.py-get_default_middlewares,explain,with,0,completed,1,34,4,,472,107950,14242,776,0.006734,9,{},"{""haiku-standard"": 3}",1823,0,15.8,0.073934
+repoqa__openai-openai-python-transcribe,explain,with,1,completed,1,39,5,,569,150144,16956,1692,0.008528,13,{},"{""haiku-standard"": 4}",2523,0,11.0,0.0979834
+repoqa__psf-black-make_simple_prefix,explain,with,0,completed,1,33,4,,468,108313,14211,729,0.006729,8,{},"{""haiku-standard"": 3}",1823,0,10.9,0.0733463
+repoqa__ethereum-web3.py-test_eth_get_logs_with_logs_none_topic_args,explain,with,0,completed,1,35,3,,520,68989,14504,1166,0.006872,10,{},"{""haiku-standard"": 2}",3382,0,13.6,0.0747919
+repoqa__psf-black-should_split_funcdef_with_rhs,explain,with,1,completed,1,38,5,,431,151682,18022,1587,0.00838,13,{},"{""haiku-standard"": 4}",1975,12969,30.3,0.1014012
+repoqa__marshmallow-code-marshmallow-_run_validator,explain,with,1,completed,1,35,4,,468,108434,15437,1264,0.0071,11,{},"{""haiku-standard"": 3}",2349,0,13.6,0.08376239999999999
+repoqa__locustio-locust-test_ramp_down_users_to_3_workers_with_spawn_rate_of_9,explain,with,1,completed,1,36,4,,560,109992,16707,1325,0.008002,11,{},"{""haiku-standard"": 3}",2492,0,12.0,0.0891682
+refactorbench__django-add-log-parameter-constant-time-compare,refactor,with,0,completed,2,328,19,,1872,880824,47805,17369,0.033885,93,{},"{""haiku-standard"": 17}",4423,0,28.8,0.4496684
+refactorbench__django-add-log-parameter-get-resolver,refactor,with,0,completed,2,165,13,,1837,566932,55199,17251,0.037572,86,{},"{""haiku-standard"": 11}",4434,0,29.1,0.44091120000000006
+refactorbench__django-add-log-parameter-resolve-error-handler,refactor,with,0,completed,2,155,16,,1003,688122,38900,12716,0.024526,70,{},"{""haiku-standard"": 15}",3406,0,22.6,0.34995519999999997
+refactorbench__django-add-none-handling-duration-string,refactor,with,0,completed,2,106,9,,1802,296326,34410,6676,0.024891,42,{},"{""haiku-standard"": 7}",4109,0,14.4,0.2254286
+refactorbench__django-combine-utils-dates-dateformat,refactor,with,1,completed,2,165,17,,2019,391732,101391,17612,0.044885,93,{},"{""haiku-aggressive"": 15}",3380,286116,74.6,0.6125251999999999
+refactorbench__django-new-converter-to-python-class,refactor,with,0,completed,2,236,19,,1946,555966,109869,16875,0.048879,92,{},"{""haiku-aggressive"": 17}",3670,338368,133.9,0.6542586
+refactorbench__django-new-path-traversal-exception,refactor,with,0,completed,2,642,24,,1880,1002526,169528,29186,0.078425,148,{},"{""haiku-aggressive"": 15, ""haiku-standard"": 7}",4565,404388,107.3,1.0531606
+refactorbench__django-new-reference-context-field-class,refactor,with,0,completed,2,187,18,,1817,788218,46022,15387,0.032931,83,{},"{""haiku-standard"": 16}",3266,23088,37.3,0.4119518
+refactorbench__django-new-reference-context-graph-class,refactor,with,1,completed,2,277,29,,985,1157840,123645,26346,0.052972,144,{},"{""haiku-aggressive"": 24, ""haiku-standard"": 4}",3697,459384,241.0,0.8721850000000001
+refactorbench__django-new-timezone-class,refactor,with,1,completed,2,180,10,,1916,305548,66715,8542,0.211023,54,{},"{""haiku-standard"": 5, ""sonnet-standard"": 3}",5045,0,22.1,0.3740748
+refactorbench__django-remove-core-cache-utils,refactor,with,1,completed,2,296,23,,1916,687356,105162,13031,0.043796,83,{},"{""haiku-aggressive"": 17, ""haiku-standard"": 4}",3120,227198,46.5,0.6137856

@@ -31,7 +31,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 import urllib.request
 import uuid
@@ -62,6 +61,11 @@ PRIVATE = ROOT / "logs/with_without"
 SWE = Path("C:/Users/pc/tokencut-testenvs/swe")
 WORK = SWE / "runs"
 ARMS = ("without", "with")
+# Run later, both arms together: the three refactor tasks whose "without" run errored (usage
+# limit, misread at the time), and the sympy tests task (not yet in the runner).
+DEFERRED = {"refactorbench__django-remove-db-models-constants",
+            "refactorbench__django-rename-file-move-safe",
+            "refactorbench__django-split-parse-apps-and-model-labels"}
 MODEL = "sonnet"  # what Claude Code asks for. "without": Sonnet, fixed. "with": ODE's gateway
                   # picks the model and trim level per task (it may swap the request).
 EFFORT = "medium"
@@ -72,8 +76,9 @@ TIMEOUT_S = 45 * 60
 # The same A/B-off settings as ODE: no task briefs, no system note.
 GATEWAY = {"TOKENCUT_MODE": "trim", "TOKENCUT_TIER": "moderate", "TOKENCUT_ODE": "on",
            "TOKENCUT_PROMPT_BRIEF": "0", "TOKENCUT_SYSTEM_NOTE": "0"}
-FIELDS = ["task", "kind", "arm", "solved", "status", "turns_done", "wall_s", "claude_cost_usd",
-          "claude_input_tokens", "claude_output_tokens", "gateway", "dry_run", "started"]
+FIELDS = ["task", "kind", "arm", "solved", "status", "turns_done", "wall_s", "arms_chosen",
+          "claude_cost_usd", "claude_input_tokens", "claude_output_tokens", "gateway", "answer",
+          "grade_detail", "dry_run", "started"]
 CLONE = {"3.2": SWE / "repos/django", "4.0": SWE / "repos/django",
          "4.1": SWE / "repos/django-41", "4.2": SWE / "repos/django-41", "5.0": SWE / "repos/django-50"}
 PY = {v: SWE / f"envs/django-{v}/Scripts/python.exe" for v in CLONE}
@@ -97,9 +102,9 @@ def load_issues() -> dict[str, str]:
 def task_list() -> list[dict]:
     issues = load_issues()
     out = []
-    for version in CLONE:
+    for version, clone in CLONE.items():
         for t in wv.load_tasks("django/django", version):
-            t.update(version=version, issue=issues[t["instance_id"]], repo=CLONE[version])
+            t.update(version=version, issue=issues[t["instance_id"]], repo=clone)
             out.append(t)
     needles = json.loads((SEL / "selection_explain.json").read_text(encoding="utf-8"))["selected"]
     with gzip.open(REPOQA, "rt", encoding="utf-8") as f:
@@ -211,7 +216,9 @@ def run_agent(task: dict, arm: str, work: Path, base: Path, dry: bool) -> tuple[
             result, tail = last_result(transcript)
             if result.get("is_error") or not result:
                 status = ("usage_limit" if any(w in tail.lower() for w in
-                                               ("usage limit", "limit reached", "rate limit"))
+                                               ("usage limit", "usage_limit", "limit reached",
+                                                "limit_reached", "rate limit", "rate_limit",
+                                                "hit your", "429"))
                           else "agent_error")
                 break
             done = n
@@ -225,20 +232,25 @@ def run_agent(task: dict, arm: str, work: Path, base: Path, dry: bool) -> tuple[
 
 # ---------- grading ----------
 
-def grade(task: dict, work: Path, answer: str) -> bool:
+def grade(task: dict, work: Path, answer: str) -> tuple[bool, dict]:
     if task["kind"] == "explain":
         # the answer must name the needle's function and its file
-        return task["needle_name"] in answer and task["needle_path"] in answer
+        ok = task["needle_name"] in answer and task["needle_path"] in answer
+        return ok, {"named_function": task["needle_name"] in answer, "named_file": task["needle_path"] in answer}
     if task["kind"] == "refactor":
-        return bool(rf.grade(task["slug"], work)["solved"])
+        r = rf.grade(task["slug"], work)
+        return bool(r["solved"]), r
     # bugfix / tests: revert the agent's edits to the test files, then apply the task's test patch
-    files = re.findall(r"^diff --git a/(\S+)", task["test_patch"], flags=re.M)
-    if files:
-        wv.git(work, "checkout", task["base_commit"], "--", *files, check=False)
+    files = re.findall(r"^diff --git a/(\S+)", task["test_patch"], flags=re.MULTILINE)
+    for f in files:
+        wv.git(work, "checkout", task["base_commit"], "--", f, check=False)
+        in_base = wv.git(work, "cat-file", "-e", f"{task['base_commit']}:{f}", check=False).returncode == 0
+        if not in_base and (work / f).exists():
+            (work / f).unlink()  # a test file the agent created; the test patch adds it again
     wv.apply(work, task["test_patch"], f"{task['instance_id']}-grade.diff")
     labels = wv.django_labels(task["FAIL_TO_PASS"])
     code, _ = wv.run_tests(work, PY[task["version"]], labels)
-    return code == 0
+    return code == 0, {"fail_to_pass": len(labels), "exit_code": code}
 
 
 # ---------- main loop ----------
@@ -275,14 +287,22 @@ def run_one(task: dict, arm: str, dry: bool) -> dict:
     t0 = time.time()
     work = prepare(task, scratch)
     status, done, result, numbers = run_agent(task, arm, work, base, dry)
-    solved = grade(task, work, str(result.get("result", ""))) if status == "completed" else False
+    answer = str(result.get("result", ""))
+    try:
+        solved, detail = grade(task, work, answer) if status == "completed" else (False, {})
+    except (subprocess.CalledProcessError, RuntimeError, OSError) as exc:
+        solved, detail = False, {"grade_error": f"{type(exc).__name__}: {str(exc)[-300:]}"}
+    chosen = sorted({rec["ode"]["arm"] for rec in log_lines(base / "gateway")
+                     if (rec.get("ode") or {}).get("arm")}) if arm == "with" else ["sonnet-direct"]
     usage = result.get("usage", {}) or {}
     row = {"task": task["instance_id"], "kind": task["kind"], "arm": arm, "solved": int(solved),
            "status": status, "turns_done": done, "wall_s": round(time.time() - t0),
            "claude_cost_usd": result.get("total_cost_usd", ""),
            "claude_input_tokens": usage.get("input_tokens", ""),
            "claude_output_tokens": usage.get("output_tokens", ""),
-           "gateway": json.dumps(numbers), "dry_run": int(dry), "started": started}
+           "arms_chosen": ";".join(chosen), "gateway": json.dumps(numbers),
+           "answer": answer[:600].replace("\n", " "), "grade_detail": json.dumps(detail),
+           "dry_run": int(dry), "started": started}
     if not dry:
         append(row)  # dry runs write nothing to the results file
     return row
@@ -294,6 +314,7 @@ def main() -> None:
     ap.add_argument("--spend", action="store_true", help="real runs: uses model quota")
     ap.add_argument("--limit", type=int, default=0, help="first N tasks only")
     ap.add_argument("--kind", default="", help="only this type: bugfix, tests, explain, refactor")
+    ap.add_argument("--arm", default="", help="run only this arm: without or with")
     a = ap.parse_args()
     if not a.dry_run and not a.spend:
         sys.exit("refusing to run: real runs need --spend (they use model quota)")
@@ -301,12 +322,19 @@ def main() -> None:
     if a.limit:
         tasks = tasks[: a.limit]
     skip = done_pairs() if not a.dry_run else set()
-    for task in tasks:
-        for arm in ARMS:
+    # Phases: every task without TokenCut first, then every task with TokenCut.
+    for arm in ARMS:
+        if a.arm and arm != a.arm:
+            continue
+        for task in tasks:
+            if task["instance_id"] in DEFERRED:
+                continue  # run later: both arms together
             if (task["instance_id"], arm) in skip:
                 continue
             row = run_one(task, arm, a.dry_run)
             print(json.dumps({k: row[k] for k in ("task", "arm", "solved", "status", "turns_done")}), flush=True)
+            if row["status"] == "usage_limit":
+                sys.exit("stopped: usage limit reached; restart later, finished runs are kept")
 
 
 if __name__ == "__main__":
