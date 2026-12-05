@@ -77,8 +77,9 @@ def with_metrics(run_dir: Path) -> dict:
         if r.get("latency_ms") is not None:
             lat.append(float(r["latency_ms"]))
         choice = (r.get("ode") or {}).get("choice") or {}
-        if choice.get("model_sent"):
-            models[choice["model_sent"]] += 1
+        model = choice.get("model_sent") or (r.get("analysis") or {}).get("model")
+        if model:
+            models[model] += 1
         if choice.get("arm"):
             arms[choice["arm"]] += 1
         analysis = r.get("analysis") or {}
