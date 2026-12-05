@@ -27,8 +27,7 @@ HEX40 = re.compile(r"^[0-9a-f]{40}$")
 
 def count_changed_lines(patch: str) -> int:
     return sum(1 for ln in patch.splitlines()
-               if (ln.startswith("+") or ln.startswith("-"))
-               and not ln.startswith("+++") and not ln.startswith("---"))
+               if ln.startswith(("+", "-")) and not ln.startswith(("+++", "---")))
 
 
 def count_files(patch: str) -> int:
@@ -120,7 +119,8 @@ def tests_clean(log: Counter) -> pd.DataFrame:
 
 def explain_clean(log: Counter) -> pd.DataFrame:
     sel = json.loads((SEL / "selection_explain.json").read_text(encoding="utf-8"))["selected"]
-    q = json.load(gzip.open(ROOT / "cache/repoqa-2024-06-23.json.gz", "rt", encoding="utf-8"))
+    with gzip.open(ROOT / "cache/repoqa-2024-06-23.json.gz", "rt", encoding="utf-8") as f:
+        q = json.load(f)
     by_repo = {r["repo"]: r for r in q["python"]}
     kept, seen = [], set()
     for s in sel:

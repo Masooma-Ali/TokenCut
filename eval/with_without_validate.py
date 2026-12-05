@@ -15,7 +15,6 @@ No model calls. Usage:
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import re
 import subprocess
@@ -87,7 +86,7 @@ def django_labels(f2p_json: str) -> list[str]:
 def test_modules(test_patch: str) -> list[str]:
     """Django test modules touched by the test patch, e.g. tests/a/test_b.py -> a.test_b."""
     mods = []
-    for m in re.finditer(r"^diff --git a/(tests/\S+?)\.py ", test_patch, flags=re.M):
+    for m in re.finditer(r"^diff --git a/(tests/\S+?)\.py ", test_patch, flags=re.MULTILINE):
         mods.append(m.group(1)[len("tests/"):].replace("/", "."))
     return sorted(set(mods))
 
@@ -107,7 +106,7 @@ def apply(clone: Path, text: str, name: str) -> None:
 
 def run_tests(clone: Path, python: Path, labels: list[str]) -> tuple[int, str]:
     proc = subprocess.run([str(python), "tests/runtests.py", "--settings=test_sqlite", "--parallel", "1", *labels],
-                          cwd=clone, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+                          cwd=clone, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900, check=False)
     tail = "\n".join((proc.stdout + proc.stderr).splitlines()[-4:])
     return proc.returncode, tail
 

@@ -14,7 +14,6 @@ import argparse
 import json
 import random
 import re
-import subprocess
 import urllib.request
 from pathlib import Path
 

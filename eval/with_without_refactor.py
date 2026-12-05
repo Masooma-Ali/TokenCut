@@ -56,7 +56,7 @@ CHECK_FILE = {
 NEEDS_OTHER_DB = {"gis_tests", "postgres_tests", "mysql", "oracle"}
 
 # "test_x (module.Class.test_x) ... ok" (unittest and Django's runner with -v 2)
-LINE = re.compile(r"^(\w+) \(([\w.]+)\) \.\.\. (ok|FAIL|ERROR|skipped\b.*)$", re.M)
+LINE = re.compile(r"^(\w+) \(([\w.]+)\) \.\.\. (ok|FAIL|ERROR|skipped\b.*)$", re.MULTILINE)
 CHECK_PATH = re.compile(r"['\"]\.\./(django/[\w./-]+\.py)['\"]")
 
 
@@ -104,7 +104,7 @@ def run_check(copy: Path, check_path: Path) -> dict:
     the tests folder, so they run from there."""
     proc = subprocess.run([str(PY), str(check_path), "-v"], cwd=copy / "tests", env=_env(copy),
                           capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          timeout=600)
+                          timeout=600, check=False)
     res = _parse(proc.stdout + proc.stderr)
     return {"checks": len(res), "checks_passed": sum(v == "ok" for v in res.values()),
             "ok": bool(res) and all(v == "ok" for v in res.values()), "detail": res}
@@ -116,7 +116,7 @@ def run_suite(copy: Path, labels: list[str]) -> dict[str, str]:
     proc = subprocess.run([str(PY), "runtests.py", "--settings=test_sqlite", "--parallel", "1",
                            "-v", "2", *labels], cwd=copy / "tests", env=_env(copy),
                           capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          timeout=3600)
+                          timeout=3600, check=False)
     return _parse(proc.stdout + proc.stderr)
 
 
