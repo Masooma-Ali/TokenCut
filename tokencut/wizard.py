@@ -14,6 +14,7 @@ import contextlib
 import io
 import os
 import shutil
+import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
@@ -43,6 +44,32 @@ def _claude_elsewhere(os_name: str) -> Path | None:
     name = "claude.exe" if os_name == "nt" else "claude"
     path = Path.home() / ".local" / "bin" / name
     return path if path.exists() else None
+
+
+def find_claude(which: Callable[[str], str | None] = shutil.which,
+                os_name: str | None = None) -> str | None:
+    """The Claude Code program: on PATH, else in the official installer's folder."""
+    found = which("claude")
+    if found:
+        return found
+    elsewhere = _claude_elsewhere(os_name or os.name)
+    return str(elsewhere) if elsewhere else None
+
+
+def _install_claude() -> bool:
+    """Run Claude's official installer (output to setup.log). True if Claude Code is there."""
+    command = (["powershell", "-NoProfile", "-Command", "irm https://claude.ai/install.ps1 | iex"]
+               if os.name == "nt" else ["bash", "-c", CLAUDE_INSTALL["posix"]])
+    log = litellm_proxy.setup_log()
+    log.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=600, check=False)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        log.write_text(f"Claude Code install failed: {error}\n", encoding="utf-8")
+        return False
+    log.write_text(f"$ {' '.join(command)}\n{done.stdout}{done.stderr}\n", encoding="utf-8")
+    return done.returncode == 0 and find_claude() is not None
 
 
 def _ask_key(console: ui.Console, which: str) -> bool:
@@ -76,25 +103,41 @@ def run_setup(
     chatgpt_login: Callable[[Callable[[str, str], None]], bool] = litellm_proxy.chatgpt_login,
     download_router: Callable[[], bool] = _download_router,
     claude_login: Callable[[], dict] | None = None,
+    install_claude: Callable[[], bool] = _install_claude,
 ) -> int:
     """chatgpt: None = ask, "skip" / "plan" / "api_key" (True = plan, False = skip);
     claude: None = ask, "login" / "api_key"."""
     console = console or ui.Console()
     os_name = os_name or os.name
     console.title("TokenCut setup", ui.package_version())
-    if which("claude") is None:
-        found = _claude_elsewhere(os_name)
-        if found:
-            console.fail("Claude Code is installed but not on your PATH", str(found.parent))
-            console.note("Open a new terminal, or add that folder to PATH, then run "
-                         "`tokencut setup` again.")
+    if find_claude(which, os_name) is None:
+        manual = CLAUDE_INSTALL.get(os_name, CLAUDE_INSTALL["posix"])
+        console.warn("Claude Code is not installed yet")
+        if console.yes("Install it now? (official installer from claude.ai)", default=True):
+            with console.task("Installing Claude Code (one time, about a minute)",
+                              done="Claude Code installed") as task:
+                installed = install_claude()
+                if not installed:
+                    task.fail(f"see {litellm_proxy.setup_log()}")
+            if installed and find_claude(which, os_name) is not None:
+                console.note("Claude Code will ask you to sign in the first time you run "
+                             "`tokencut`.")
+            else:
+                installed = False
         else:
-            console.fail("Claude Code is not installed yet")
-            console.note("TokenCut works inside Claude Code. Install it with:")
-            console.line("     " + console.command(CLAUDE_INSTALL.get(os_name, CLAUDE_INSTALL["posix"])))
+            installed = False
+        if not installed:
+            console.note("Install it yourself with:")
+            console.line("     " + console.command(manual))
             console.note("then run `tokencut setup` again.")
-        return 1
-    console.ok("Claude Code found")
+            return 1
+    elif which("claude") is None:
+        found = _claude_elsewhere(os_name or os.name)
+        console.ok("Claude Code found", "not on your PATH yet; TokenCut uses it directly")
+        console.note(f"Open a new terminal, or add {found.parent} to PATH, to run `claude` "
+                     "yourself.")
+    else:
+        console.ok("Claude Code found")
     config = userconfig.load()
     if claude_login is None:
         from tokencut.gateway.panel import claude_login

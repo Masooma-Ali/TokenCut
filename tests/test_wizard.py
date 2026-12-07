@@ -31,24 +31,59 @@ def setup(answers=(), secrets=(), **overrides):
     kwargs = {"console": console, "which": lambda name: "/usr/bin/claude",
               "install_connector": lambda: True, "connector_ready": lambda: False,
               "chatgpt_ready": lambda: False, "chatgpt_login": lambda show: True,
-              "download_router": lambda: True,
+              "download_router": lambda: True, "install_claude": lambda: True,
               "claude_login": lambda: {"logged_in": True, "plan": "pro"}}
     kwargs.update(overrides)
     return run_setup(**kwargs), stream.getvalue()
 
 
-def test_without_claude_code_prints_install_command(home):
-    code, text = setup(which=lambda name: None, os_name="posix")
+def test_missing_claude_code_is_installed_when_the_user_agrees(home):
+    present = {"yes": False}
+
+    def install():
+        present["yes"] = True
+        return True
+
+    code, text = setup(answers=["y"], which=lambda name: "/x/claude" if present["yes"] else None,
+                       install_claude=install)
+    assert code == 0 and present["yes"]
+    assert "Claude Code installed" in text and "sign in the first time" in text
+
+
+def test_enter_installs_claude_code_by_default(home):
+    present = {"yes": False}
+    code, _ = setup(which=lambda name: "/x/claude" if present["yes"] else None,
+                       install_claude=lambda: present.update(yes=True) or True)
+    assert code == 0 and present["yes"]
+
+
+def test_declining_the_claude_code_install_prints_the_command(home):
+    code, text = setup(answers=["n"], which=lambda name: None, os_name="posix")
     assert code == 1 and "https://claude.ai/install.sh" in text
     assert not (home / "config.json").exists()
 
 
-def test_claude_code_installed_but_not_on_path_says_so(home, tmp_path):
+def test_a_failed_claude_code_install_points_to_the_log(home):
+    code, text = setup(answers=["y"], which=lambda name: None, install_claude=lambda: False)
+    assert code == 1 and "setup.log" in text and "https://claude.ai/install" in text
+
+
+def test_claude_code_off_path_is_found_and_used(home, tmp_path):
     (tmp_path / ".local" / "bin").mkdir(parents=True)
     (tmp_path / ".local" / "bin" / "claude").write_text("")
     code, text = setup(which=lambda name: None, os_name="posix")
-    assert code == 1 and "not on your PATH" in text and ".local" in text
-    assert "install.sh" not in text
+    assert code == 0 and "not on your PATH yet" in text and "install.sh" not in text
+
+
+def test_find_claude_prefers_path_then_the_official_folder(home, tmp_path):
+    from tokencut.wizard import find_claude
+
+    assert find_claude(lambda name: "/usr/bin/claude", "posix") == "/usr/bin/claude"
+    assert find_claude(lambda name: None, "posix") is None
+    (tmp_path / ".local" / "bin").mkdir(parents=True)
+    exe = tmp_path / ".local" / "bin" / "claude"
+    exe.write_text("")
+    assert find_claude(lambda name: None, "posix") == str(exe)
 
 
 def test_pressing_enter_everywhere_gives_claude_plan_only(home):
