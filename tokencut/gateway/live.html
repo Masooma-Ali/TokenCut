@@ -6,72 +6,118 @@
 <title>TokenCut Panel</title>
 <style>
   :root {
-    --bg: #f7f7f5; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
-    --claude: #c96442; --gpt: #10a37f; --good: #2f7d32; --warn: #b26a00; --bad: #b3261e;
-    --c1: #4c78a8; --c2: #f58518; --c3: #54a24b; --c4: #b279a2; --c5: #9d755d; --c6: #79706e;
-    --c7: #e45756; --c8: #72b7b2;
+    /* pastel purple / green theme */
+    --lavender: #DCC6F2; --pastel-green: #C8E6C9; --light-purple: #E9D5FF; --sage: #B7D7B0;
+    --lilac: #F3E8FF; --mint: #E2F0D9; --muted-purple: #BFA2DB; --soft-green: #A8C9A0;
+    --bg: #faf6ff; --card: #ffffff; --ink: #2d2438; --muted: #6f6680; --line: #ebe0f7;
+    --accent: #7d5ba6; --accent-soft: var(--light-purple); --good: #3f7a3a; --good-soft: var(--mint);
+    --warn: #8a5a00; --warn-soft: #fbecc8; --bad: #a3322a; --bad-soft: #f8dcd8;
+    --claude: var(--muted-purple); --gpt: var(--soft-green);
+    --c1: #BFA2DB; --c2: #A8C9A0; --c3: #DCC6F2; --c4: #B7D7B0; --c5: #9f7fc4; --c6: #7fae76;
+    --c7: #E9D5FF; --c8: #C8E6C9;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #161615; --card: #1f1f1d; --ink: #ecece8; --muted: #9b9b94; --line: #2e2e2b; }
+    :root { --bg: #1b1622; --card: #251e2e; --ink: #efe8f7; --muted: #a99db8; --line: #3a3046;
+            --accent: #DCC6F2; --accent-soft: #3d3050; --good: #B7D7B0; --good-soft: #2a3a28;
+            --warn: #f0c870; --warn-soft: #43361a; --bad: #f2a49c; --bad-soft: #472623; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 48px; }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 14px; }
-  h1 { font-size: 21px; margin: 0; }
-  h3 { font-size: 13px; margin: 26px 0 8px; text-transform: uppercase; letter-spacing: .04em;
-       color: var(--muted); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+  h1 { font-size: 22px; margin: 0; color: var(--accent); }
+  h3 { font-size: 12.5px; margin: 26px 0 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  h3 .hint { text-transform: none; letter-spacing: 0; font-weight: 400; }
   .sub { color: var(--muted); font-size: 13px; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good);
-         margin-right: 6px; vertical-align: middle; }
-  .dot.off { background: var(--bad); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--soft-green);
+         margin-right: 6px; vertical-align: middle; box-shadow: 0 0 0 3px var(--mint); }
+  .dot.off { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+
+  /* main view tabs */
+  .views { display: flex; gap: 4px; padding: 4px; background: var(--lilac); border: 1px solid var(--line);
+           border-radius: 12px; width: fit-content; max-width: 100%; margin-bottom: 6px; }
+  @media (prefers-color-scheme: dark) { .views { background: var(--card); } }
+  .views button { font: inherit; font-weight: 600; font-size: 13.5px; padding: 7px 16px; border: 0; border-radius: 9px;
+                  cursor: pointer; background: transparent; color: var(--muted); }
+  .views button.on { background: var(--lavender); color: #2d2438; }
+  .views button:not(.on):hover { background: var(--accent-soft); color: var(--ink); }
+  .since { font-size: 12.5px; color: var(--muted); margin: 0 0 4px; }
+  .view[hidden] { display: none; }
+
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
-  .card h2 { margin: 0 0 8px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
-  .swatch { width: 10px; height: 10px; border-radius: 3px; }
-  .kpi .big { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .kpi .lbl { color: var(--muted); font-size: 12px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+  @media (max-width: 420px) { .two { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+  .card h2 { margin: 0 0 8px; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+  .swatch { width: 11px; height: 11px; border-radius: 4px; }
+  .kpi .big { font-size: 27px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .lbl { color: var(--muted); font-size: 12.5px; }
+  .kpi .card { border-top: 4px solid var(--lavender); }
+  .kpi .card:nth-child(even) { border-top-color: var(--sage); }
+
+  /* plain-user hero */
+  .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .hero .card { padding: 18px; }
+  .hero .card.purple { background: var(--lilac); border-color: var(--lavender); }
+  .hero .card.green { background: var(--mint); border-color: var(--sage); }
+  @media (prefers-color-scheme: dark) { .hero .card.purple, .hero .card.green { background: var(--card); } }
+  .hero .big { font-size: 34px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .hero .lbl { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .meter { height: 14px; background: var(--lilac); border-radius: 8px; overflow: hidden; display: flex; margin: 10px 0 6px; }
+  @media (prefers-color-scheme: dark) { .meter { background: var(--line); } }
+  .meter span { height: 100%; }
+  .simple-list .row { font-size: 14px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+  .simple-list .row:last-child { border-bottom: 0; }
+
   .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted);
          font-variant-numeric: tabular-nums; padding: 2px 0; }
-  .row b { color: var(--ink); font-weight: 600; text-align: right; }
-  .pill { display: inline-block; padding: 0 8px; border-radius: 9px; font-size: 12px; font-weight: 600;
-          color: #fff; background: var(--muted); }
-  .pill.ok { background: var(--good); } .pill.bad { background: var(--bad); }
-  .pill.warn { background: var(--warn); }
+  .row b { color: var(--ink); font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+  .pill { display: inline-block; padding: 0 9px; border-radius: 9px; font-size: 12px; font-weight: 600;
+          color: var(--muted); background: var(--lilac); }
+  @media (prefers-color-scheme: dark) { .pill { background: var(--line); } }
+  .pill.ok { background: var(--good-soft); color: var(--good); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
   .bar { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 6px 0; display: flex; }
   .bar span { display: block; height: 100%; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
-  .tbl { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .tbl { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { color: var(--muted); font-weight: 500; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; background: var(--lilac); }
+  @media (prefers-color-scheme: dark) { th { background: transparent; } }
   tr:last-child td { border-bottom: 0; }
-  .tag { display: inline-block; padding: 0 8px; border-radius: 9px; color: #fff; font-size: 12px; }
-  .claude { background: var(--claude); } .gpt { background: var(--gpt); } .other { background: var(--muted); }
+  .tag { display: inline-block; padding: 0 9px; border-radius: 9px; color: #2d2438; font-size: 12px; font-weight: 600; }
+  .claude { background: var(--claude); } .gpt { background: var(--gpt); } .other { background: var(--light-purple); }
   .saved { color: var(--good); font-weight: 600; }
   .muted { color: var(--muted); } .badtxt { color: var(--bad); font-weight: 600; }
   .empty { padding: 18px; color: var(--muted); text-align: center; }
-  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
   .scores { font-size: 11.5px; color: var(--muted); }
-  tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--bg); }
-  tr.sel td { background: var(--bg); box-shadow: inset 0 1px 0 var(--claude), inset 0 -1px 0 var(--claude); }
+  code { background: var(--lilac); padding: 0 4px; border-radius: 4px; font-size: 12px; }
+  @media (prefers-color-scheme: dark) { code { background: var(--line); } }
+  tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--lilac); }
+  @media (prefers-color-scheme: dark) { tr.pick:hover td { background: var(--accent-soft); } }
+  tr.sel td { background: var(--accent-soft); box-shadow: inset 0 1px 0 var(--muted-purple), inset 0 -1px 0 var(--muted-purple); }
+
+  /* before / after inspector */
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
   .tabs button { font: inherit; font-size: 12.5px; padding: 3px 11px; border-radius: 14px; cursor: pointer;
                  border: 1px solid var(--line); background: var(--card); color: var(--ink); }
-  .tabs button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
-  .item { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
-  .item > .head { padding: 6px 10px; background: var(--bg); font-size: 12.5px; display: flex; gap: 10px;
+  .tabs button.on { background: var(--lavender); color: #2d2438; border-color: var(--muted-purple); }
+  .item { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+  .item > .head { padding: 6px 10px; background: var(--lilac); font-size: 12.5px; display: flex; gap: 10px;
                   justify-content: space-between; flex-wrap: wrap; }
+  @media (prefers-color-scheme: dark) { .item > .head { background: var(--accent-soft); } }
   .sides { display: grid; grid-template-columns: 1fr 1fr; }
   .side { min-width: 0; border-right: 1px solid var(--line); }
   .side:last-child { border-right: 0; }
   .side .cap { padding: 4px 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
   .side pre { margin: 0; padding: 8px 10px; max-height: 360px; overflow: auto; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
               white-space: pre-wrap; word-break: break-word; }
-  .side pre .gone { background: rgba(179,38,30,.14); display: block; }
-  .side pre .new { background: rgba(47,125,50,.16); display: block; }
+  .side pre .gone { background: rgba(191,162,219,.35); display: block; }
+  .side pre .new { background: rgba(168,201,160,.40); display: block; }
   .side img { max-width: 100%; max-height: 360px; display: block; margin: 8px auto; }
   .side object { width: 100%; height: 360px; }
   .side .none { padding: 14px; color: var(--muted); text-align: center; font-size: 12.5px; }
@@ -85,48 +131,80 @@
     <span class="sub"><span id="dot" class="dot"></span><span id="status">connecting…</span></span>
     <span class="sub" id="proc"></span>
   </header>
-  <div class="tabs" id="scope" style="margin-top:0"></div>
 
-  <section class="grid kpi" id="kpis"></section>
+  <nav class="views" id="views">
+    <button data-view="overview" class="on">Overview</button>
+    <button data-view="technical">Technical details</button>
+  </nav>
+  <div class="since" id="since">Everything on this page counts only since the gateway started.</div>
 
-  <h3>Setup</h3>
-  <section class="grid" id="setup"></section>
+  <!-- ===================== Overview: plain user ===================== -->
+  <section class="view" id="view-overview">
+    <h3>Your savings</h3>
+    <section class="hero" id="hero"></section>
 
-  <h3>Routes and plans</h3>
-  <section class="grid" id="routes"></section>
+    <h3>Tokens sent to the model</h3>
+    <div class="card" id="meter"></div>
 
-  <h3>ODE (model and trim level per task)</h3>
-  <section class="two">
-    <div class="card" id="ode-state"></div>
-    <div class="card" id="ode-arms"></div>
+    <h3>Models used</h3>
+    <section class="grid" id="simple-routes"></section>
+
+    <h3>At a glance</h3>
+    <section class="two">
+      <div class="card simple-list" id="simple-where"></div>
+      <div class="card simple-list" id="simple-status"></div>
+    </section>
+
+    <h3>Recent activity <span class="hint">— newest first</span></h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Time</th><th>Model</th><th>Tokens before</th><th>Tokens sent</th><th>Saved</th><th>Status</th></tr></thead>
+      <tbody id="simple-rows"></tbody></table></div>
   </section>
-  <div class="tbl" style="margin-top:12px"><table>
-    <thead><tr><th>Time</th><th>Task (router)</th><th>Chosen arm</th><th>Before</th>
-      <th>Model asked → sent</th><th>How</th><th>Scores (top 3)</th></tr></thead>
-    <tbody id="ode-rows"></tbody></table></div>
 
-  <h3>Context and trimming</h3>
-  <section class="two">
-    <div class="card" id="ctx"></div>
-    <div class="card" id="removed"></div>
+  <!-- ===================== Technical: evaluator ===================== -->
+  <section class="view" id="view-technical" hidden>
+    <h3>Totals</h3>
+    <section class="grid kpi" id="kpis"></section>
+
+    <h3>Setup</h3>
+    <section class="grid" id="setup"></section>
+
+    <h3>Routes and plans</h3>
+    <section class="grid" id="routes"></section>
+
+    <h3>Context and trimming</h3>
+    <section class="two">
+      <div class="card" id="ctx"></div>
+      <div class="card" id="removed"></div>
+    </section>
+
+    <h3>ODE (model and trim level per task)</h3>
+    <section class="two">
+      <div class="card" id="ode-state"></div>
+      <div class="card" id="ode-arms"></div>
+    </section>
+    <div class="tbl" style="margin-top:12px"><table>
+      <thead><tr><th>Time</th><th>Task (router)</th><th>Chosen arm</th><th>Before</th>
+        <th>Model asked → sent</th><th>How</th><th>Scores (top 3)</th></tr></thead>
+      <tbody id="ode-rows"></tbody></table></div>
+
+    <h3>Latest requests <span class="hint">— click a row to see before and after</span></h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Time</th><th>Route</th><th>Model</th><th>ODE arm</th><th>Before</th><th>After</th>
+        <th>Removed</th><th>Cache read</th><th>Billed in/out</th><th>Cost</th><th>What was trimmed</th>
+        <th>Trim ms</th><th>Latency</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody></table></div>
+
+    <h3>Before and after <span class="hint">— click a request above or a task in the ODE table</span></h3>
+    <div class="card" id="inspect"><div class="muted">Select a request. Needs <code>TOKENCUT_INSPECT=1</code> on the gateway
+      (full bodies kept in RAM only, newest 30 requests, never written to disk).</div></div>
   </section>
-
-  <h3>Before and after <span class="muted" style="text-transform:none;letter-spacing:0">— click a request below or a task above</span></h3>
-  <div class="card" id="inspect"><div class="muted">Select a request. Needs <code>TOKENCUT_INSPECT=1</code> on the gateway
-    (full bodies kept in RAM only, newest 30 requests, never written to disk).</div></div>
-
-  <h3>Latest requests <span class="muted" style="text-transform:none;letter-spacing:0">— the last 200 only; totals above are not capped</span></h3>
-  <div class="tbl"><table>
-    <thead><tr><th>Time</th><th>Route</th><th>Model</th><th>ODE arm</th><th>Before</th><th>After</th>
-      <th>Removed</th><th>Cache read</th><th>Billed in/out</th><th>Cost</th><th>What was trimmed</th>
-      <th>Trim ms</th><th>Latency</th><th>Status</th></tr></thead>
-    <tbody id="rows"></tbody></table></div>
 </main>
 <script>
-const PALETTE = ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6", "--c7", "--c8"];
+const PALETTE = ["--c1", "--c2", "--c5", "--c6", "--c3", "--c4", "--c7", "--c8"];
 const fmt = n => (n ?? 0).toLocaleString();
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
-const usd = n => n == null ? "–" : "$" + (n < 0.01 ? n.toFixed(4) : n.toFixed(2));
+const usd = n => n == null ? "–" : "$" + (n && n < 0.01 ? n.toFixed(4) : n.toFixed(2));
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pill = (ok, yes, no) => `<span class="pill ${ok ? "ok" : "bad"}">${esc(ok ? yes : no)}</span>`;
 const row = (k, v) => `<div class="row"><span>${esc(k)}</span><b>${v}</b></div>`;
@@ -134,11 +212,15 @@ const onoff = v => v ? `<span class="pill ok">on</span>` : `<span class="pill">o
 const PLANS = { pro: "Claude Pro", max: "Claude Max", team: "Claude Team", enterprise: "Claude Enterprise",
                 free: "Claude Free", api_key: "Anthropic API key" };
 let SYSTEM = null;
+let VIEW = "overview";
+try { VIEW = localStorage.getItem("tc_view") || VIEW; } catch (e) { /* no storage: default */ }
+if (!["overview", "technical"].includes(VIEW)) VIEW = "overview";
 
 const after = r => r.tokens - (r.applied ? r.tokens_saved : 0);
 // tokens_saved > 0: removed; < 0: TokenCut added more than it removed (brief, note, tool catalog)
 const change = n => !n ? "0" : n > 0 ? "−" + fmt(n) : "+" + fmt(-n);
 const time = r => (r.ts || "").slice(11, 19);
+const routeName = r => ({ claude: "Claude", gpt: "GPT / ChatGPT" }[r] || r);
 
 function stack(entries) {
   const total = entries.reduce((a, [, v]) => a + v, 0);
@@ -149,15 +231,9 @@ function stack(entries) {
   return `<div class="bar" style="height:12px">${bars}</div><div class="legend">${legend}</div>`;
 }
 
-// Which totals the cards show: this gateway process only, or everything in the logs (persistent).
-const SCOPES = [["all_time", "All time (from logs)"], ["since_start", "Since gateway started"]];
-let SCOPE = "all_time";
-try { SCOPE = localStorage.getItem("tc_scope") || SCOPE; } catch (e) { /* no storage: default */ }
-if (!SCOPES.some(([k]) => k === SCOPE)) SCOPE = "all_time";
-
-// The numbers the cards need, from the chosen totals (not capped by the recent-requests window).
+// Totals of this gateway process only (since it started); the recent-requests feed is in RAM, so also since start.
 function scoped(stats) {
-  const t = (stats.totals || {})[SCOPE] || {};
+  const t = (stats.totals || {}).since_start || {};
   const live = stats.ode_choices || {};
   return {
     t, raw: stats, requests: t.requests || 0, tokens_total: t.tokens_total || 0,
@@ -171,29 +247,100 @@ function scoped(stats) {
   };
 }
 
-function scopeBar(stats) {
-  const t = stats.totals || {}, since = (t.all_time || {}).first_ts;
-  return SCOPES.map(([k, name]) => `<button data-scope="${k}" class="${k === SCOPE ? "on" : ""}">${name}</button>`).join("") +
-    `<span class="muted" style="align-self:center;font-size:12.5px">${SCOPE === "all_time" && since ? "logs start " + esc(since.slice(0, 10)) + " · " : ""}` +
-    `the tables below show only the latest requests</span>`;
+/* ---------------- Overview (plain user) ---------------- */
+
+function hero(stats) {
+  const total = stats.tokens_total, saved = stats.trimming.tokens_saved_applied;
+  const u = stats.billed_usage, input = u.input_tokens + u.cache_read_tokens + u.cache_write_tokens;
+  const card = (cls, big, lbl) => `<div class="card ${cls}"><div class="big">${big}</div><div class="lbl">${lbl}</div></div>`;
+  return [
+    card("green", saved > 0 ? pct(saved, total) + "%" : "0%", "smaller requests thanks to TokenCut"),
+    card("purple", fmt(Math.max(saved, 0)), "tokens removed before reaching the model"),
+    card("green", fmt(stats.requests), "requests handled"),
+    card("purple", usd(stats.t.cost_usd), "estimated cost at list prices"),
+    card("green", pct(u.cache_read_tokens, input) + "%", "of input served from the cheap prompt cache"),
+  ].join("");
 }
+
+function meter(stats) {
+  const total = stats.tokens_total, saved = Math.max(stats.trimming.tokens_saved_applied, 0), sent = total - saved;
+  if (!total) return `<div class="muted">No requests yet. Start working in Claude Code and the numbers appear here.</div>`;
+  return `<div class="meter"><span style="width:${100 * sent / total}%;background:var(--muted-purple)"></span>
+      <span style="width:${100 * saved / total}%;background:var(--soft-green)"></span></div>
+    <div class="legend"><span><i style="background:var(--muted-purple)"></i>sent to the model ${fmt(sent)}</span>
+      <span><i style="background:var(--soft-green)"></i>removed by TokenCut ${fmt(saved)}</span>
+      <span>out of ${fmt(total)} tokens the agent wanted to send</span></div>`;
+}
+
+function simpleRoutes(stats) {
+  const byRoute = stats.by_route || {}, names = Object.keys(byRoute);
+  if (!names.length) return `<div class="card muted">No model used yet.</div>`;
+  return names.map(n => {
+    const v = byRoute[n] || {};
+    const color = n === "claude" ? "var(--claude)" : n === "gpt" ? "var(--gpt)" : "var(--light-purple)";
+    return `<div class="card"><h2><span class="swatch" style="background:${color}"></span>${esc(routeName(n))}</h2>` +
+      row("requests", fmt(v.requests)) + row("tokens saved", `<span class="saved">${pct(v.tokens_saved, v.tokens)}%</span>`) +
+      row("cost (estimate)", usd(v.cost_usd)) + `</div>`;
+  }).join("");
+}
+
+const FRIENDLY = { code: "Long source files shortened", file_head_tail: "Long files shortened",
+  command_output: "Long command / test output shortened", search: "Long search results shortened",
+  task_masked: "Earlier tasks' outputs folded away", tools_pruned: "Unused tools hidden", tools_lazy: "Unused tools hidden",
+  duplicate_attachment: "Repeated attachments removed", pdf_text_pages: "PDFs turned into text",
+  history_old_read: "Old file reads tidied up", history_stale_read: "Outdated file reads tidied up",
+  history_duplicate_read: "Repeated file reads removed", history_old_output: "Old command output tidied up" };
+const friendly = k => FRIENDLY[k] || (k.startsWith("border_") || k.includes("resized") ? "Images made smaller"
+  : (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, " "));
+
+function simpleWhere(stats) {
+  const by = Object.entries(stats.trimming.saved_by || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return `<h2>Where the savings came from</h2>` + (by.length
+    ? by.map(([k, v]) => row(friendly(k), `<span class="saved">${fmt(v)} tokens</span>`)).join("")
+    : `<div class="muted">Nothing trimmed yet. Small outputs are left untouched.</div>`);
+}
+
+function simpleStatus(sys, health) {
+  const L = (sys && sys.logins) || {}, cl = L.claude || {}, gp = L.chatgpt || {}, G = (sys && sys.gateway) || {};
+  const trimming = health && health.mode === "trim";
+  return `<h2>Status</h2>` +
+    row("TokenCut", trimming ? pill(true, "saving tokens", "") : `<span class="pill warn">measuring only</span>`) +
+    row("Claude", cl.logged_in ? pill(true, PLANS[cl.plan] || "logged in", "") : pill(false, "", "not logged in")) +
+    row("ChatGPT", gp.logged_in ? pill(true, "logged in", "") : `<span class="pill">not used</span>`) +
+    row("Automatic model choice", health && health.ode_choosing ? pill(true, "on", "") : `<span class="pill">off</span>`) +
+    row("Prompt help", G.prompt_brief || G.system_note ? pill(true, "on", "") : `<span class="pill">off</span>`);
+}
+
+function simpleRow(r) {
+  const route = ["claude", "gpt"].includes(r.route) ? r.route : "other";
+  const bad = r.error || (r.status_code && r.status_code >= 400);
+  const saved = r.applied && r.tokens_saved > 0 ? r.tokens_saved : 0;
+  return `<tr><td class="muted">${time(r)}</td><td><span class="tag ${route}">${esc(r.model || routeName(r.route))}</span></td>
+    <td>${fmt(r.tokens)}</td><td>${fmt(after(r))}</td>
+    <td class="${saved ? "saved" : "muted"}">${saved ? fmt(saved) + " (" + pct(saved, r.tokens) + "%)" : "—"}</td>
+    <td>${bad ? `<span class="pill bad">error</span>` : `<span class="pill ok">ok</span>`}</td></tr>`;
+}
+
+/* ---------------- Technical (evaluator) ---------------- */
 
 function kpis(stats) {
   const t = stats.trimming, total = stats.tokens_total, applied = t.tokens_saved_applied;
   const u = stats.billed_usage, input = u.input_tokens + u.cache_read_tokens + u.cache_write_tokens;
-  const both = stats.raw.totals || {}, tt = stats.t;
+  const tt = stats.t;
   const k = (big, lbl, extra = "") => `<div class="card"><div class="big">${big}</div><div class="lbl">${lbl}</div>${extra}</div>`;
   return [
-    k(fmt(stats.requests), "requests", row("since gateway started", fmt((both.since_start || {}).requests)) +
-      row("all time (logs)", fmt((both.all_time || {}).requests))),
+    k(fmt(stats.requests), "requests", row("errors", fmt(tt.errors)) + row("analysed", fmt(tt.analysed))),
     k(`${fmt(total)} → ${fmt(total - applied)}`, "tokens: before → sent",
       row(applied >= 0 ? "removed" : "added (net)", `<span class="${applied > 0 ? "saved" : "muted"}">${fmt(Math.abs(applied))} (${pct(Math.abs(applied), total)}%)</span>`) +
       row("possible (shadow)", fmt(t.tokens_saved_possible))),
-    k(fmt(input), "billed input tokens", row("cache reads", pct(u.cache_read_tokens, input) + "%") +
+    k(fmt(input), "billed input tokens", row("uncached input", fmt(u.input_tokens)) +
+      row("cache reads", `${fmt(u.cache_read_tokens)} (${pct(u.cache_read_tokens, input)}%)`) +
+      row("cache writes", `${fmt(u.cache_write_tokens)} (${pct(u.cache_write_tokens, input)}%)`) +
       row("output", fmt(u.output_tokens))),
     k(usd(tt.cost_usd), "list-price cost (estimate)", row("priced requests", fmt(tt.cost_priced_requests))),
     k(tt.latency_ms && tt.latency_ms.avg != null ? Math.round(tt.latency_ms.avg) + " ms" : "–", "average latency",
-      row("average trim time", tt.trim_ms && tt.trim_ms.avg != null ? tt.trim_ms.avg + " ms" : "–")),
+      row("average trim time", tt.trim_ms && tt.trim_ms.avg != null ? tt.trim_ms.avg + " ms" : "–") +
+      row("trim samples", fmt((tt.trim_ms || {}).n))),
   ].join("");
 }
 
@@ -238,13 +385,14 @@ function routes(stats, sys) {
   };
   const names = Object.keys({ claude: 1, ...(SYSTEM && SYSTEM.routing && SYSTEM.routing.gpt_upstream ? { gpt: 1 } : {}), ...byRoute });
   return names.map(n => {
-    const d = defs[n] || { name: n, color: "var(--muted)", plan: "" };
+    const d = defs[n] || { name: n, color: "var(--light-purple)", plan: "" };
     const v = byRoute[n] || { requests: 0, tokens: 0, tokens_saved: 0, billed_usage: {} };
     const u = v.billed_usage || {}, input = (u.input_tokens || 0) + (u.cache_read_tokens || 0) + (u.cache_write_tokens || 0);
     return `<div class="card"><h2><span class="swatch" style="background:${d.color}"></span>${esc(d.name)}</h2>
       <div class="muted" style="font-size:12px;margin-bottom:6px">${esc(d.plan)}</div>` +
       row("requests", fmt(v.requests)) + row("tokens removed", `${fmt(v.tokens_saved)} / ${fmt(v.tokens)} (${pct(v.tokens_saved, v.tokens)}%)`) +
-      row("billed input", fmt(input)) + row("cache reads", pct(u.cache_read_tokens, input) + "%") + `</div>`;
+      row("billed input", fmt(input)) + row("cache reads", pct(u.cache_read_tokens, input) + "%") +
+      row("cache writes", pct(u.cache_write_tokens, input) + "%") + row("cost (estimate)", usd(v.cost_usd)) + `</div>`;
   }).join("");
 }
 
@@ -288,7 +436,7 @@ function odeRows(feed) {
 function context(stats) {
   const kinds = Object.entries(stats.tokens_by_kind || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
   const res = Object.entries(stats.tool_result_tokens || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
-  return `<h2>What the requests contain (before trimming)</h2>${stack(kinds)}
+  return `<h2>What the requests contain (before trimming)</h2>${kinds.length ? stack(kinds) : '<div class="muted">none</div>'}
     <div class="muted" style="margin:10px 0 2px;font-size:12px">tool results by type</div>${res.length ? stack(res) : '<div class="muted">none</div>'}`;
 }
 
@@ -296,7 +444,7 @@ function removed(stats) {
   const t = stats.trimming, by = Object.entries(t.saved_by || {}).filter(([, v]) => v !== 0).sort((a, b) => b[1] - a[1]);
   const ev = Object.entries(t.cache_events || {});
   const task = stats.tasks || {};
-  return `<h2>What was removed or added, by method</h2>` + (by.length
+  return `<h2>What was removed or added, by module / method</h2>` + (by.length
     ? by.map(([k, v]) => row(k, `<span class="${v > 0 ? "saved" : "muted"}">${v > 0 ? "−" : "+"}${fmt(Math.abs(v))}</span>`)).join("")
     : '<div class="muted">nothing yet</div>') +
     `<div class="muted" style="margin:10px 0 2px;font-size:12px">cache events</div>` +
@@ -369,7 +517,7 @@ function inspectView(d) {
   }).join("");
   const empty = d.items.length ? "Nothing in this tab changed." : "TokenCut changed nothing in this request (shadow mode, or nothing large enough).";
   return `<div class="muted" style="font-size:12.5px">Left: what the agent sent. Right: what TokenCut sent to the provider.
-    ${d.items.length} changed block(s), ${fmt(d.unchanged)} identical block(s) not shown. Red = only before, green = only after.</div>${meta}
+    ${d.items.length} changed block(s), ${fmt(d.unchanged)} identical block(s) not shown. Purple = only before, green = only after.</div>${meta}
     <div class="tabs">${tabs}</div>${cards || `<div class="muted">${empty}</div>`}`;
 }
 
@@ -387,12 +535,18 @@ async function inspectRequest(id) {
   box.scrollIntoView({ block: "nearest" });
 }
 
+function showView() {
+  document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.view === VIEW));
+  document.getElementById("view-overview").hidden = VIEW !== "overview";
+  document.getElementById("view-technical").hidden = VIEW !== "technical";
+}
+
 document.addEventListener("click", e => {
-  const scope = e.target.closest("[data-scope]");
-  if (scope) {
-    SCOPE = scope.dataset.scope;
-    try { localStorage.setItem("tc_scope", SCOPE); } catch (err) { /* not remembered */ }
-    refresh();
+  const view = e.target.closest("[data-view]");
+  if (view) {
+    VIEW = view.dataset.view;
+    try { localStorage.setItem("tc_view", VIEW); } catch (err) { /* not remembered */ }
+    showView();
     return;
   }
   const tab = e.target.closest("[data-tab]");
@@ -406,24 +560,38 @@ document.addEventListener("click", e => {
 });
 
 async function getJson(path) { return (await fetch(`/tokencut/${path}`)).json(); }
+const set = (id, html) => { document.getElementById(id).innerHTML = html; };
+let HEALTH = null;
 
 async function refresh() {
   try {
     const [stats, feed, health] = await Promise.all([getJson("stats"), getJson("recent?limit=200"), getJson("health")]);
-    const scopedStats = scoped(stats);
-    document.getElementById("scope").innerHTML = scopeBar(stats);
-    document.getElementById("kpis").innerHTML = kpis(scopedStats);
-    document.getElementById("routes").innerHTML = routes(scopedStats, SYSTEM);
-    document.getElementById("ode-state").innerHTML = odeState(SYSTEM, scopedStats);
-    document.getElementById("ode-arms").innerHTML = odeArms(SYSTEM, scopedStats);
-    document.getElementById("ode-rows").innerHTML = odeRows(feed);
-    document.getElementById("ctx").innerHTML = context(scopedStats);
-    document.getElementById("removed").innerHTML = removed(scopedStats);
-    document.getElementById("rows").innerHTML = feed.length ? feed.slice(0, 60).map(requestRow).join("")
-      : `<tr><td colspan="14" class="empty">Waiting for the agent's first request…</td></tr>`;
+    HEALTH = health;
+    const s = scoped(stats);
+    // overview
+    set("hero", hero(s));
+    set("meter", meter(s));
+    set("simple-routes", simpleRoutes(s));
+    set("simple-where", simpleWhere(s));
+    set("simple-status", simpleStatus(SYSTEM, health));
+    set("simple-rows", feed.length ? feed.slice(0, 15).map(simpleRow).join("")
+      : `<tr><td colspan="6" class="empty">Waiting for the agent's first request…</td></tr>`);
+    // technical
+    set("kpis", kpis(s));
+    set("routes", routes(s, SYSTEM));
+    set("ode-state", odeState(SYSTEM, s));
+    set("ode-arms", odeArms(SYSTEM, s));
+    set("ode-rows", odeRows(feed));
+    set("ctx", context(s));
+    set("removed", removed(s));
+    set("rows", feed.length ? feed.slice(0, 60).map(requestRow).join("")
+      : `<tr><td colspan="14" class="empty">Waiting for the agent's first request…</td></tr>`);
+    const first = ((stats.totals || {}).since_start || {}).first_ts;
+    document.getElementById("since").textContent = "Everything on this page counts only since the gateway started" +
+      (first ? ` (first request ${first.slice(11, 19)} UTC).` : ".");
     document.getElementById("dot").className = "dot";
     document.getElementById("status").textContent =
-      `running · mode ${health.mode} · base tier ${health.tier} (ODE sets the trim level per request) · ODE ${health.ode}${health.ode_choosing ? "" : " (not choosing)"}`;
+      `running · mode ${health.mode} · base tier ${health.tier} · ODE ${health.ode}${health.ode_choosing ? "" : " (not choosing)"}`;
   } catch (e) {
     document.getElementById("dot").className = "dot off";
     document.getElementById("status").textContent = "gateway not reachable";
@@ -433,12 +601,14 @@ async function refresh() {
 async function refreshSystem() {
   try {
     SYSTEM = await getJson("system");
-    document.getElementById("setup").innerHTML = setup(SYSTEM);
+    set("setup", setup(SYSTEM));
+    set("simple-status", simpleStatus(SYSTEM, HEALTH));
     const p = SYSTEM.process || {};
     document.getElementById("proc").textContent = p.version ? `v${p.version} · up ${Math.floor(p.uptime_s / 60)} min` : "";
   } catch (e) { /* the gateway status line shows the problem */ }
 }
 
+showView();
 refreshSystem().then(refresh);
 setInterval(refresh, 2000);
 setInterval(refreshSystem, 10000);
