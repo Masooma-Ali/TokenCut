@@ -12,7 +12,6 @@ Live page: http://127.0.0.1:8787/tokencut/   Processes started here stop when Cl
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -111,7 +110,9 @@ def main(argv: list[str]) -> int:
         if run_setup(console=console) != 0:
             return 1
     config = userconfig.load()
-    claude = shutil.which("claude")
+    from tokencut.wizard import find_claude
+
+    claude = find_claude()
     if claude is None:
         console.fail("Claude Code was not found on your PATH", "run `tokencut setup`")
         return 1

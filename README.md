@@ -5,7 +5,7 @@ Cost-aware joint context-and-model routing gateway for AI coding agents (FYP, FA
 **Iteration 1:** repository parsing, code-graph construction, and 4-tier context-variant generation.
 
 ## Install and use (one command)
-Needs [Claude Code](https://claude.ai/code) installed first. Then:
+Claude Code is installed for you during setup if it is missing (official installer from claude.ai; it asks first). Then:
 ```bash
 curl -fsSL https://github.com/Masooma-Ali/TokenCut/releases/latest/download/install.sh | sh     # macOS / Linux
 ```
