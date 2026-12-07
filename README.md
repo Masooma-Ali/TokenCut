@@ -49,6 +49,7 @@ Then, in any project folder:
 | `tokencut logs [gateway\|connector]` | last lines of a process log |
 
 Settings: `~/.tokencut/config.json` (no secrets); every `TOKENCUT_*` variable below overrides it.
+The live page's "Before and after" view is on by default (the newest 30 requests are kept in memory only, never on disk, and end when TokenCut stops); turn it off with `"inspect": false` in the config or `TOKENCUT_INSPECT=0`.
 Claude keeps Claude Code's own login; the ChatGPT token stays in LiteLLM's file; a local
 TokenCut key (`~/.tokencut/tokencut_key`) stops other programs from using the gateway.
 Releases: push a tag `vX.Y.Z` (`.github/workflows/release.yml` tests, publishes to PyPI and

@@ -195,3 +195,28 @@ def test_ode_survives_a_failed_prompt_model_download(home):
 def test_flags_skip_the_questions(home):
     code, text = setup(chatgpt="skip", claude="login")
     assert code == 0 and "Choose" not in text
+
+
+def test_claude_plan_hint_is_capitalised_in_the_question(home):
+    stream = io.StringIO()
+    console = Console(stream=stream, ask=lambda q: "", secret=lambda q: "")
+    run_setup(console=console, which=lambda name: "/x/claude", install_connector=lambda: True,
+              connector_ready=lambda: True, chatgpt_ready=lambda: False,
+              chatgpt_login=lambda show: True, download_router=lambda: True,
+              install_claude=lambda: True,
+              claude_login=lambda: {"logged_in": True, "plan": "pro",
+                                    "source": "claude_code_login"})
+    assert "signed in: Pro plan" in stream.getvalue()
+
+
+def test_key_prompts_say_how_to_skip(home):
+    asked = []
+    stream = io.StringIO()
+    console = Console(stream=stream, ask=lambda q: "3" if "Choose" in q and asked else (
+        asked.append(1) or ""), secret=lambda q: asked.append(q) or "")
+    run_setup(console=console, which=lambda name: "/x/claude", install_connector=lambda: True,
+              connector_ready=lambda: True, chatgpt_ready=lambda: False,
+              chatgpt_login=lambda show: True, download_router=lambda: True,
+              install_claude=lambda: True, claude_login=lambda: {"logged_in": False})
+    prompts = [a for a in asked if isinstance(a, str)]
+    assert prompts and all("Enter to skip" in p for p in prompts)

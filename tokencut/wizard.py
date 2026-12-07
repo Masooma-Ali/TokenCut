@@ -76,7 +76,7 @@ def _ask_key(console: ui.Console, which: str) -> bool:
     """Read and store an API key (hidden entry). False if none was given or stored."""
     prefix, label = KEY_PREFIX[which], KEY_NAME[which]
     saved = userconfig.key(which, create=False)
-    hint = " (Enter keeps the saved key)" if saved else ""
+    hint = " (Enter keeps the saved key)" if saved else " (Enter to skip)"
     for _ in range(3):
         value = console.secret(f"{label} API key{hint}")
         if not value and saved:
@@ -145,7 +145,7 @@ def run_setup(
     # --- Claude -----------------------------------------------------------------------------
     if claude is None:
         login = claude_login()
-        have = (f"signed in: {login['plan']} plan" if login.get("logged_in")
+        have = (f"signed in: {str(login['plan']).capitalize()} plan" if login.get("logged_in")
                 and login.get("source") == "claude_code_login" else "")
         claude = CLAUDE_CHOICES[console.choose("How do you use Claude?", [
             ("Claude plan (Pro / Max)", have or "uses your Claude Code sign-in"),

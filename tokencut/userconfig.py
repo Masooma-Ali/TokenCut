@@ -19,6 +19,9 @@ DEFAULTS: dict = {
         "tier": "moderate",
         "system_note": True,
         "prompt_brief": True,
+        # Before / after view in the panel: the newest 30 requests are kept in RAM only (never
+        # on disk) while TokenCut runs. Turn off with "inspect": false or TOKENCUT_INSPECT=0.
+        "inspect": True,
     },
     # ODE: picks the model (and trim level) per task. "on" = switches, "shadow" = only logs its
     # choice, "off" = never. restore_model: replies name the model Claude Code asked for.
@@ -118,6 +121,7 @@ def gateway_env(config: dict, litellm_url: str | None, environ: dict[str, str],
         "TOKENCUT_TIER": gw["tier"],
         "TOKENCUT_SYSTEM_NOTE": "1" if gw["system_note"] else "0",
         "TOKENCUT_PROMPT_BRIEF": "1" if gw["prompt_brief"] else "0",
+        "TOKENCUT_INSPECT": "1" if gw["inspect"] else "0",
         "TOKENCUT_LOG_DIR": str(home() / "logs"),
     }
     ode = config.get("ode", {})

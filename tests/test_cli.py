@@ -134,3 +134,31 @@ def test_start_screen_fields():
     config["chatgpt"]["auth"] = "api_key"
     gpt = dict(launch.summary_fields(config, True, health, "http://127.0.0.1:8787"))["GPT"]
     assert "OpenAI API key" in gpt and "gpt-6.1-sol" in gpt
+
+
+def _help(capsys, *argv):
+    with pytest.raises(SystemExit) as stop:
+        cli.main([*argv, "--help"])
+    assert stop.value.code == 0
+    return capsys.readouterr().out
+
+
+def test_main_help_explains_the_tool_and_shows_examples(capsys):
+    text = _help(capsys)
+    assert "tokencut" in text and "Claude Code" in text
+    for example in ("tokencut setup", "tokencut status", "tokencut dashboard",
+                    "tokencut --model haiku", "tokencut logs connector"):
+        assert example in text
+    assert "~/.tokencut" in text and "tokencut <command> --help" in text
+
+
+@pytest.mark.parametrize("command", ["setup", "ode", "dashboard", "status", "logs", "gateway"])
+def test_every_command_help_has_examples(capsys, command):
+    text = _help(capsys, command)
+    assert "Examples:" in text and f"tokencut {command}" in text
+
+
+def test_setup_help_lists_the_choices_with_examples(capsys):
+    text = _help(capsys, "setup")
+    for example in ("--claude api_key", "--gpt plan", "--gpt api_key", "--gpt skip"):
+        assert example in text
