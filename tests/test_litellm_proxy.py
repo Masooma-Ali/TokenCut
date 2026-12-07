@@ -47,7 +47,7 @@ def test_install_writes_stamp_only_on_success(home, monkeypatch):
     monkeypatch.setattr(litellm_proxy.shutil, "which", lambda name: None)
     calls = []
 
-    def ok(command):
+    def ok(command, **kwargs):
         calls.append(command)
         return subprocess.CompletedProcess(command, 0)
 
@@ -57,7 +57,7 @@ def test_install_writes_stamp_only_on_success(home, monkeypatch):
     assert (litellm_proxy.venv_dir() / "tokencut-litellm-version").read_text() == \
         litellm_proxy.LITELLM_VERSION
     (litellm_proxy.venv_dir() / "tokencut-litellm-version").unlink()
-    assert not litellm_proxy.install(run=lambda c: subprocess.CompletedProcess(c, 1))
+    assert not litellm_proxy.install(run=lambda c, **kw: subprocess.CompletedProcess(c, 1))
     assert not (litellm_proxy.venv_dir() / "tokencut-litellm-version").exists()
 
 
@@ -83,3 +83,71 @@ def test_connector_does_not_retry_rate_limits_itself(home):
     # hidden retries only added ~7 s to Claude Code's start-up check.
     config = litellm_proxy.config_dict(userconfig.load())
     assert config["router_settings"]["num_retries"] == 0
+
+
+def test_chatgpt_login_must_be_complete(home, monkeypatch):
+    auth = home / "auth.json"
+    monkeypatch.setattr(litellm_proxy, "CHATGPT_AUTH", auth)
+    assert not litellm_proxy.chatgpt_logged_in()                      # no file
+    auth.write_text("")
+    assert not litellm_proxy.chatgpt_logged_in()                      # empty (interrupted)
+    auth.write_text('{"access_token": "", "refresh_token": ""}')
+    assert not litellm_proxy.chatgpt_logged_in()                      # half-finished
+    auth.write_text("{not json")
+    assert not litellm_proxy.chatgpt_logged_in()
+    auth.write_text('{"access_token": "a", "refresh_token": "r", "expires_at": 1}')
+    assert litellm_proxy.chatgpt_logged_in()                          # an old token refreshes
+
+
+def test_gpt_with_an_openai_api_key_uses_the_key_not_the_plan(home):
+    config = userconfig.load()
+    config["chatgpt"].update(enabled=True, auth="api_key")
+    models = litellm_proxy.config_dict(config)["model_list"]
+    assert models[0] == {"model_name": "gpt-6.1-sol",
+                         "litellm_params": {"model": "openai/gpt-6.1-sol",
+                                            "api_key": "os.environ/OPENAI_API_KEY"}}
+
+
+def test_claude_with_an_api_key_passes_it_to_the_connector_by_name_only(home):
+    config = userconfig.load()
+    config["claude"]["auth"] = "api_key"
+    userconfig.store_key("anthropic", "sk-ant-secret")
+    written = litellm_proxy.write_config(config).read_text()
+    assert "os.environ/ANTHROPIC_API_KEY" in written and "sk-ant-secret" not in written
+    env = litellm_proxy.process_env({})
+    assert env["ANTHROPIC_API_KEY"] == "sk-ant-secret"
+
+
+def test_gpt_ready_by_login_kind(home, monkeypatch):
+    config = userconfig.load()
+    config["chatgpt"]["enabled"] = True
+    monkeypatch.setattr(litellm_proxy, "chatgpt_logged_in", lambda: True)
+    assert litellm_proxy.gpt_ready(config, "http://127.0.0.1:8788")
+    assert not litellm_proxy.gpt_ready(config, None)                  # connector not running
+    config["chatgpt"]["auth"] = "api_key"
+    assert not litellm_proxy.gpt_ready(config, "http://127.0.0.1:8788")   # no key stored
+    userconfig.store_key("openai", "sk-proj-x")
+    assert litellm_proxy.gpt_ready(config, "http://127.0.0.1:8788")
+
+
+def test_install_output_goes_to_a_log_not_the_screen(home, monkeypatch, capsys):
+    monkeypatch.setattr(litellm_proxy.shutil, "which", lambda name: None)
+    seen = {}
+
+    def noisy(command, **kwargs):
+        seen.update(kwargs)
+        return subprocess.CompletedProcess(command, 0, stdout="lots of pip output", stderr="")
+
+    assert litellm_proxy.install(run=noisy)
+    assert seen["capture_output"] is True
+    assert "lots of pip output" in (home / "setup.log").read_text()
+    assert capsys.readouterr().out == ""
+
+
+def test_device_code_is_parsed_from_the_login_output():
+    lines = ["Sign in with ChatGPT using device code:",
+             "1) Visit https://auth.openai.com/codex/device",
+             "2) Enter code: WA47-WGSDA", "Device codes are a common phishing target."]
+    assert litellm_proxy.parse_device_code(lines) == ("https://auth.openai.com/codex/device",
+                                                      "WA47-WGSDA")
+    assert litellm_proxy.parse_device_code(lines[:1]) is None

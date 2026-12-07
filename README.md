@@ -5,7 +5,7 @@ Cost-aware joint context-and-model routing gateway for AI coding agents (FYP, FA
 **Iteration 1:** repository parsing, code-graph construction, and 4-tier context-variant generation.
 
 ## Install and use (one command)
-Needs [Claude Code](https://claude.ai/code) installed first. Then:
+Claude Code is installed for you during setup if it is missing (official installer from claude.ai; it asks first). Then:
 ```bash
 curl -fsSL https://github.com/Masooma-Ali/TokenCut/releases/latest/download/install.sh | sh     # macOS / Linux
 ```
@@ -13,18 +13,43 @@ curl -fsSL https://github.com/Masooma-Ali/TokenCut/releases/latest/download/inst
 irm https://github.com/Masooma-Ali/TokenCut/releases/latest/download/install.ps1 | iex          # Windows
 ```
 The installer adds [uv](https://docs.astral.sh/uv/) if missing, installs the `tokencut` command
-(PyPI package `tokencut-proxy`) and runs `tokencut setup`, which asks whether to add your ChatGPT
-plan, installs the hidden model connector (LiteLLM) and downloads the prompt model once.
+(PyPI package `tokencut-proxy`) and runs `tokencut setup`. Setup asks two short questions: how you
+use Claude (your Claude Code sign-in with a Pro / Max plan, or an Anthropic API key) and whether to
+add GPT models (no, the ChatGPT plan with a sign-in code, or an OpenAI API key). It then installs the
+hidden model connector (LiteLLM) and downloads the prompt model once; the screen shows one line per
+step and the tools' own output goes to `~/.tokencut/setup.log`. API keys are typed at a hidden
+prompt and kept in owner-only files in `~/.tokencut`, never in `config.json`.
+
+**Other ways to install** (the one-line installer is the easiest):
+```bash
+uv tool install tokencut-proxy && tokencut setup      # uv
+pipx install tokencut-proxy && tokencut setup         # pipx
+```
+Plain `pip install tokencut-proxy` inside a virtual environment also works, but the `tokencut`
+command exists only while that environment is active: run `source venv/bin/activate` (Linux / macOS)
+or `venv\Scripts\Activate.ps1` (Windows PowerShell; if it is blocked run
+`Set-ExecutionPolicy -Scope Process Bypass` first), or call it by its full path
+(`venv\Scripts\tokencut.exe`). TokenCut needs Python 3.11 or newer; the installer above brings its own.
+
+**Troubleshooting**
+- `tokencut: command not found` / "not recognized": open a new terminal (the installer adds it to PATH).
+- Claude Code found but "not on your PATH" (Linux): `export PATH="$HOME/.local/bin:$PATH"` in a new terminal.
+- Copying the ChatGPT sign-in code in a Linux terminal: use Ctrl+Shift+C; Ctrl+C cancels setup.
+- A setup step failed: `~/.tokencut/setup.log` has the details; `tokencut setup` retries.
+- `/model gpt-6.1-sol` is saved by Claude Code as your default; switch back with `/model haiku` before
+  using plain `claude` without TokenCut.
+
 Then, in any project folder:
 
 | Command | What it does |
 |---|---|
 | `tokencut` | opens Claude Code through TokenCut (trimming, system note, task briefs, routing); `/model gpt-6.1-sol` for GPT if set up |
-| `tokencut setup` | change logins / re-run one-time installs (`--chatgpt`, `--no-chatgpt`) |
+| `tokencut setup` | change Claude / GPT sign-in or API keys, re-run one-time installs (`--claude login\|api_key`, `--gpt skip\|plan\|api_key`) |
 | `tokencut status` | running? tokens removed, billed usage |
 | `tokencut logs [gateway\|connector]` | last lines of a process log |
 
 Settings: `~/.tokencut/config.json` (no secrets); every `TOKENCUT_*` variable below overrides it.
+The live page's "Before and after" view is on by default (the newest 30 requests are kept in memory only, never on disk, and end when TokenCut stops); turn it off with `"inspect": false` in the config or `TOKENCUT_INSPECT=0`.
 Claude keeps Claude Code's own login; the ChatGPT token stays in LiteLLM's file; a local
 TokenCut key (`~/.tokencut/tokencut_key`) stops other programs from using the gateway.
 Releases: push a tag `vX.Y.Z` (`.github/workflows/release.yml` tests, publishes to PyPI and
