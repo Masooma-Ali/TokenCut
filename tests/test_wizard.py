@@ -1,27 +1,40 @@
 """`tokencut setup` with every outside step faked (no installs, no logins, no network)."""
 
+import io
 import json
 
 import pytest
 
 from tokencut import userconfig
+from tokencut.ui import Console
 from tokencut.wizard import run_setup
 
 
 @pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("TOKENCUT_HOME", str(tmp_path))
-    return tmp_path
+    monkeypatch.setenv("TOKENCUT_HOME", str(tmp_path / "tc"))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    return tmp_path / "tc"
 
 
-def setup(**overrides):
-    lines: list[str] = []
-    kwargs = {"ask": lambda q: "", "out": lines.append, "which": lambda name: "/usr/bin/claude",
+def no_input(question):
+    raise EOFError
+
+
+def setup(answers=(), secrets=(), **overrides):
+    """Run setup; `answers` feed the numbered questions, `secrets` the hidden key prompts."""
+    stream = io.StringIO()
+    replies, hidden = iter(answers), iter(secrets)
+    console = Console(stream=stream, ask=lambda q: next(replies, ""),
+                      secret=lambda q: next(hidden, ""))
+    kwargs = {"console": console, "which": lambda name: "/usr/bin/claude",
               "install_connector": lambda: True, "connector_ready": lambda: False,
-              "chatgpt_ready": lambda: False, "chatgpt_login": lambda: True,
-              "download_router": lambda out: True}
+              "chatgpt_ready": lambda: False, "chatgpt_login": lambda show: True,
+              "download_router": lambda: True,
+              "claude_login": lambda: {"logged_in": True, "plan": "pro"}}
     kwargs.update(overrides)
-    return run_setup(**kwargs), "\n".join(lines)
+    return run_setup(**kwargs), stream.getvalue()
 
 
 def test_without_claude_code_prints_install_command(home):
@@ -30,37 +43,103 @@ def test_without_claude_code_prints_install_command(home):
     assert not (home / "config.json").exists()
 
 
-def test_claude_only(home):
-    code, text = setup(chatgpt=False)
+def test_claude_code_installed_but_not_on_path_says_so(home, tmp_path):
+    (tmp_path / ".local" / "bin").mkdir(parents=True)
+    (tmp_path / ".local" / "bin" / "claude").write_text("")
+    code, text = setup(which=lambda name: None, os_name="posix")
+    assert code == 1 and "not on your PATH" in text and ".local" in text
+    assert "install.sh" not in text
+
+
+def test_pressing_enter_everywhere_gives_claude_plan_only(home):
+    code, text = setup()
     config = json.loads((home / "config.json").read_text())
     assert code == 0 and config["litellm"]["enabled"] and not config["chatgpt"]["enabled"]
+    assert config["claude"]["auth"] == "login"
     assert (home / "litellm_config.yaml").exists()
     assert userconfig.key("tokencut", create=False) and userconfig.key("litellm", create=False)
-    assert "Models: Claude\n" in text + "\n"
+    assert "pro plan" in text.lower() and "TokenCut is ready" in text
 
 
-def test_chatgpt_asked_and_signed_in(home):
+def test_nothing_to_ask_without_a_terminal(home):
+    stream = io.StringIO()
+    console = Console(stream=stream, ask=no_input, secret=no_input)
+    code = run_setup(console=console, which=lambda name: "/usr/bin/claude",
+                     install_connector=lambda: True, connector_ready=lambda: False,
+                     chatgpt_ready=lambda: False, chatgpt_login=lambda show: True,
+                     download_router=lambda: True, claude_login=lambda: {"logged_in": False})
+    assert code == 0 and not userconfig.load()["chatgpt"]["enabled"]
+    assert "will ask you to sign in" in stream.getvalue()
+
+
+def test_chatgpt_plan_sign_in_shows_link_and_code(home):
     state = {"in": False}
 
-    def login():
+    def login(show):
+        show("https://auth.openai.com/codex/device", "WA47-WGSDA")
         state["in"] = True
         return True
 
-    code, text = setup(ask=lambda q: "y", chatgpt_ready=lambda: state["in"], chatgpt_login=login)
+    code, text = setup(answers=["", "2"], chatgpt_ready=lambda: state["in"], chatgpt_login=login)
     config = userconfig.load()
-    assert code == 0 and config["chatgpt"]["enabled"]
+    assert code == 0 and config["chatgpt"]["enabled"] and config["chatgpt"]["auth"] == "plan"
     assert "gpt-6.1-sol" in (home / "litellm_config.yaml").read_text()
-    assert "ChatGPT sign-in" in text
+    assert "https://auth.openai.com/codex/device" in text and "WA47-WGSDA" in text
+
+
+def test_an_existing_chatgpt_login_is_reused_without_asking_again(home):
+    called = []
+    code, text = setup(answers=["", "2"], chatgpt_ready=lambda: True,
+                       chatgpt_login=lambda show: called.append(1) or True)
+    assert code == 0 and not called and userconfig.load()["chatgpt"]["enabled"]
+    assert "signed in" in text.lower()
+
+
+def test_cancelled_chatgpt_sign_in_leaves_gpt_off(home):
+    code, text = setup(answers=["", "2"], chatgpt_login=lambda show: False)
+    assert code == 0 and not userconfig.load()["chatgpt"]["enabled"]
+    assert "GPT models are off" in text
+
+
+def test_gpt_with_an_openai_api_key(home):
+    code, text = setup(answers=["", "3"], secrets=["sk-proj-abc123"])
+    config = userconfig.load()
+    assert code == 0 and config["chatgpt"]["enabled"] and config["chatgpt"]["auth"] == "api_key"
+    assert userconfig.key("openai", create=False) == "sk-proj-abc123"
+    assert "openai/gpt-6.1-sol" in (home / "litellm_config.yaml").read_text()
+    assert "sk-proj-abc123" not in text and "sk-proj-abc123" not in (
+        home / "litellm_config.yaml").read_text() + (home / "config.json").read_text()
+
+
+def test_claude_with_an_anthropic_api_key(home):
+    code, text = setup(answers=["2"], secrets=["sk-ant-api03-xyz"])
+    config = userconfig.load()
+    assert code == 0 and config["claude"]["auth"] == "api_key"
+    assert userconfig.key("anthropic", create=False) == "sk-ant-api03-xyz"
+    assert "sk-ant-api03-xyz" not in text and "API key" in text
+
+
+def test_a_key_of_the_wrong_kind_is_refused_then_login_is_kept(home):
+    code, text = setup(answers=["2"], secrets=["hello", "world", "again"])
+    assert code == 0 and userconfig.load()["claude"]["auth"] == "login"
+    assert userconfig.key("anthropic", create=False) is None
+    assert "does not look like" in text
 
 
 def test_failures_leave_a_working_claude_setup(home):
-    code, text = setup(chatgpt=True, install_connector=lambda: False,
-                       download_router=lambda out: False)
+    code, text = setup(answers=["", "2"], install_connector=lambda: False,
+                       download_router=lambda: False)
     config = userconfig.load()
     assert code == 0
     assert not config["litellm"]["enabled"] and not config["chatgpt"]["enabled"]
     assert config["gateway"]["prompt_brief"] is False
-    assert "Claude will connect directly" in text
+    assert "setup.log" in text
+
+
+def test_raw_tool_output_never_reaches_the_screen(home):
+    _, text = setup()
+    assert "Downloading bytes" not in text and "pip" not in text.lower()
+    assert "\x1b" not in text  # piped: no colour codes
 
 
 def test_prompt_model_is_downloaded_for_ode_even_without_briefs(home):
@@ -68,11 +147,16 @@ def test_prompt_model_is_downloaded_for_ode_even_without_briefs(home):
     config["gateway"]["prompt_brief"] = False
     userconfig.save(config)
     asked = []
-    code, text = setup(chatgpt=False, download_router=lambda out: asked.append(1) or True)
-    assert code == 0 and asked and "ODE (model per task): on - Claude models only" in text
+    code, text = setup(download_router=lambda: asked.append(1) or True)
+    assert code == 0 and asked and "Claude models only" in text
 
 
 def test_ode_survives_a_failed_prompt_model_download(home):
-    code, text = setup(chatgpt=False, download_router=lambda out: False)
+    code, text = setup(download_router=lambda: False)
     assert code == 0 and userconfig.load()["ode"]["mode"] == "on"
-    assert "ODE starts choosing once it downloads" in text
+    assert "ODE" in text and "retried" in text
+
+
+def test_flags_skip_the_questions(home):
+    code, text = setup(chatgpt="skip", claude="login")
+    assert code == 0 and "Choose" not in text

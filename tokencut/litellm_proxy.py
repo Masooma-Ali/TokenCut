@@ -10,6 +10,7 @@ If the connector is missing or down, Claude requests go straight to Anthropic (f
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -62,11 +63,21 @@ def install_commands(uv: str | None) -> list[list[str]]:
             [str(_python()), "-m", "pip", "install", "--quiet", package]]
 
 
+def setup_log() -> Path:
+    return userconfig.home() / "setup.log"
+
+
 def install(run: Runner = subprocess.run) -> bool:
-    """Install the pinned connector; False (with the reason printed by the tool) on failure."""
+    """Install the pinned connector. The tools' output goes to setup.log, not the screen."""
     venv_dir().parent.mkdir(parents=True, exist_ok=True)
+    log = setup_log()
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text("", encoding="utf-8")
     for command in install_commands(shutil.which("uv")):
-        if run(command).returncode != 0:
+        done = run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        with log.open("a", encoding="utf-8") as handle:
+            handle.write(f"$ {' '.join(command)}\n{done.stdout or ''}{done.stderr or ''}\n")
+        if done.returncode != 0:
             return False
     _stamp().parent.mkdir(parents=True, exist_ok=True)
     _stamp().write_text(LITELLM_VERSION, encoding="utf-8")
@@ -76,13 +87,23 @@ def install(run: Runner = subprocess.run) -> bool:
 def config_dict(config: dict) -> dict:
     """LiteLLM proxy config: Claude always (Claude Code login forwarded), GPT if enabled."""
     models = []
-    if config["chatgpt"]["enabled"]:
+    if config["chatgpt"]["enabled"] and config["chatgpt"].get("auth") == "api_key":
+        models += [{"model_name": name,
+                    "litellm_params": {"model": f"openai/{name}",
+                                       "api_key": "os.environ/OPENAI_API_KEY"}}
+                   for name in config["chatgpt"]["models"]]
+    elif config["chatgpt"]["enabled"]:
         models += [{"model_name": name, "model_info": {"mode": "responses"},
                     "litellm_params": {"model": f"chatgpt/{name}"}}
                    for name in config["chatgpt"]["models"]]
-    # Claude Code sends plain names like claude-haiku-5-5.
-    models += [{"model_name": "claude-*", "litellm_params": {"model": "anthropic/claude-*"}},
-               {"model_name": "anthropic/*", "litellm_params": {"model": "anthropic/*"}}]
+    # Claude Code sends plain names like claude-haiku-5-5. With an API key the connector holds
+    # the key (by environment name only); otherwise Claude Code's own login is forwarded.
+    claude_key = ({"api_key": "os.environ/ANTHROPIC_API_KEY"}
+                  if config.get("claude", {}).get("auth") == "api_key" else {})
+    models += [{"model_name": "claude-*",
+                "litellm_params": {"model": "anthropic/claude-*", **claude_key}},
+               {"model_name": "anthropic/*",
+                "litellm_params": {"model": "anthropic/*", **claude_key}}]
     return {
         "model_list": models,
         # Claude Code sends Anthropic-only fields (thinking, cache_control, ...); drop what GPT
@@ -124,15 +145,59 @@ def process_env(environ: dict[str, str]) -> dict[str, str]:
     master = userconfig.key("litellm", create=False)
     if master:
         env["LITELLM_MASTER_KEY"] = master
+    for name, variable in (("anthropic", "ANTHROPIC_API_KEY"), ("openai", "OPENAI_API_KEY")):
+        value = userconfig.key(name, create=False)
+        if value:
+            env.setdefault(variable, value)
     return env
 
 
 def chatgpt_logged_in() -> bool:
-    return CHATGPT_AUTH.exists()
+    """A finished ChatGPT sign-in: the file holds an access and a refresh token (an interrupted
+    sign-in leaves an empty or half-written file; an old access token is renewed by itself)."""
+    try:
+        data = json.loads(CHATGPT_AUTH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(data, dict) and bool(data.get("access_token") and data.get("refresh_token"))
 
 
-def chatgpt_login(run: Runner = subprocess.run) -> bool:
-    """ChatGPT device-code sign-in (prints a link and a code); the token stays in LiteLLM's file."""
+def gpt_ready(config: dict, connector_url: str | None) -> bool:
+    """GPT models can be used now: connector running and the chosen login / key present."""
+    if not (connector_url and config["chatgpt"]["enabled"]):
+        return False
+    if config["chatgpt"].get("auth") == "api_key":
+        return bool(userconfig.key("openai", create=False))
+    return chatgpt_logged_in()
+
+
+def parse_device_code(lines: list[str]) -> tuple[str, str] | None:
+    """(link, code) from the sign-in output, once both have been printed."""
+    text = "\n".join(lines)
+    link = re.search(r"https?://\S+", text)
+    code = re.search(r"code:\s*([A-Z0-9]{3,}(?:-[A-Z0-9]{3,})+)", text)
+    return (link.group(0), code.group(1)) if link and code else None
+
+
+def chatgpt_login(show: Callable[[str, str], None]) -> bool:
+    """ChatGPT device-code sign-in. `show(link, code)` is called once the code is known; the
+    token stays in LiteLLM's own file. Ctrl+C cancels and removes a half-written login."""
     code = ("from litellm.llms.chatgpt.authenticator import Authenticator; "
             "Authenticator().get_access_token()")
-    return run([str(_python()), "-c", code], env=process_env(dict(os.environ))).returncode == 0
+    proc = subprocess.Popen([str(_python()), "-c", code], env=process_env(dict(os.environ)),
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            encoding="utf-8", errors="replace")
+    seen: list[str] = []
+    shown = False
+    try:
+        for line in proc.stdout or []:
+            seen.append(line.rstrip())
+            if not shown and (found := parse_device_code(seen)):
+                show(*found)
+                shown = True
+        return proc.wait() == 0 and chatgpt_logged_in()
+    except KeyboardInterrupt:
+        proc.terminate()
+        if not chatgpt_logged_in():
+            CHATGPT_AUTH.unlink(missing_ok=True)
+        return False

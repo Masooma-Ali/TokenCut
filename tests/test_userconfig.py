@@ -108,3 +108,27 @@ def test_ode_modes_user_variables_and_bad_values():
 def test_old_config_file_without_ode_gets_it_on():
     (userconfig.home() / "config.json").write_text('{"gateway": {"mode": "trim"}}')
     assert userconfig.load()["ode"]["mode"] == "on"
+
+
+def test_api_keys_are_stored_privately_and_read_back(home):
+    assert userconfig.key("anthropic", create=False) is None
+    userconfig.store_key("anthropic", "sk-ant-abc")
+    assert userconfig.key("anthropic", create=False) == "sk-ant-abc"
+    assert (home / "anthropic_api_key").stat().st_mode & 0o077 == 0 or os.name == "nt"
+    userconfig.store_key("openai", "sk-proj-1")
+    assert userconfig.key("openai", create=False) == "sk-proj-1"
+    assert userconfig.key("anthropic", create=True) == "sk-ant-abc"   # never replaced by a random one
+
+
+def test_old_config_gets_login_defaults(home):
+    config = userconfig.load()
+    assert config["claude"]["auth"] == "login" and config["chatgpt"]["auth"] == "plan"
+
+
+def test_agent_gets_the_anthropic_key_only_in_api_key_mode(home):
+    config = userconfig.load()
+    userconfig.store_key("anthropic", "sk-ant-abc")
+    assert "ANTHROPIC_API_KEY" not in userconfig.agent_env(config, {})
+    config["claude"]["auth"] = "api_key"
+    assert userconfig.agent_env(config, {})["ANTHROPIC_API_KEY"] == "sk-ant-abc"
+    assert userconfig.agent_env(config, {"ANTHROPIC_API_KEY": "mine"})["ANTHROPIC_API_KEY"] == "mine"
