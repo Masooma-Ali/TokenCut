@@ -1,7 +1,8 @@
 """The `tokencut` command (installed with the tokencut-proxy package).
 
     tokencut [claude args...]   open Claude Code through TokenCut (runs setup the first time)
-    tokencut setup              logins and one-time installs (--chatgpt / --no-chatgpt)
+    tokencut setup              Claude / GPT sign-in or API keys, one-time installs
+                                (--claude login|api_key, --gpt skip|plan|api_key)
     tokencut ode [off|shadow|on]  show or set ODE (model per task; on by default)
     tokencut dashboard          open the live page (savings, requests) in the browser
     tokencut status             is it running, what did it save
@@ -61,9 +62,12 @@ def status_text(health: dict | None, stats: dict | None, gateway: str) -> str:
         trimming = stats["trimming"]
         saved = trimming["tokens_saved_applied"] or trimming["tokens_saved_possible"]
         total = stats["tokens_total"]
-        share = f" ({saved / total:.0%} of {total:,})" if total else ""
+        share = f" ({saved / total:.0%} of {total:,})" if total and saved >= 0 else ""
         billed = stats["billed_usage"]
-        lines.append(f"  requests: {stats['requests']}, tokens removed: {saved:,}{share}")
+        label, amount = ("removed", saved) if saved >= 0 else ("added", -saved)
+        if saved < 0:  # the system note and task briefs add text; nothing was big enough to cut
+            share = f" ({-saved / total:.0%} of {total:,})" if total else ""
+        lines.append(f"  requests: {stats['requests']}, tokens {label}: {amount:,}{share}")
         lines.append(f"  billed: input {billed['input_tokens']:,}, cache read "
                      f"{billed['cache_read_tokens']:,}, cache write "
                      f"{billed['cache_write_tokens']:,}, output {billed['output_tokens']:,}")
@@ -136,10 +140,14 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command")
     setup = commands.add_parser("setup", help="logins and one-time installs")
     choice = setup.add_mutually_exclusive_group()
-    choice.add_argument("--chatgpt", action="store_true", default=None,
+    choice.add_argument("--chatgpt", dest="chatgpt", action="store_const", const="plan",
                         help="add the ChatGPT plan without asking")
-    choice.add_argument("--no-chatgpt", dest="chatgpt", action="store_false",
+    choice.add_argument("--no-chatgpt", dest="chatgpt", action="store_const", const="skip",
                         help="Claude only, without asking")
+    choice.add_argument("--gpt", dest="chatgpt", choices=("skip", "plan", "api_key"),
+                        help="GPT models: skip, ChatGPT plan, or an OpenAI API key")
+    setup.add_argument("--claude", choices=("login", "api_key"),
+                       help="Claude: your Claude Code sign-in (plan) or an Anthropic API key")
     ode = commands.add_parser("ode", help="show or set ODE: off, shadow (log only) or on")
     ode.add_argument("mode", nargs="?", choices=userconfig.ODE_MODES)
     commands.add_parser("dashboard", help="open the live page in the browser")
@@ -153,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "setup":
         from tokencut.wizard import run_setup
 
-        return run_setup(chatgpt=args.chatgpt)
+        return run_setup(chatgpt=args.chatgpt, claude=args.claude)
     if args.command == "ode":
         return _ode(args.mode)
     if args.command == "dashboard":

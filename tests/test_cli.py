@@ -33,10 +33,22 @@ def test_claude_arguments_pass_through(launched, argv):
 
 def test_setup_flags(monkeypatch):
     seen = []
-    monkeypatch.setattr("tokencut.wizard.run_setup", lambda chatgpt: seen.append(chatgpt) or 0)
-    for argv in (["setup"], ["setup", "--chatgpt"], ["setup", "--no-chatgpt"]):
+    monkeypatch.setattr("tokencut.wizard.run_setup",
+                        lambda chatgpt, claude: seen.append((chatgpt, claude)) or 0)
+    for argv in (["setup"], ["setup", "--chatgpt"], ["setup", "--no-chatgpt"],
+                 ["setup", "--gpt", "api_key", "--claude", "api_key"]):
         assert cli.main(argv) == 0
-    assert seen == [None, True, False]
+    assert seen == [(None, None), ("plan", None), ("skip", None), ("api_key", "api_key")]
+
+
+def test_status_says_added_when_the_prompt_features_add_text():
+    health = {"mode": "trim", "tier": "moderate"}
+    stats = {"requests": 12, "tokens_total": 275000,
+             "trimming": {"tokens_saved_applied": -1764, "tokens_saved_possible": 0},
+             "billed_usage": {"input_tokens": 1, "cache_read_tokens": 2,
+                              "cache_write_tokens": 3, "output_tokens": 4}}
+    text = cli.status_text(health, stats, "http://127.0.0.1:8787")
+    assert "tokens added: 1,764 (1% of 275,000)" in text and "-" not in text.split("added")[1][:8]
 
 
 def test_status_text():
@@ -109,3 +121,16 @@ def test_force_mode_is_not_reported_as_a_failure():
     assert "gpt-aggressive" in cli.status_text(health, None, "http://127.0.0.1:8787")
     line = launch._ode_line({"ode": {"mode": "force"}}, health)
     assert "NOT choosing" not in line and "gpt-aggressive" in line
+
+
+def test_start_screen_fields():
+    from tokencut import launch, userconfig
+
+    config = userconfig.load()
+    health = {"ode": "on", "ode_choosing": True, "ode_arms": ["a", "b", "c"]}
+    fields = dict(launch.summary_fields(config, False, health, "http://127.0.0.1:8787"))
+    assert fields["GPT"] == "off" and fields["ODE"] == "on (3 arms)"
+    assert fields["Savings"] == "http://127.0.0.1:8787/tokencut/"
+    config["chatgpt"]["auth"] = "api_key"
+    gpt = dict(launch.summary_fields(config, True, health, "http://127.0.0.1:8787"))["GPT"]
+    assert "OpenAI API key" in gpt and "gpt-6.1-sol" in gpt

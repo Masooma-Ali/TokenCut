@@ -19,7 +19,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from tokencut import litellm_proxy, userconfig
+from tokencut import litellm_proxy, ui, userconfig
 
 
 def _up(url: str) -> bool:
@@ -54,6 +54,20 @@ def _ode_line(config: dict, health: dict | None) -> str:
     return f"ODE {health['ode']} ({len(health['ode_arms'])} arms)"
 
 
+def summary_fields(config: dict, gpt_ready: bool, health: dict | None,
+                   gateway: str) -> list[tuple[str, str]]:
+    """What the start screen shows: one short value per line."""
+    claude = "Anthropic API key" if config.get("claude", {}).get("auth") == "api_key" else "plan"
+    gpt = ("OpenAI API key" if config["chatgpt"].get("auth") == "api_key"
+           else "ChatGPT plan") + f" (/model {config['chatgpt']['models'][0]})"
+    gw = config["gateway"]
+    return [("Claude", claude),
+            ("GPT", gpt if gpt_ready else "off"),
+            ("Trimming", f"{gw['mode']} ({gw['tier']})"),
+            ("ODE", _ode_line(config, health).removeprefix("ODE ")),
+            ("Savings", f"{gateway}/tokencut/")]
+
+
 def _wait(url: str, what: str, seconds: int) -> None:
     deadline = time.time() + seconds
     while time.time() < deadline:
@@ -61,7 +75,8 @@ def _wait(url: str, what: str, seconds: int) -> None:
             return
         time.sleep(0.5)
     log = userconfig.home() / f"{what}.log"
-    sys.exit(f"tokencut: the {what} did not start within {seconds}s (see {log})")
+    ui.Console().fail(f"The {what} did not start within {seconds}s", f"see {log}")
+    raise SystemExit(1)
 
 
 def _start(cmd: list[str], env: dict[str, str], log_name: str) -> subprocess.Popen:
@@ -71,15 +86,17 @@ def _start(cmd: list[str], env: dict[str, str], log_name: str) -> subprocess.Pop
 
 
 def _start_connector(config: dict, env: dict[str, str],
-                     started: list[subprocess.Popen]) -> str | None:
+                     started: list[subprocess.Popen],
+                     console: ui.Console | None = None) -> str | None:
     """The connector's URL once it runs, or None (Claude then goes straight to Anthropic)."""
     if not (config["litellm"]["enabled"] and litellm_proxy.installed()):
         return None
     url = litellm_proxy.url(config)
     if not _up(f"{url}/health/liveliness"):
-        started.append(_start(litellm_proxy.command(config), litellm_proxy.process_env(env),
-                              "connector.log"))
-        _wait(f"{url}/health/liveliness", "connector", 120)
+        with (console or ui.Console()).task("Starting the model connector"):
+            started.append(_start(litellm_proxy.command(config), litellm_proxy.process_env(env),
+                                  "connector.log"))
+            _wait(f"{url}/health/liveliness", "connector", 120)
     return url
 
 
@@ -87,37 +104,38 @@ def main(argv: list[str]) -> int:
     if not argv or argv[0] != "code":
         print(__doc__)
         return 2
+    console = ui.Console()
     if not userconfig.config_path().exists():
         from tokencut.wizard import run_setup
 
-        if run_setup() != 0:
+        if run_setup(console=console) != 0:
             return 1
     config = userconfig.load()
     claude = shutil.which("claude")
     if claude is None:
-        sys.exit("tokencut: Claude Code ('claude') not found on PATH; run `tokencut setup`")
+        console.fail("Claude Code was not found on your PATH", "run `tokencut setup`")
+        return 1
     started: list[subprocess.Popen] = []
     env = dict(os.environ)
     try:
-        connector = _start_connector(config, env, started)
-        gpt_ready = bool(connector and config["chatgpt"]["enabled"]
-                         and litellm_proxy.chatgpt_logged_in())
+        console.title("TokenCut", ui.package_version())
+        connector = _start_connector(config, env, started, console)
+        gpt_ready = litellm_proxy.gpt_ready(config, connector)
         genv = userconfig.gateway_env(config, connector, env, gpt_ready=gpt_ready)
         # Run this package's gateway code, also from a checkout without an install.
         genv["PYTHONPATH"] = os.pathsep.join(
             filter(None, [str(Path(__file__).resolve().parents[1]), env.get("PYTHONPATH")]))
         gateway = f"http://127.0.0.1:{genv['TOKENCUT_PORT']}"
         if _health(gateway) is not None:
-            print(f"tokencut: already running on {gateway} (its own settings apply)")
+            console.ok("Gateway already running", "its own settings apply")
         else:
-            print("tokencut: starting ...")
-            started.append(_start([sys.executable, "-m", "tokencut.gateway"], genv,
-                                  "gateway.log"))
-            _wait(f"{gateway}/tokencut/health", "gateway", 180)  # first start loads the router
-        models = "Claude" + (" + GPT (/model " + config["chatgpt"]["models"][0] + ")"
-                             if gpt_ready else "")
-        models += "; " + _ode_line(config, _health(gateway))
-        print(f"tokencut: ready - {models}; savings at {gateway}/tokencut/\n")
+            with console.task("Starting the gateway", done="Gateway running"):
+                started.append(_start([sys.executable, "-m", "tokencut.gateway"], genv,
+                                      "gateway.log"))
+                _wait(f"{gateway}/tokencut/health", "gateway", 180)  # first start loads router
+        for label, value in summary_fields(config, gpt_ready, _health(gateway), gateway):
+            console.field(label, value)
+        console.line()
         return subprocess.call([claude, *argv[1:]], env=userconfig.agent_env(config, env))
     finally:
         for proc in reversed(started):
