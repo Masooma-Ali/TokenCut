@@ -132,3 +132,16 @@ def test_agent_gets_the_anthropic_key_only_in_api_key_mode(home):
     config["claude"]["auth"] = "api_key"
     assert userconfig.agent_env(config, {})["ANTHROPIC_API_KEY"] == "sk-ant-abc"
     assert userconfig.agent_env(config, {"ANTHROPIC_API_KEY": "mine"})["ANTHROPIC_API_KEY"] == "mine"
+
+
+def test_before_after_inspection_is_on_by_default_in_the_installed_tool():
+    assert userconfig.load()["gateway"]["inspect"] is True
+    assert userconfig.gateway_env(userconfig.load(), None, {})["TOKENCUT_INSPECT"] == "1"
+
+
+def test_inspection_can_be_turned_off_in_config_or_environment():
+    config = userconfig.load()
+    config["gateway"]["inspect"] = False
+    assert userconfig.gateway_env(config, None, {})["TOKENCUT_INSPECT"] == "0"
+    assert userconfig.gateway_env(userconfig.load(), None,
+                                  {"TOKENCUT_INSPECT": "0"})["TOKENCUT_INSPECT"] == "0"
