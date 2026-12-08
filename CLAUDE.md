@@ -344,11 +344,8 @@ Fill `docs/RESULTS_REPORT.md` (section 8). Lead with the honest bottom line, the
 - Count tokens only with `tokencut.tokens.count_tokens` (tiktoken `o200k_base` proxy; it
   undercounts Claude by ~1.5× — use billed usage for money).
 - Record any change of behaviour or tuning in the `docs/DECISIONS.md` change log.
-- PR descriptions end with an AI-assistance note.
 - Tests that fake a provider must return **streamed** bodies (`ChunkedBody` / `reply_json` in
   `tests/test_gateway_app.py`); httpx2's `MockTransport` pre-reads plain byte bodies.
-- The machine used so far could not `git push` (no credentials): commit locally and give the
-  user the push command and a PR description.
 
 ---
 

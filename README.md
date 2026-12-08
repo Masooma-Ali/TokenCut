@@ -1,76 +1,261 @@
 # TokenCut
 
-Cost-aware joint context-and-model routing gateway for AI coding agents (FYP, FAST NUCES Islamabad).
+**Spend less on Claude Code without changing the way you work.**
 
-**Iteration 1:** repository parsing, code-graph construction, and 4-tier context-variant generation.
+TokenCut sits between Claude Code and the model and cuts the text the model doesn't need: long
+file dumps, noisy test logs, huge search results and tool definitions nobody uses. It keeps the
+code and errors that matter and leaves your messages untouched. It never breaks the provider's
+prompt cache, and if anything goes wrong it sends the original request unchanged.
 
-## Install and use (one command)
-Claude Code is installed for you during setup if it is missing (official installer from claude.ai; it asks first). Then:
 ```bash
-curl -fsSL https://github.com/Masooma-Ali/TokenCut/releases/latest/download/install.sh | sh     # macOS / Linux
+uv tool install tokencut-proxy
+tokencut setup
+tokencut
 ```
-```powershell
-irm https://github.com/Masooma-Ali/TokenCut/releases/latest/download/install.ps1 | iex          # Windows
-```
-The installer adds [uv](https://docs.astral.sh/uv/) if missing, installs the `tokencut` command
-(PyPI package `tokencut-proxy`) and runs `tokencut setup`. Setup asks two short questions: how you
-use Claude (your Claude Code sign-in with a Pro / Max plan, or an Anthropic API key) and whether to
-add GPT models (no, the ChatGPT plan with a sign-in code, or an OpenAI API key). It then installs the
-hidden model connector (LiteLLM) and downloads the prompt model once; the screen shows one line per
-step and the tools' own output goes to `~/.tokencut/setup.log`. API keys are typed at a hidden
-prompt and kept in owner-only files in `~/.tokencut`, never in `config.json`.
 
-**Other ways to install** (the one-line installer is the easiest):
+That's it. `tokencut` opens Claude Code as usual, with trimming, smarter prompts and model
+routing switched on.
+
+---
+
+## Why TokenCut
+
+Coding agents re-send everything they have read on every turn: each `cat` of a big file, each
+300-line pytest log, each grep over the whole repo, plus 30k+ tokens of tool definitions. You pay
+for all of it, again and again.
+
+TokenCut acts like an editor in the middle:
+
+- **Big file read** → keeps the functions that matter, leaves a note for the rest
+  (`[TokenCut: lines 40–95 of cart.py omitted, read again if needed]`).
+- **Long test or command output** → keeps the failures, the errors and the summary.
+- **Huge search results** → keeps the relevant hits.
+- **Old history and unused tools** → tidied up only when the prompt cache is lost anyway
+  (model switch, cache expired, context nearly full), so you never pay for an extra cache rewrite.
+- **Right model for the task** → *ODE* picks a model per task: a cheaper one for easy questions,
+  a stronger one for hard fixes. It can also send tasks to GPT through your ChatGPT plan.
+- **Better prompts** → a short task brief and a note on TokenCut's markers help the model stay
+  focused.
+
+Never touched: your messages, the model's replies, files you named or edited.
+
+## Results
+
+All numbers below were measured by the team. Details are in [`docs/RESULTS_REPORT.md`](docs/RESULTS_REPORT.md).
+
+| What we measured | Result |
+|---|---|
+| Estimated cost of 70 real tasks (bugfix, tests, explain, refactor) with vs without TokenCut, at list prices | **−42 %** ($7.67 vs $13.28) |
+| Tool output removed in those 70 sessions | **14.3 million tokens** |
+| Request with 4 real source files and a long pytest log | **70 % smaller** |
+| Live Claude Code session with tool pruning | **71 % fewer request tokens**, all tasks correct |
+| 29 real sympy bugs (SWE-bench), core trimming | **−14 % cost per task**, 19/29 solved vs 18/29 without |
+| Time TokenCut adds per request | **~35 ms** median |
+| Keeping the code the real fix needed (81 held-out SWE-bench tasks, 35 % budget) | **86 %**, level with BM25 and embeddings, far ahead of truncation (47 %) |
+
+**What still needs work:** in the 70-task run TokenCut solved 39 tasks against 51 without it.
+Per task type the gap is not statistically significant, but it is there, and closing it is the
+team's current focus. The cost figure includes GPT turns priced as an equivalent, because those
+are paid through the ChatGPT plan.
+
+## Install
+
+You need **Python 3.11 or newer**. TokenCut's PyPI package is called **`tokencut-proxy`** (the
+name `tokencut` was already taken). Choose one of the three ways below.
+
+### uv (recommended)
+
 ```bash
-uv tool install tokencut-proxy && tokencut setup      # uv
-pipx install tokencut-proxy && tokencut setup         # pipx
+uv tool install tokencut-proxy
 ```
-Plain `pip install tokencut-proxy` inside a virtual environment also works, but the `tokencut`
-command exists only while that environment is active: run `source venv/bin/activate` (Linux / macOS)
-or `venv\Scripts\Activate.ps1` (Windows PowerShell; if it is blocked run
-`Set-ExecutionPolicy -Scope Process Bypass` first), or call it by its full path
-(`venv\Scripts\tokencut.exe`). TokenCut needs Python 3.11 or newer; the installer above brings its own.
+Don't have uv? Install it from [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/):
+`curl -LsSf https://astral.sh/uv/install.sh | sh` on macOS / Linux, or
+`powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"` on Windows.
 
-**Troubleshooting**
-- `tokencut: command not found` / "not recognized": open a new terminal (the installer adds it to PATH).
-- Claude Code found but "not on your PATH" (Linux): `export PATH="$HOME/.local/bin:$PATH"` in a new terminal.
-- Copying the ChatGPT sign-in code in a Linux terminal: use Ctrl+Shift+C; Ctrl+C cancels setup.
-- A setup step failed: `~/.tokencut/setup.log` has the details; `tokencut setup` retries.
-- `/model gpt-6.1-sol` is saved by Claude Code as your default; switch back with `/model haiku` before
-  using plain `claude` without TokenCut.
+**PATH:** if `tokencut` is not found afterwards, run `uv tool update-shell` and open a new terminal.
 
-Then, in any project folder:
+### pipx
+
+```bash
+pipx install tokencut-proxy
+```
+**PATH:** if `tokencut` is not found afterwards, run `pipx ensurepath` and open a new terminal.
+
+### pip
+
+```bash
+pip install --user tokencut-proxy
+```
+**PATH:** pip puts the `tokencut` command in your user scripts folder, which is often not on PATH:
+
+| System | Folder to add to PATH |
+|---|---|
+| Linux | `~/.local/bin` (e.g. add `export PATH="$HOME/.local/bin:$PATH"` to `~/.bashrc`) |
+| macOS | `~/Library/Python/3.X/bin` (3.X = your Python version) |
+| Windows | `%APPDATA%\Python\Python3XX\Scripts` (pip prints this path in a warning if it is missing) |
+
+Open a new terminal after changing PATH. Some Linux systems refuse `pip install --user`
+("externally-managed-environment"). If yours does, use uv or pipx instead.
+
+### Then: one-time setup
+
+```bash
+tokencut setup
+```
+Setup asks two short questions:
+1. **How do you use Claude?** Your Claude Code sign-in (Pro / Max plan) or an Anthropic API key.
+2. **Add GPT models?** No, your ChatGPT plan (sign in with a code), or an OpenAI API key.
+
+It then installs Claude Code if it is missing (it asks first), the hidden model connector, and the
+small prompt model. Each step prints one line, and the full details go to `~/.tokencut/setup.log`.
+API keys are typed at a hidden prompt and stored in owner-only files in `~/.tokencut`.
+
+**PATH for Claude Code:** Claude's installer puts `claude` in `~/.local/bin`. TokenCut finds it
+there even when it is not on PATH. To run plain `claude` yourself, add that folder to PATH (see
+the Linux row above).
+
+## Use
+
+Run it in any project folder:
 
 | Command | What it does |
 |---|---|
-| `tokencut` | opens Claude Code through TokenCut (trimming, system note, task briefs, routing); `/model gpt-6.1-sol` for GPT if set up |
-| `tokencut setup` | change Claude / GPT sign-in or API keys, re-run one-time installs (`--claude login\|api_key`, `--gpt skip\|plan\|api_key`) |
-| `tokencut status` | running? tokens removed, billed usage |
-| `tokencut logs [gateway\|connector]` | last lines of a process log |
+| `tokencut` | open Claude Code through TokenCut (any extra arguments go to Claude Code) |
+| `tokencut dashboard` | open the live savings page in your browser |
+| `tokencut status` | is it running, how many tokens were cut, what was billed |
+| `tokencut setup` | change sign-in or API keys, retry a failed step |
+| `tokencut ode [off\|shadow\|on]` | show or set the model-per-task chooser |
+| `tokencut logs [gateway\|connector]` | last lines of a log, for troubleshooting |
+| `tokencut --help` | every command, with examples |
 
-Settings: `~/.tokencut/config.json` (no secrets); every `TOKENCUT_*` variable below overrides it.
-The live page's "Before and after" view is on by default (the newest 30 requests are kept in memory only, never on disk, and end when TokenCut stops); turn it off with `"inspect": false` in the config or `TOKENCUT_INSPECT=0`.
-Claude keeps Claude Code's own login; the ChatGPT token stays in LiteLLM's file; a local
-TokenCut key (`~/.tokencut/tokencut_key`) stops other programs from using the gateway.
-Releases: push a tag `vX.Y.Z` (`.github/workflows/release.yml` tests, publishes to PyPI and
-creates a GitHub Release with the install scripts attached; the `releases/latest/download/…`
-links above always point to the newest one). The links work only while the repository is public.
+If you set up GPT, switch to it inside Claude Code with `/model gpt-6.1-sol`.
 
-## Pipeline
+### Live dashboard
+
+`tokencut dashboard` (or `http://127.0.0.1:8787/tokencut/`) shows everything since TokenCut
+started, in two tabs:
+
+- **Overview:** % saved, tokens removed, estimated cost, models used, where the savings came
+  from, and recent activity.
+- **Technical details:** setup and routing, savings per module (code, logs, search, task masking,
+  tool pruning…), cache events, ODE decisions, every request, and a side-by-side
+  **before / after** view of exactly what TokenCut changed.
+
+### Privacy
+
+- Logs on disk contain **numbers only**: no prompts, code, headers or keys.
+- The before / after view keeps the newest 30 requests **in memory only**. They are never written
+  to disk and disappear when TokenCut stops. To turn it off, set `"inspect": false` in
+  `~/.tokencut/config.json`.
+- Claude keeps Claude Code's own sign-in. A local TokenCut key stops other programs on your
+  machine from using the gateway.
+
+### Troubleshooting
+
+- **`tokencut: command not found` / "not recognized":** see the PATH note for your install method
+  above, then open a new terminal.
+- **Port 8787 already in use:** run `TOKENCUT_PORT=8790 tokencut`.
+- **A setup step failed:** look in `~/.tokencut/setup.log`, then run `tokencut setup` again.
+- **Copying the ChatGPT sign-in code on Linux:** press Ctrl+Shift+C (Ctrl+C cancels setup).
+- **Claude Code still opens GPT later:** `/model gpt-6.1-sol` is saved as your default. Switch
+  back with `/model sonnet` before using plain `claude`.
+- **Reading PDFs with the agent:** install Poppler (`brew install poppler`,
+  `sudo apt-get install poppler-utils`, or see `docs/TEAMMATE_SETUP.md` for Windows).
+
+---
+
+## For developers and researchers
+
+TokenCut is a final-year project at FAST NUCES Islamabad by **Masooma Ali**, **Huma Taj** and
+**Fatima Shakir**.
+
+### Use the gateway with other agents
+
+```bash
+tokencut gateway                     # listens on 127.0.0.1:8787
+```
+
+| Agent / SDK | Setting |
+|---|---|
+| Claude Code (Anthropic) | `ANTHROPIC_BASE_URL=http://127.0.0.1:8787/anthropic` |
+| OpenAI SDKs, Cline, OpenRouter-style clients | base URL `http://127.0.0.1:8787/openai/v1` |
+| Gemini (google-genai / Gemini CLI) | base URL `http://127.0.0.1:8787/gemini` |
+
+Your API key goes to the provider in the request headers as usual. TokenCut never logs it.
+
+### How it works
+
+1. Each request is split into segments (system prompt, tools, chat, tool results) for
+   Anthropic, OpenAI and Gemini formats.
+2. **On-arrival trimming:** large tool results are shortened the first time they appear.
+   - Python files use a code-graph + BM25 ranker that keeps lines verbatim, with markers for the
+     gaps.
+   - Logs and search results keep their errors, failures and summary.
+   - The cut depends only on earlier conversation, so it is identical on every later turn and
+     the prompt cache keeps working.
+3. **Cache-event trimming:** when the cache is lost anyway (model switch, expiry, context nearly
+   full), old outputs and stale file reads become short notes. Unused tools can be dropped
+   (opt-in).
+4. **Task masking:** when you start a new task, earlier tasks' large outputs are folded away,
+   but only if the cache rewrite pays for itself.
+5. **ODE** chooses the model and trim level per task, never mid-task.
+6. The trimmed request is forwarded, the reply streamed back, and billed usage (including cache
+   reads and writes) is recorded. Any error forwards the original request unchanged (fail open).
+
+### Settings
+
+Settings live in `~/.tokencut/config.json` (no secrets). Every `TOKENCUT_*` variable overrides
+the config. Where two defaults are given, the first is for `tokencut gateway` and the second for
+the `tokencut` command.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `TOKENCUT_MODE` | `shadow` / `trim` | `shadow` = forward unchanged, report possible savings; `trim` = send the trimmed request |
+| `TOKENCUT_TIER` | `moderate` | `aggressive` / `moderate` / `conservative` |
+| `TOKENCUT_MIN_TRIM_TOKENS` | `2000` | tool results smaller than this are never trimmed |
+| `TOKENCUT_CACHE_EVENTS` | `1` | `0` = never re-trim history at cache events |
+| `TOKENCUT_CACHE_TTL` | `300` | idle seconds after which the provider cache counts as expired |
+| `TOKENCUT_PRUNE_TOOLS` | off | `1` = at cache events, send only tools used so far + core tools |
+| `TOKENCUT_CORE_TOOLS` | Claude Code / Gemini CLI basics | tools always kept when pruning |
+| `TOKENCUT_TASK_MASK` | on | `0` = do not fold earlier tasks' outputs at a new task |
+| `TOKENCUT_CCR` | off | `1` = shortened outputs get a reference the agent can expand with `tokencut_retrieve` |
+| `TOKENCUT_LAZY_TOOLS` | off | `1` = only core / used tools + a catalog tool `tokencut_enable_tools` |
+| `TOKENCUT_SYSTEM_NOTE` | off / on | short note in the system prompt on how to treat `[TokenCut: …]` markers |
+| `TOKENCUT_PROMPT_BRIEF` | off / on | append a short task brief to confidently classified user messages |
+| `TOKENCUT_BRIEF_THRESHOLD` | `0.87` | router probability needed for a brief |
+| `TOKENCUT_ROUTER_REPO` | `humataj/tokencut-router` | public Hugging Face repo of the prompt model (downloaded once) |
+| `TOKENCUT_ODE` | off / on | `off` / `shadow` / `on` / `force` |
+| `TOKENCUT_INSPECT` | off / on | `1` = keep before / after bodies of the newest 30 requests in memory |
+| `TOKENCUT_KEY` | — / set by `tokencut` | proxy requests must send it in `x-tokencut-key` (never forwarded) |
+| `TOKENCUT_CAPTURE` | off | `1` = save full request bodies locally (contains your code!) |
+| `TOKENCUT_LOG_DIR` | `logs/gateway` | numbers-only request logs |
+| `TOKENCUT_{ANTHROPIC,OPENAI,GEMINI}_UPSTREAM` | official URLs | send to another compatible endpoint |
+| `TOKENCUT_HOST` / `TOKENCUT_PORT` | `127.0.0.1` / `8787` | listen address |
+
+The full list is in [`CLAUDE.md`](CLAUDE.md) section 3.
+
+### Work on the code
+
+```bash
+git clone https://github.com/Masooma-Ali/TokenCut.git && cd TokenCut
+pip install -e ".[dev]"
+pytest -q && ruff check .
+```
+The first token count downloads a small tokenizer file, so it needs internet once.
+
+Workflow: create a branch `feat/<name>`, write code and tests, make sure `pytest` and `ruff`
+pass, open a PR, and merge once a teammate approves. Changes to `tokencut/contracts.py`,
+`tokens.py`, `requirements.txt` or `pyproject.toml` need approval from the other two members.
+
+**Releases:** push a tag `vX.Y.Z`. `.github/workflows/release.yml` runs the tests on Linux, macOS
+and Windows, publishes to PyPI and creates a GitHub Release.
+
+### Offline pipeline and benchmark
 
 ```
-repo ──► ingestion.parse_repo() ──► list[Chunk]
-                                       │
-                                       ▼
-                         graph.build_graph() ──► CodeGraph
-                                       │
-                 query ───────────────►▼
-                     trimming.generate_variants() ──► 4 × ContextVariant
+repo ──► ingestion.parse_repo() ──► list[Chunk] ──► graph.build_graph() ──► CodeGraph
+                                                         query ──► trimming.generate_variants() ──► 4 × ContextVariant
 ```
-
-All shared data formats live in `tokencut/contracts.py`. Changing that file needs a PR approved by both other members.
-
-## Usage
 
 ```python
 from tokencut.ingestion.parser import parse_repo
@@ -83,179 +268,27 @@ for v in generate_variants(chunks, graph, "Cart.total applies the discount wrong
     print(v.tier.value, v.token_count, "/", v.budget_tokens)
 ```
 
-API: `uvicorn api.main:app --reload`, then `POST /context/variants` with
-`{"repo_path": "...", "query": "...", "include_text": true}`.
-
-Evaluation on SWE-bench Lite (clones repos into `swebench_repos/`, caches in `cache/`):
-
-```
-python -m eval.run_eval --limit 3       # smoke run
-python -m eval.run_eval                 # all tasks in eval/tasks_iter1.json
-```
-
-Results go to `eval/results/iter1_results.csv` and `eval/results/iter1_summary.md`.
-
-## Benchmark: TokenCut vs baselines
-
-`eval/benchmark.py` compares TokenCut with BM25, dense embeddings (bge-small), naive
-truncation, random and SWE-bench file retrieval at **equal token budgets** (15 / 35 / 60 %
-of a 32k context), in two settings: pure trimming of a shared neutral 32k context, and
-selection from the whole repository. Reports gold-chunk recall with 95% bootstrap CIs and
-paired sign tests. Tasks: 40 dev (used for tuning) and 81 held-out test tasks
-(`eval/tasks_iter2.json`).
-
-```
-python -m eval.prepare --set test                    # clone + parse once
-python -m eval.benchmark --set test                  # no embeddings
-python -m eval.benchmark --set test --methods tokencut,tokencut_hybrid,bm25,embed,random,head,bm25_files
-```
-
-Results: `eval/results/benchmark_<set>.md` / `.csv`.
-
-## Gateway (Iteration 2)
-
-The gateway sits between your coding agent and the provider. It streams the reply back and
-records what each request contained (tokens per kind: system prompt, tools, chat, file
-reads, command output…) plus the tokens the provider actually billed, including cached
-tokens. In shadow mode (default) requests are forwarded unchanged and the stats show what
-trimming *would* save; in trim mode the trimmed request is sent.
-
-```
-python -m tokencut.gateway          # listens on 127.0.0.1:8787
-```
-
-Point an agent at it:
-
-| Agent / SDK | Setting |
-|---|---|
-| Claude Code (Anthropic) | `ANTHROPIC_BASE_URL=http://127.0.0.1:8787/anthropic` |
-| OpenAI SDKs, Cline, OpenRouter-style clients | base URL `http://127.0.0.1:8787/openai/v1` |
-| Gemini (google-genai / Gemini CLI) | base URL `http://127.0.0.1:8787/gemini` |
-
-Your API key travels in the request headers to the provider as usual; it is never logged.
-See what was measured at `http://127.0.0.1:8787/tokencut/stats`; per-request numbers go to
-`logs/gateway/requests-<date>.jsonl` (gitignored).
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `TOKENCUT_ANTHROPIC_UPSTREAM` / `_OPENAI_` / `_GEMINI_` | official API URLs | send to another compatible endpoint (e.g. OpenRouter) |
-| `TOKENCUT_LOG_DIR` | `logs/gateway` | where numbers are logged (empty = off) |
-| `TOKENCUT_KEY` | none | if set, proxy requests must send it in `x-tokencut-key` (the `tokencut` command does this; the header is never forwarded) |
-| `TOKENCUT_CAPTURE` | off | `1` = also save full request bodies locally, for parser test fixtures (contain your prompts and code) |
-| `TOKENCUT_HOST` / `TOKENCUT_PORT` | `127.0.0.1` / `8787` | listen address |
-| `TOKENCUT_MODE` | `shadow` | `shadow` = forward unchanged, report possible savings; `trim` = send the trimmed request |
-| `TOKENCUT_TIER` | `moderate` | `aggressive` / `moderate` / `conservative` |
-| `TOKENCUT_MIN_TRIM_TOKENS` | `2000` | tool results smaller than this are never trimmed |
-| `TOKENCUT_CACHE_EVENTS` | `1` | `0` = never re-trim history at cache events |
-| `TOKENCUT_CACHE_TTL` | `300` | seconds of idle after which the provider cache counts as expired |
-| `TOKENCUT_PRUNE_TOOLS` | off | `1` = at cache events, send only tools used so far + core tools |
-| `TOKENCUT_CORE_TOOLS` | Claude Code / Gemini CLI basics | comma-separated tools always kept when pruning |
-| `TOKENCUT_TASK_MASK` | **on** | when the user starts a new task, earlier tasks' large tool outputs become notes (only if the cache rewrite pays off); `0` = off |
-| `TOKENCUT_TASK_MASK_TOKENS` | `300` | smallest tool output masked at a new task |
-| `TOKENCUT_CCR` | off | `1` = every shortened output gets a reference; the gateway offers `tokencut_retrieve` and answers it with the exact original lines |
-| `TOKENCUT_LAZY_TOOLS` | off | `1` = every request carries only core / used tools + a catalog tool `tokencut_enable_tools` for the rest |
-| `TOKENCUT_SYSTEM_NOTE` | off | `1` = trim mode adds a fixed ~125-token note to the system prompt: how to treat `[TokenCut: …]` markers (re-read only the omitted lines, do not re-run commands for cut log lines, keep test output short) |
-| `TOKENCUT_PROMPT_BRIEF` | off | `1` = trim mode classifies each typed user message (rules + the ONNX prompt router) and, when confident, appends a short task brief (`<tokencut_task_brief type="bugfix">…`, 48–71 tokens); agent requests only; never repeated for the same type in a row |
-| `TOKENCUT_BRIEF_THRESHOLD` | `0.87` | minimum router probability for a brief (chosen on dev, RESULTS_REPORT §11) |
-| `TOKENCUT_ROUTER_DIR` | — | local folder with `router.onnx`, `router.onnx.data`, `tokenizer.json`, `router_config.json` |
-| `TOKENCUT_ROUTER_REPO` | `humataj/tokencut-router` | public Hugging Face repo the model is downloaded from (once, no login, to `~/.cache/tokencut/router`) when no local folder is set |
-
-**Trimming (phase 3).** Only large tool results are shortened: Python file contents
-(through the Iteration 1 engine; kept lines stay verbatim, gaps become
-`[TokenCut: lines 40-95 of x.py omitted …]` markers so the model can re-read them),
-command output (failures, errors and the summary are kept) and search results.
-System prompt, tools, chat text and tool calls are never touched; files the user named or
-the agent already edited stay whole. A result's trim depends only on earlier conversation,
-so it is identical on every later turn and the provider's prompt cache keeps working.
-
-**Cache-event trimming.** The cache is lost anyway when the model changes, after the cache
-expires, or when the context is nearly full. At those moments TokenCut also shrinks old
-history: old command/test/search output becomes a note with its error lines, older reads of
-a file that was read again or edited become a short note, and (opt-in) unused tool
-definitions are dropped. The last few turns are never touched. The decisions are remembered
-per conversation and re-sent identically until the next event; a file the agent re-reads
-after its old read was removed is protected from then on.
-
-**Reversible trimming (P1, `TOKENCUT_CCR=1`).** Every shortened output ends with
-`[TokenCut ref tc_…]`. The gateway adds a `tokencut_retrieve(ref, start_line, end_line)` tool;
-the agent does not know it and answers "no such tool", and the gateway replaces that answer
-with the exact original lines before forwarding. References are hashes of the original, so
-they are identical every turn (cache-safe) and survive restarts.
-
-**Lazy tool loading (P1, `TOKENCUT_LAZY_TOOLS=1`).** Each request carries only the core tools
-(`TOKENCUT_CORE_TOOLS`), tools already used, and one catalog tool `tokencut_enable_tools`
-listing the rest; enabling one adds it from that request on (one cache rewrite).
-
-## Repo index for the agent (P1, local MCP server)
-
-Not part of the gateway: a local MCP server that indexes the working tree (uncommitted
-edits included) and gives the agent `repo_map`, `find_code` and `symbol`, so it can find
-code in one call instead of several grep + read rounds.
+`eval/benchmark.py` compares TokenCut with BM25, dense embeddings, truncation and random
+selection at equal token budgets (15 / 35 / 60 %) on SWE-bench Lite:
 
 ```bash
-python -m tokencut.repoindex build --repo .            # first index (cached, incremental after)
-claude mcp add tokencut -- python -m tokencut.repoindex serve --repo .
-python -m tokencut.repoindex find --repo . "QuerySet.only() crashes with select_related"
+python -m eval.prepare --set test        # clone + parse once (several GB, gitignored)
+python -m eval.benchmark --set test      # results in eval/results/benchmark_test.md
 ```
-`--embed` adds dense embeddings (computed once in the background, cached per chunk).
-Offline check on SWE-bench tasks: `python -m eval.repoindex_eval --set dev|test`.
 
-## Code map
+There is also a demo API (`uvicorn api.main:app`, `POST /context/variants`) and a local MCP repo
+index for the agent (`python -m tokencut.repoindex`). See `docs/` for the design decisions
+(`DECISIONS.md`), datasets (`DATASETS.md`) and the full results report (`RESULTS_REPORT.md`).
+
+### Code map
 
 | Module | What it does |
 |---|---|
-| `ingestion/walker.py` | file list (`git ls-files`, skip rules from DECISIONS #12) |
-| `ingestion/python_parser.py` | tree-sitter chunker (module / class / function / method) |
-| `graph/modules.py` | module names, import parsing, relative imports, `src/` layout |
-| `graph/builder.py` | contains / imports / inherits / calls edges (DECISIONS #7) |
-| `graph/queries.py` | `GraphIndex`: dependency closure, BFS distances |
-| `trimming/query.py` | file / symbol / traceback mentions in the query |
-| `trimming/scoring.py` | BM25 + graph-distance score |
-| `trimming/packing.py` | full pool, tier budgets, nested greedy packing, skeletons |
-| `trimming/render.py` | text sent to the model |
-| `eval/loader.py`, `eval/metrics.py`, `eval/run_eval.py` | SWE-bench Lite subset, gold chunks, recall metrics |
-| `gateway/app.py` | proxy server: forward, stream back, measure (shadow mode) |
-| `gateway/adapters/` | Anthropic / OpenAI / Gemini request JSON → `Segment` list |
-| `gateway/classify.py`, `gateway/usage.py`, `gateway/records.py` | tool-result kinds, billed usage from responses, request log |
-| `gateway/trimmer.py`, `gateway/codeview.py`, `gateway/textcut.py` | cache-safe trimming of tool results: code, command output, search |
-| `gateway/history.py`, `gateway/session.py` | cache-event trimming of old history and tool definitions; per-conversation memory |
-
-## Ownership
-
-| Folder | Owner |
-|---|---|
-| `tokencut/ingestion/`, `eval/` (SWE-bench loader) | Member A — Masooma Ali |
-| `tokencut/graph/`, `api/` | Member B — Huma Taj |
-| `tokencut/trimming/`, `eval/` (metrics) | Member C — Fatima Shakir |
-
-## Setup (Windows PowerShell)
-
-```powershell
-git clone <repo-url>
-cd tokencut
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pytest
-```
-
-All tests in `tests/test_setup.py` must pass before you start coding.
-
-**For PDFs with an agent, also install Poppler** (`pdftoppm` on PATH). Claude Code's Read tool
-needs it to read PDF page ranges; it is a program, not a Python package, so it is not in
-`requirements.txt`. Windows steps: `docs/TEAMMATE_SETUP.md` → "Poppler for PDFs";
-macOS `brew install poppler`; Linux `sudo apt-get install poppler-utils`.
-The first run of the token counter downloads a small tokenizer file (needs internet once).
-
-## Workflow
-
-1. `git checkout main && git pull`
-2. `git checkout -b feat/<short-name>`
-3. Code + tests, run `pytest` and `ruff check .`
-4. Commit small, clear messages; push; open a Pull Request
-5. One teammate reviews and approves, then merge
-
-## Test fixture
-
-`fixtures/sample_repo/` is a tiny fake project with deliberate traps (syntax error,
-circular import, name clash, binary file…). See its README.
+| `tokencut/ingestion/` | file walker and tree-sitter chunker (module / class / function / method) |
+| `tokencut/graph/` | code graph: contains / imports / calls / inherits edges |
+| `tokencut/trimming/` | query mentions, BM25 + graph scoring, tier packing, rendering |
+| `tokencut/gateway/` | the proxy: adapters, trimming, cache events, routing, ODE, logs, live page |
+| `tokencut/ode/` | model-per-task bandit and its arms |
+| `tokencut/cli.py`, `wizard.py`, `launch.py` | the installed `tokencut` command |
+| `eval/` | SWE-bench loader, metrics, benchmarks, live-run tooling |
+| `tests/` | the test suite (all must pass) |
