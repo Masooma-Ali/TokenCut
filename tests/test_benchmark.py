@@ -1,5 +1,11 @@
 """Benchmark helpers: fair packing, statistics, mixed pool (no network, no embeddings)."""
 
+# [TEST GUIDE] Benchmark helpers: equal-budget baselines (BM25, head, random), sign test and
+#  bootstrap confidence intervals used for the "p < 0.001" claims.
+#  How to read a run: `pytest -q tests/test_benchmark.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 from eval.benchmark import bootstrap_ci, greedy_fill, rendered_tokens, sign_test_p, summarise
 from tokencut.contracts import ScoredChunk, Tier
 from tokencut.graph.queries import GraphIndex

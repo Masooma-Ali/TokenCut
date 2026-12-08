@@ -1,5 +1,10 @@
 """`tokencut setup` with every outside step faked (no installs, no logins, no network)."""
 
+# [TEST GUIDE] `tokencut setup` [#71] with every outside step faked (no installs, logins, network).
+#  How to read a run: `pytest -q tests/test_wizard.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import io
 import json
 

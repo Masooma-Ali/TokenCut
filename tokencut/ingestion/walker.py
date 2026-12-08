@@ -43,6 +43,9 @@ def _is_binary(path: Path) -> bool:
 
 def list_python_files(repo_path: str | Path) -> list[str]:
     """Return sorted forward-slash paths (relative to repo_path) of the files to parse."""
+    # [#41] WHICH FILES: `git ls-files` (tracked + untracked-not-ignored, so .gitignore is
+    # respected), or a plain folder walk if it is not a git repo. Keep only .py files; skip
+    # migrations/, vendor/, venvs, files > 1 MB and binary files (a NUL byte in the first 8 KB).
     repo = Path(repo_path)
     names = _git_files(repo)
     if names is None:

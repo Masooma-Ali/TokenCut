@@ -24,6 +24,14 @@ _SYSTEM_ROLES = ("system", "developer")
 
 def add_system_note(provider: str, body: dict) -> dict | None:
     """Add SYSTEM_NOTE to an agent request's system prompt, in place. Report entry or None."""
+    # [#32] SYSTEM NOTE (prompt enhancement, TOKENCUT_SYSTEM_NOTE=1, called last in analyse)
+    #   Problem it targets (live run L3): after an "omitted" marker the model re-read the whole
+    #   file or re-ran the command. The note says: read only lines A-B, don't re-run for
+    #   omitted lines, keep test output short.
+    #   Where: END of the system prompt (Anthropic: extra system block; OpenAI: one system /
+    #   developer message after the existing ones; Gemini: extra part). Never in a user
+    #   message. Same text every time -> cached at ~0.1x after the first request.
+    #   Only for agent requests (>= 2 client tools); never added twice.
     if not _is_agent_request(body):
         return None
     if provider == "anthropic":

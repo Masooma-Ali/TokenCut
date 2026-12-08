@@ -1,5 +1,12 @@
 """Dual-plan demo: Claude models go to Anthropic, GPT models go to a local LiteLLM proxy."""
 
+# [TEST GUIDE] Routing [#34] [#35]: Claude -> Anthropic (or via LiteLLM), GPT -> LiteLLM.
+#  Proves: the Claude login is never sent to the GPT side; LiteLLM down -> Claude falls back
+#  to Anthropic directly; PDFs inside tool results are moved for the GPT route [#34b].
+#  How to read a run: `pytest -q tests/test_gateway_routing.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 
 import httpx2

@@ -6,6 +6,13 @@ send a smaller picture, so it removes the outer plain margin, keeps an 8-px gap,
 with the original size, and skips layout questions and computer use.
 """
 
+# [TEST GUIDE] Images step 6: cut plain outer borders [#29a].
+#  Proves: only plain margins are cut, a note follows the image, layout questions and
+#  computer use keep the margins, identical result every turn.
+#  How to read a run: `pytest -q tests/test_media_trim.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import base64
 import io
 import json

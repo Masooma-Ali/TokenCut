@@ -1,5 +1,10 @@
 """ODE task set 2: feature / refactor / run_action prompts, graders and the task builder."""
 
+# [TEST GUIDE] ODE task set 2 (feature / refactor / run_action) prompts and graders.
+#  How to read a run: `pytest -q tests/test_ode_tasks2.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 import subprocess
 import sys

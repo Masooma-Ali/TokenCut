@@ -158,6 +158,12 @@ class HybridLinUCB(Bandit):
     def choose(self, x: Sequence[float], allowed: Iterable[str] | None = None,
                current: str | None = None,
                switch_cost: Mapping[str, float] | None = None) -> Decision:
+        # [#64] HYBRID LinUCB CHOICE (Li et al. 2010)
+        #   For each allowed arm: estimate = predicted reward (shared part beta + arm's own
+        #   theta); bonus = alpha x uncertainty (0 live: no learning yet); total = estimate +
+        #   bonus - switch cost. Best total wins, BUT the current arm is kept unless the best beats
+        #   it by more than epsilon (switch margin). With probability `explore` (5%) a random
+        #   allowed arm is tried; its probability is logged (for off-policy evaluation later).
         x = self._check_x(x)
         if allowed is None:
             names = self.arms

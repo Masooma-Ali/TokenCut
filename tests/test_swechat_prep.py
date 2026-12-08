@@ -1,5 +1,10 @@
 """SWE-chat preprocessing for the prompt router: machine prompts, label mapping, dedup, split."""
 
+# [TEST GUIDE] SWE-chat preprocessing for router training (machine prompts, labels, dedup, split).
+#  How to read a run: `pytest -q tests/test_swechat_prep.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 from eval.prompt_router.swechat_prep import (
     cut,
     dedupe,

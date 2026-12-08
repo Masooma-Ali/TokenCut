@@ -63,6 +63,17 @@ def _priority_order(lines: list[str]) -> list[int]:
 
 def trim_output(text: str, budget_tokens: int, what: str = "output") -> str | None:
     """Trimmed text within roughly budget_tokens, or None if no trim is needed/possible."""
+    # [#20] LOG / SEARCH / NON-PYTHON FILE TRIMMING (called from [#18]); works for any language
+    #   Budget = tier fraction x size (moderate 35%). Lines are kept in PRIORITY ORDER
+    #   (_priority_order) until the budget is used:
+    #     1. the last 40 lines   (pytest summary "3 failed, 40 passed", the final error)
+    #     2. every line that looks like an error (error / traceback / failed / assert / E   ...)
+    #        plus 2 lines of context before and after
+    #     3. the first 15 lines  (the command's header, what was run)
+    #   Then the kept lines are printed in their ORIGINAL order, and every dropped run becomes
+    #   "[TokenCut: N lines of command output omitted]".
+    #   Why this order: to fix code the agent needs the failures and the summary, not the
+    #   hundreds of "PASSED" lines in the middle.
     if count_tokens(text) <= budget_tokens:
         return None
     lines = text.split("\n")

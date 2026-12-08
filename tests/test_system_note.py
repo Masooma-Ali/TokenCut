@@ -1,5 +1,12 @@
 """The fixed system note (prompt enhancement): tells the model how to treat TokenCut's markers."""
 
+# [TEST GUIDE] The fixed system note [#32] (prompt enhancement).
+#  Proves: appended after the system prompt, identical every turn (cache-safe), never in a
+#  user message, not added twice, off by default, only for agent requests, only in trim mode.
+#  How to read a run: `pytest -q tests/test_system_note.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import copy
 import json
 

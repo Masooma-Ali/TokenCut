@@ -2,6 +2,13 @@
 prices in that comparison depend on the model and on the cache lifetime of the request, not on
 one fixed Anthropic pair (before: read 0.1x, write 1.25x for every model)."""
 
+# [TEST GUIDE] The price numbers inside the R10 cost check [#26] (cache_price_ratios).
+#  Proves: read / write ratios follow the model and the cache lifetime (Claude 5-minute vs
+#  1-hour cache, GPT), and that this changes WHEN masking pays off.
+#  How to read a run: `pytest -q tests/test_cache_prices.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import copy
 
 from tests.test_cache_events import TASKS, conversation, run

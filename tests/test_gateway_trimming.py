@@ -1,5 +1,17 @@
 """Phase 3: cache-safe trimming of large tool results inside provider requests."""
 
+# [TEST GUIDE] On-arrival trimming of tool results [#15]-[#20] and trim vs shadow mode [#9].
+#  Proves: Python files keep relevant code VERBATIM with "[TokenCut: lines a-b ... omitted]"
+#  markers [#19]; logs keep failures + summary [#20]; small results untouched; files the user
+#  named or the agent edited stay whole (edit safety [#18]); diffs, "show the full file",
+#  tables, CSV and PDF text are never cut (R8 protection [#18]).
+#  MOST IMPORTANT: test_cache_safety_earlier_turns_trim_identically = the same tool result is
+#  trimmed to the same bytes on every later turn, so the prompt cache stays valid.
+#  test_trim_failure_forwards_original = fail open.
+#  How to read a run: `pytest -q tests/test_gateway_trimming.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import copy
 import json
 
@@ -106,6 +118,9 @@ def test_parse_listing_numbered_and_plain():
 
 
 def test_file_trim_keeps_relevant_code_verbatim_with_markers():
+    # [TEST KEY] Code trimming [#19]: the function the query names and the helper it calls are
+    # kept as their ORIGINAL numbered lines; unrelated code becomes an "omitted" marker; result
+    # is less than half the tokens (aggressive tier).
     listing = numbered(SOURCE)
     out = trim_file_listing(
         listing, "billing/helpers.py", "compute_total helper_3", Tier.AGGRESSIVE
@@ -213,6 +228,8 @@ def test_small_requests_are_not_changed():
 
 
 def test_file_named_by_user_is_protected():
+    # [TEST KEY] Edit safety [#18a]: the user named billing/helpers.py, so its read stays whole;
+    # only the pytest log is trimmed ("command_output").
     new_body, report = run(conversation("please fix billing/helpers.py, compute_total is wrong"))
     assert [d["how"] for d in report.trimmed] == ["command_output"]
     assert new_body["messages"][2]["content"][0]["content"] == numbered(SOURCE)
@@ -253,6 +270,10 @@ def test_cat_through_bash_is_treated_as_code():
 def test_cache_safety_earlier_turns_trim_identically():
     """Trimming turn N+1 must leave the first N messages exactly as trimming turn N did,
     even when the new messages mention the file (which would protect it if it were new)."""
+    # [TEST KEY] CACHE SAFETY of on-arrival trimming [#15]. Turn 2 = turn 1 + more messages
+    # (one even names the file, which WOULD protect it if it came first). The first N messages
+    # of turn 2 must be byte-for-byte what turn 1 sent -> the provider's cached prefix stays
+    # valid. Passing = trimming never looks at LATER messages.
     turn1 = conversation()
     turn2 = copy.deepcopy(turn1)
     turn2["messages"] += [
@@ -370,6 +391,8 @@ def test_trim_mode_sends_trimmed_body(tmp_path):
 
 
 def test_shadow_mode_reports_savings_but_sends_original(tmp_path):
+    # [TEST KEY] Shadow mode [#9]: the provider receives the EXACT original bytes, while stats
+    # report possible savings > 0 and applied savings = 0.
     app, upstream = client_for("shadow", tmp_path)
     raw = json.dumps(conversation()).encode()
     with TestClient(app) as client:
@@ -383,6 +406,8 @@ def test_shadow_mode_reports_savings_but_sends_original(tmp_path):
 
 
 def test_trim_failure_forwards_original(tmp_path, monkeypatch):
+    # [TEST KEY] FAIL OPEN: trimming is made to crash on purpose; the request must still
+    # succeed (200) with the original bytes, and the error is only logged.
     def broken(*args, **kwargs):
         raise RuntimeError("boom")
 

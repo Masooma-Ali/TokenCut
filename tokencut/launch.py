@@ -100,6 +100,13 @@ def _start_connector(config: dict, env: dict[str, str],
 
 
 def main(argv: list[str]) -> int:
+    # [#72] `tokencut` = START EVERYTHING, THEN CLAUDE CODE
+    #   1. first run without config -> setup wizard [#71]
+    #   2. start the LiteLLM connector (child process) if enabled [#74]
+    #   3. gateway env from the config [#73] -> start `python -m tokencut.gateway` [#1] and wait
+    #      for /tokencut/health [#4] (first start loads the router model)
+    #   4. run `claude` with ANTHROPIC_BASE_URL pointing at the gateway [#73]
+    #   5. when Claude Code exits, stop the child processes (finally block)
     if not argv or argv[0] != "code":
         print(__doc__)
         return 2

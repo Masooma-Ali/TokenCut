@@ -1,5 +1,14 @@
 """Gateway server in shadow mode, against a fake provider (no network)."""
 
+# [TEST GUIDE] The gateway server in SHADOW mode against a fake provider (no network) [#5]-[#39].
+#  Proves: requests are forwarded byte-for-byte unchanged and measured; non-model paths are
+#  forwarded but not analysed [#6]; a broken body is still forwarded (fail open); provider
+#  errors pass through; unreachable provider -> 502 [#35]; usage is read even when SSE lines
+#  are split across chunks [#36].
+#  How to read a run: `pytest -q tests/test_gateway_app.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 
 import httpx2

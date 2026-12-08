@@ -1,5 +1,11 @@
 """Hidden model connector: pinned install, generated config, no secrets in files."""
 
+# [TEST GUIDE] Hidden LiteLLM connector [#74]: pinned version, generated config, binds locally,
+#  no secrets written to files.
+#  How to read a run: `pytest -q tests/test_litellm_proxy.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 import subprocess
 from pathlib import Path

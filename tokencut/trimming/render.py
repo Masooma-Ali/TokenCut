@@ -44,6 +44,9 @@ def skeleton_text(chunk: Chunk) -> str:
 
 
 def render_variant(chunks: list[Chunk], kept_ids: set[str], skeleton_ids: set[str]) -> str:
+    # [#52] RENDER: "# File: path" header, then the file's chosen chunks in line order -
+    # full code for kept, skeleton_text (signature + docstring + "...") for skeletons.
+    # (The gateway does NOT use this text; codeview [#19c] prints original lines + markers.)
     """Render the chosen chunks. `chunks` must contain every id in kept_ids and skeleton_ids."""
     by_file: dict[str, list[Chunk]] = {}
     for c in chunks:

@@ -20,6 +20,9 @@ def model_of(body: dict, path: str) -> str:
 
 
 def parse(body: dict) -> list[Segment]:
+    # [#11] (Gemini version) Same job as adapters/anthropic.py parse: Gemini "contents" /
+    # "parts" JSON -> list[Segment]. Gemini function calls have no ids, so a result is matched
+    # to the last call with the same tool name (trimmer uses last_call_by_name for this).
     b = SegmentBuilder()
     system_key = key_name(body, "systemInstruction", "system_instruction")
     system = body.get(system_key)

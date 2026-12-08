@@ -1,6 +1,12 @@
 """API list prices and cache lifetimes (checked 2026-11-29 against Anthropic's and OpenAI's
 documentation; every number is what an API-credit customer pays, not a plan's usage limits)."""
 
+# [TEST GUIDE] List prices and cache lifetimes used for cost and reward [#66] [#67] and R10 [#26].
+#  Each expected number was checked by hand against the providers' price pages.
+#  How to read a run: `pytest -q tests/test_api_prices.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 
 import pytest

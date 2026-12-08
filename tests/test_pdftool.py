@@ -1,5 +1,10 @@
 """read_pdf (local MCP tool) and its Claude Code hook."""
 
+# [TEST GUIDE] read_pdf local tool (tokencut/pdftool) and its Claude Code hook (attachments work).
+#  How to read a run: `pytest -q tests/test_pdftool.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import base64
 import io
 import json

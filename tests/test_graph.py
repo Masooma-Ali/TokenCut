@@ -1,5 +1,13 @@
 """Member B — code graph: module map, edges, queries."""
 
+# [TEST GUIDE] Offline step 2: code graph [#43]-[#45].
+#  Proves: the expected edges on the sample repo; name-resolution rules (imports, self.,
+#  super(), src/ layout, relative imports); builtins / externals give no edge; circular
+#  imports terminate; output sorted and deterministic.
+#  How to read a run: `pytest -q tests/test_graph.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 from tokencut.contracts import EdgeKind
 from tokencut.graph.builder import build_graph, dependency_closure
 from tokencut.graph.modules import module_name_for

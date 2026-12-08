@@ -5,6 +5,13 @@ the provider's own formula saves at least 10 %; never upscale; never for compute
 request to zoom / read small text; tool images by default, user attachments only on request.
 """
 
+# [TEST GUIDE] Images step 5: shrink large images only where the provider bills by size [#29a].
+#  Proves: no change when nothing is saved, computer-use screenshots keep their size,
+#  identical result every turn.
+#  How to read a run: `pytest -q tests/test_media_resize.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import base64
 import io
 import json

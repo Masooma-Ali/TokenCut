@@ -1,5 +1,11 @@
 """~/.tokencut/config.json, private keys, and the environments built from them."""
 
+# [TEST GUIDE] Config file and the environments built from it [#73]: user settings win, keys are
+#  private files, ODE arms depend on whether ChatGPT works.
+#  How to read a run: `pytest -q tests/test_userconfig.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import os
 import stat
 

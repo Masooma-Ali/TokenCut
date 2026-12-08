@@ -563,6 +563,10 @@ def adjust_images(provider: str, model: str, body: dict, segments: list[Segment]
     """(path -> replacement blocks, report entries): plain borders cut (step 6) and large images
     shrunk (step 5), only where the provider's own formula saves >= MIN_SAVING. The body is not
     changed; a cropped image is followed by a note, so insert in descending path order."""
+    # [#29a] IMAGES: for each image in a TOOL result (user's own images untouched): cut plain
+    # one-colour borders (step 6) and shrink very large images (step 5), but only where the
+    # provider's own image-token formula says it saves >= MIN_SAVING tokens. Computer-use
+    # requests are skipped (click coordinates depend on the exact pixels).
     if _computer_use(body) or not (resize or trim):
         return [], []
     questions = attachment_questions(segments)
@@ -752,6 +756,8 @@ def split_pdfs(provider: str, body: dict, segments: list[Segment], include_user:
                ) -> tuple[list[tuple[list[str | int], list[dict]]], list[dict]]:
     """(path -> replacement blocks, report entries) for PDFs with text pages (Claude, OpenAI).
     Insert the replacements in descending path order: one block may become two."""
+    # [#29b] PDFs: pages with only text are sent as extracted text (cheaper than a page image);
+    # pages with images / drawings stay as a smaller PDF. Claude and OpenAI only.
     if provider not in ("anthropic", "openai"):
         return [], []  # Gemini: its docs conflict on whether PDF text is billed
     changes, entries = [], []
@@ -806,6 +812,9 @@ def split_pdfs(provider: str, body: dict, segments: list[Segment], include_user:
 def with_media_tokens(provider: str, model: str, body: dict,
                       segments: list[Segment]) -> tuple[list[Segment], dict]:
     """Segments with estimated attachment tokens, and counts for the analysis."""
+    # [#13a] Images / PDFs have no text, so tiktoken would count 0. This estimates what the
+    # PROVIDER will bill for them (its own formula from width x height / pages) so the
+    # token breakdown [#13] is honest.
     stats = {"images": 0, "documents": 0, "unknown": 0, "tokens": 0}
     out = []
     for seg in segments:

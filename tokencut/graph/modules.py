@@ -41,6 +41,10 @@ def is_package_file(file_path: str) -> bool:
 class ModuleMap:
     """Lookup tables over all module chunks of the repo."""
 
+    # [#44] MODULE MAP: file path <-> dotted module name ("shop/cart.py" <-> "shop.cart"), and
+    # for each module its top-level names -> chunk ids. Used by the graph builder [#43] to
+    # resolve imports. Also maps "src/pkg/..." to "pkg..." (src-layout repos like pytest).
+
     module_chunk: dict[str, str] = field(default_factory=dict)  # module name -> module chunk id
     file_module: dict[str, str] = field(default_factory=dict)  # file path -> primary module name
     top_names: dict[str, dict[str, str]] = field(

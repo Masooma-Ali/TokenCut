@@ -1,5 +1,10 @@
 """ODE phase 2: cost from billed usage and the reward, checked against hand calculations."""
 
+# [TEST GUIDE] ODE reward [#67]: request cost by hand, price steps, r = s - 0.4 x c~, no signal = None.
+#  How to read a run: `pytest -q tests/test_ode_reward.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import pytest
 
 from tokencut.gateway.usage import Usage

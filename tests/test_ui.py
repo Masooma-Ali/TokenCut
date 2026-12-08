@@ -1,5 +1,10 @@
 """The terminal helper: plain text when piped, colour and a spinner only on a real terminal."""
 
+# [TEST GUIDE] Terminal helper: plain text when piped, colours only on a real terminal, secrets hidden.
+#  How to read a run: `pytest -q tests/test_ui.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import io
 
 from tokencut.ui import Console

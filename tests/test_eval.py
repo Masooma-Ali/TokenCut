@@ -1,5 +1,11 @@
 """Evaluation helpers: gold data from patches, gold chunks, recall metrics (no network)."""
 
+# [TEST GUIDE] Benchmark metrics: gold chunks from the real SWE-bench fix, recall = share of gold
+#  chunks that survive as full code (the main offline metric in RESULTS_REPORT).
+#  How to read a run: `pytest -q tests/test_eval.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 from eval.loader import gold_from_patch, select_task_ids
 from eval.metrics import gold_chunk_ids, mean_by_tier, summary_markdown, task_rows, write_csv
 from tokencut.contracts import ContextVariant, Tier

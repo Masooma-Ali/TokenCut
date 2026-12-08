@@ -1,5 +1,13 @@
 """P1: reversible trimming (CCR) and lazy tool loading, answered by the gateway itself."""
 
+# [TEST GUIDE] CCR and lazy tools [#30] (P1 features, opt-in).
+#  Proves: the tc_ reference depends only on the original (cache-safe); tokencut_retrieve
+#  returns the exact original lines; answers are identical every turn; lazy tools keep core
+#  and used tools, list the rest in a catalog, and bring a tool back when enabled.
+#  How to read a run: `pytest -q tests/test_gateway_virtual.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import copy
 import json
 import re

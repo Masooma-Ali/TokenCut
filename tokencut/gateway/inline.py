@@ -146,6 +146,10 @@ class _Round:
 
 
 class InlineRetrieve:
+    # [#37a] Watches the Anthropic reply stream. If the model's turn ends with a
+    # tokencut_retrieve call, the gateway answers it, sends a continuation request upstream and
+    # splices the new events into the same stream (block indexes shifted), so the agent sees one
+    # normal reply. Usage of every round is summed (CombinedUsage).
     """Wraps one streamed reply. `send(messages)` asks the provider to continue the same
     request with these extra messages (a streamed response, or None if it failed)."""
 

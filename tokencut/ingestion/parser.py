@@ -18,6 +18,10 @@ def parse_repo(repo_path: str | Path) -> list[Chunk]:
       - never crash on a file with a syntax error (keep what tree-sitter can parse)
       - return chunks in a deterministic order (file path, then start line)
     """
+    # [#40] OFFLINE PIPELINE STEP 1: REPO -> CHUNKS  (used by the benchmark / demo API;
+    # the live gateway uses PythonParser [#42] directly on ONE file instead)
+    #   list_python_files [#41] -> for each file PythonParser.parse_file [#42] -> sort.
+    #   Sorted by (file, start line, id) so the output is always the same (deterministic rule).
     repo = Path(repo_path)
     if not repo.is_dir():
         raise FileNotFoundError(f"repository folder not found: {repo}")

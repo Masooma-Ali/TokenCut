@@ -1,5 +1,13 @@
 """Member A — ingestion: walker, Python chunker, parse_repo."""
 
+# [TEST GUIDE] Offline step 1: walker [#41] and Python chunker [#42].
+#  Proves: the sample repo gives exactly the expected 30 chunks; one module chunk per file;
+#  no line counted twice (class chunk excludes methods); duplicates get '#2'; broken /
+#  non-UTF-8 / CRLF files never crash and give the same chunks; .gitignore respected.
+#  How to read a run: `pytest -q tests/test_ingestion.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import subprocess
 
 from tokencut.contracts import MAX_FILE_BYTES, ChunkKind

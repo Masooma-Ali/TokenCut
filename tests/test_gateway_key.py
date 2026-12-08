@@ -1,5 +1,12 @@
 """TokenCut key (TOKENCUT_KEY): only local clients given the key may use the gateway."""
 
+# [TEST GUIDE] The local client key (TOKENCUT_KEY) checked in forward() [#5].
+#  Proves: wrong / missing key is rejected BEFORE anything reaches the provider; the right
+#  key passes and is never forwarded upstream; status pages stay open.
+#  How to read a run: `pytest -q tests/test_gateway_key.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import httpx2
 from fastapi.testclient import TestClient
 

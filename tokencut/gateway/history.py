@@ -105,6 +105,18 @@ class CacheEventConfig:
 
 def detect_event(state: ConversationState | None, model: str, now: float, total_tokens: int,
                  body: dict, config: CacheEventConfig) -> str | None:
+    # [#22] DETECT A CACHE EVENT = a moment when the provider's cache is lost ANYWAY, so
+    # changing old history costs nothing extra (the whole prompt is re-written at full price
+    # regardless). Three events, checked in this order:
+    #   "model_switch"  a different model, not used in this conversation within the cache
+    #                   lifetime (each model has its own cache; switching back to a model used
+    #                   2 minutes ago is NOT an event, its cache is still warm)
+    #   "cache_expired" no request for longer than the cache lifetime (TTL): 5 min default,
+    #                   1 h if Claude Code marks "ttl":"1h" (it does), 30 min for GPT [_ttl_seconds]
+    #   "context_full"  request >= 110k proxy tokens (~165k Claude tokens): the agent will soon
+    #                   compact anyway; re-fires only after 20k more tokens of growth
+    #   First time we see a conversation -> None (its cache may still be valid, e.g. after a
+    #   gateway restart).
     if state is None:
         return None  # first time we see this conversation: its cache may still be valid
     ttl = _ttl_seconds(body, config, model)
@@ -220,6 +232,17 @@ def _history_replacements(segments: list[Segment], state: ConversationState,
                           config: CacheEventConfig, keep_turns: int,
                           ccr: bool = False) -> dict[str, tuple[str, str]]:
     """fingerprint -> (replacement text, how) for old tool results, decided at an event."""
+    # [#24] HISTORY RE-TRIM AT A CACHE EVENT
+    #   For every OLD tool result (before the most recent turns: KEEP_RECENT_TURNS = 4
+    #   assistant turns at moderate) of at least 200 tokens, not already decided, not protected:
+    #   replace it with a short note made by _note():
+    #     history_duplicate_read  "a newer read of this file appears later"
+    #     history_stale_read      "the file was edited afterwards, read it again"
+    #     history_old_read        "earlier read of f.py removed; read it again if needed"
+    #     history_old_output      command / search output -> one line + its error lines and
+    #                             last line (usually the test summary "3 failed, 40 passed")
+    #   Recent turns are never touched: the agent is still working with them.
+    #   Removed file paths go to masked_paths (for re-read protection [#23]).
     results, edits = _scan(segments)
     recent_from = _recent_from(segments, keep_turns)
     decided: dict[str, tuple[str, str]] = {}
@@ -252,6 +275,9 @@ def _real_user_positions(segments: list[Segment]) -> list[int]:
     assistant message, or after an assistant message without tool calls. Text that arrives
     after a tool call is context the agent injects between steps (Claude Code 2.1 adds e.g.
     "The following skills are available ..." without a <system-reminder> wrapper)."""
+    # [#26a] HOW A "NEW TASK" IS RECOGNISED: a user text counts only where the agent had
+    # finished its turn (no pending tool call). The number of such positions is compared with
+    # state.user_turns from the last request: one more = the user started a new task.
     positions: list[int] = []
     turn_open = True  # may a new task start here?
     last_assistant = None
@@ -280,6 +306,20 @@ def _task_replacements(segments: list[Segment], state: ConversationState,
     result to the new task (once, at the write price). It saves that many tokens of cache
     reads on every later request. Mask only if the expected saving is the larger one.
     """
+    # [#26] R10 TASK MASKING (on by default; 90% of the step-D saving came from here)
+    #   When: the user typed a NEW task (more real user turns than last time), and no event.
+    #   What: large outputs (>= 300 tokens) from the PREVIOUS tasks become notes (same _note
+    #         texts as [#24]); the agent already used them whole while working on that task.
+    #   Cost check (the cache maths), in token-price units:
+    #     saving  = read_price  x removed_tokens x expected_future_requests
+    #     cost    = (write_price - read_price) x rewrite_tokens
+    #       removed_tokens  = tokens taken out
+    #       rewrite_tokens  = everything from the first masked output up to the new task, which
+    #                         must be re-cached once because it changed
+    #       expected        = max(20, requests so far): a session that lasted N requests is
+    #                         assumed to last about N more
+    #     Mask only if saving >= cost. Prices come from the model's price table (Claude read
+    #     0.1x / write 1.25x or 2x; GPT read 0.05x / write 1x) via cache_price_ratios.
     results, edits = _scan(segments)
     candidates: dict[str, tuple[str, _ResultInfo]] = {}
     for i, info in enumerate(results):
@@ -380,21 +420,42 @@ def trim_with_cache_events(provider: str, model: str, body: dict, segments: list
                            store: SessionStore, now: float | None = None,
                            total_tokens: int | None = None) -> tuple[dict | None, TrimReport, str | None]:
     """Returns (new body or None, report, cache event or None)."""
+    # [#14] TRIM WITH CACHE EVENTS: THE FULL TEXT-TRIMMING STEP (called from analyse [#10c])
+    #   Background - the PROMPT CACHE: the provider remembers the start ("prefix") of the last
+    #   request. If the next request starts with exactly the same bytes, those tokens cost
+    #   ~0.1x (cache read). Change ONE byte early in the conversation and everything after it
+    #   is re-written to the cache at ~1.25x-2x. So TokenCut must NOT change old messages on a
+    #   normal turn.
+    #   The plan of this function:
+    #     1. on-arrival trims of tool results [#15] - always identical for the same input
+    #     2. find this conversation's memory (conversation_key [#21])
+    #     3. is the cache lost anyway? (detect_event [#22]: model switch / expired / full)
+    #        yes -> NOW old history may be tidied too [#24] (+ tool pruning [#25])
+    #        no, but the user started a NEW task -> R10 task masking if it pays off [#26]
+    #     4. re-apply every remembered decision, byte-identical every turn [#27]
+    #     5. apply tool pruning if decided earlier [#28]
+    #     6. update the memory (model, time, number of user turns)
     now = time.time() if now is None else now
     total = total_tokens if total_tokens is not None else sum(s.token_count for s in segments)
+    # step 1 [#15]
     new_body, report = trim_request(body, segments, config)  # on-arrival trims (cache-safe)
+    # step 2 [#21]: no user message at all -> no conversation to remember, done.
     key = conversation_key(provider, segments)
     if key is None:
         return new_body, report, None
 
+    # lock: several requests can be trimmed at the same time in worker threads.
     with store.lock:
         state = store.get(key)
+        # step 3 [#22]
         event = detect_event(state, model, now, total, body, events_config)
         first_sight = state is None
         if state is None:
             state = ConversationState(model=model, last_seen=now)
         user_positions = _real_user_positions(segments)
 
+        # [#23] RE-READ PROTECTION: we removed an old read of file X earlier (masked_paths) and
+        # now the agent read X again -> it really needs X; never remove reads of X again.
         # A new read of a file we removed earlier: the agent needs it, protect it from now on.
         results, _ = _scan(segments)
         for info in results:
@@ -403,11 +464,17 @@ def trim_with_cache_events(provider: str, model: str, body: dict, segments: list
             ):
                 state.protected_paths.add(info.path)
 
+        # step 3 continued: decide NEW replacements (stored in state.pinned = fingerprint ->
+        # replacement text). Only at an event [#24] or a new task [#26]; otherwise nothing new.
         if event is not None:
             decided = _history_replacements(segments, state, events_config,
                                             KEEP_RECENT_TURNS[config.tier], config.ccr)
             for fp, (text, _) in decided.items():
                 state.pinned[fp] = text
+            # [#25] TOOL PRUNING DECISION (TOKENCUT_PRUNE_TOOLS=1): from now on offer only the core
+            # tools + tools already used. Claude Code's ~34k tokens of tool definitions shrink a
+            # lot (live: 71% of request tokens saved). Risk: a removed tool is missing until the
+            # next event (Claude used curl when WebFetch was pruned) - hence opt-in.
             if events_config.prune_tools:
                 used = {s.tool_name for s in segments if s.kind == SegmentKind.TOOL_CALL}
                 state.kept_tools = sorted(set(events_config.core_tools) | used)
@@ -424,6 +491,13 @@ def trim_with_cache_events(provider: str, model: str, body: dict, segments: list
         else:
             decided = {}
 
+        # [#27] RE-APPLY EVERY REMEMBERED DECISION  (the core of cache safety)
+        #   For each segment, fingerprint = sha1 of its ORIGINAL text (session.fingerprint).
+        #   If a replacement was pinned for it (now or at any earlier event / task), write the
+        #   SAME replacement text again. So turn after turn the trimmed history is byte-identical
+        #   and stays a cache hit, until the next event decides more.
+        #   If the segment was also trimmed on arrival, the history decision wins and the
+        #   on-arrival entry is taken out of the report (so savings are not counted twice).
         # Re-apply every remembered decision (identical text every turn = cache stays valid).
         on_arrival = {d["segment"]: d for d in report.trimmed}
         for seg in segments:
@@ -446,6 +520,9 @@ def trim_with_cache_events(provider: str, model: str, body: dict, segments: list
             report.trimmed.append({"segment": seg.id, "how": how, "tool": seg.tool_name,
                                    "before": seg.token_count, "after": after})
 
+        # [#28] APPLY TOOL PRUNING on every request after the event that decided it [#25] (same
+        # tool list each time -> cache stays valid). A tool the request forces (tool_choice) is
+        # always kept.
         if state.kept_tools is not None:
             keep = set(state.kept_tools) | {_forced_tool(body)}
             if new_body is None:
@@ -458,6 +535,7 @@ def trim_with_cache_events(provider: str, model: str, body: dict, segments: list
             elif new_body == body:
                 new_body = None
 
+        # step 6: remember this request (used by detect_event [#22] and R10 [#26] next time).
         state.model = model or state.model
         state.last_seen = now
         if model:

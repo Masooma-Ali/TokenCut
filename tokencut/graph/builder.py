@@ -68,6 +68,22 @@ class _GraphBuilder:
         self.edges[key] = self.edges.get(key, False) or resolved
 
     def build(self) -> CodeGraph:
+        # [#43] BUILD THE CODE GRAPH: nodes = chunk ids, edges between them:
+        #   [#43a] IMPORTS   module chunk -> module chunk of a repo file it imports
+        #                    (also fills each file's name table: which name means what)
+        #          CONTAINS  class -> its methods
+        #   [#43b] INHERITS  class -> base class
+        #   [#43c] CALLS     function / method -> function / method it calls
+        #   Order matters: imports first (name tables), inherits before calls (self.foo() may
+        #   live in a base class).
+        #   Name resolution rules (DECISIONS #7), in _resolve_name / _resolve_callee:
+        #     rule 1  imported name / module_alias.foo()          -> resolved
+        #     rule 2  self.foo() / cls.foo() -> own class, then base classes
+        #     rule 3  a name defined in the same file
+        #     rule 4  exactly ONE definition with that name in the whole repo -> a guess,
+        #             marked resolved=False
+        #   Builtins (len, print, ...) and external libraries -> no edge.
+        #   Edges are sorted -> deterministic output.
         for c in self.chunks:
             if c.kind == ChunkKind.MODULE:
                 self._imports(c)
@@ -91,6 +107,7 @@ class _GraphBuilder:
     # ---------- IMPORTS (plan B4) ----------
 
     def _imports(self, module: Chunk) -> None:
+        # [#43a] IMPORTS edges + this file's name table (local name -> module or chunk id).
         table: dict[str, Binding] = {}
         self.name_tables[module.file_path] = table
         if not module.code.strip():
@@ -205,6 +222,7 @@ class _GraphBuilder:
     # ---------- INHERITS (plan B3) ----------
 
     def _inherits(self, cls: Chunk) -> None:
+        # [#43b] INHERITS edges: read the bases from the class signature, resolve each name.
         # The class signature holds the bases; give it a body so tree-sitter sees a full class.
         root = parse_code(cls.signature + "\n    pass\n")
         definition = next((n for n in _walk(root) if n.type == "class_definition"), None)
@@ -242,6 +260,7 @@ class _GraphBuilder:
     # ---------- CALLS (plan B5) ----------
 
     def _calls(self, func: Chunk) -> None:
+        # [#43c] CALLS edges: every call expression in the function body -> _resolve_callee.
         root = parse_code(func.code)
         for node in _walk(root):
             if node.type != "call":

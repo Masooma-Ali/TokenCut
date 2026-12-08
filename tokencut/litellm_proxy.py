@@ -19,6 +19,10 @@ from pathlib import Path
 
 from tokencut import userconfig
 
+# [#74] HIDDEN LiteLLM CONNECTOR: private venv (~/.tokencut/litellm-venv) with a pinned LiteLLM,
+# generated config (config_dict), run as a child process on 127.0.0.1 by launch.py [#72].
+# Gateway -> LiteLLM -> Anthropic (Claude login forwarded) or ChatGPT (LiteLLM's own login).
+# LiteLLM down -> the gateway sends Claude requests straight to Anthropic [#35] (fail open).
 LITELLM_VERSION = "1.109.1"  # keep equal to deploy/litellm/requirements.txt (tested)
 PYTHON_FOR_UV = "3.11"
 _BIN, _EXE = ("Scripts", ".exe") if os.name == "nt" else ("bin", "")

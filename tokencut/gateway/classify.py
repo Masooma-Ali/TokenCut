@@ -31,6 +31,16 @@ def looks_like_numbered_file(text: str) -> bool:
 
 
 def classify_tool_result(tool_name: str, text: str) -> ToolResultKind:
+    # [#12] CLASSIFY A TOOL RESULT (called by the adapter for every tool result [#11b])
+    #   Why: each kind is trimmed differently in [#18]:
+    #     FILE_READ      -> code trimming for .py [#19], head / tail otherwise
+    #     COMMAND_OUTPUT -> keep tail, error lines, head [#20] (or code, for `cat x.py`)
+    #     SEARCH         -> same line-priority cut as logs [#20]
+    #     OTHER          -> never trimmed
+    #   How: 1) split the tool name into words ("read_many_files" -> read, many, files;
+    #        "MultiEdit" -> multi, edit) and match word lists, SEARCH first (so "list_files" is
+    #        search, not read). 2) Unknown tool name: if most lines start with a line number
+    #        ("  12→code"), it is a file listing.
     words = {w.lower() for w in _NAME_WORD.findall(tool_name)}
     for kind, rule_words in _NAME_RULES:
         if words & rule_words:

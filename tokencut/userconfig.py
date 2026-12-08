@@ -112,6 +112,8 @@ def gateway_env(config: dict, litellm_url: str | None, environ: dict[str, str],
     """Environment for the gateway process: config values, never overriding the user's own.
 
     gpt_ready: ChatGPT is usable (default: connector running and ChatGPT enabled in the config)."""
+    # [#73] CONFIG -> ENVIRONMENT VARIABLES for the gateway (the TOKENCUT_* settings read in
+    # [#2]). The user's own environment always wins ({**wanted, **environ}).
     gw = config["gateway"]
     if gpt_ready is None:
         gpt_ready = bool(litellm_url and config["chatgpt"]["enabled"])
@@ -147,6 +149,8 @@ def gateway_env(config: dict, litellm_url: str | None, environ: dict[str, str],
 
 def agent_env(config: dict, environ: dict[str, str]) -> dict[str, str]:
     """Environment for Claude Code: talk to the gateway and send the TokenCut key."""
+    # [#73a] Claude Code's environment: ANTHROPIC_BASE_URL = the gateway, and the local
+    # x-tokencut-key header (ANTHROPIC_CUSTOM_HEADERS) checked in forward() [#5].
     port = environ.get("TOKENCUT_PORT", str(config["gateway"]["port"]))
     out = {**environ, "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{port}/anthropic"}
     anthropic_key = key("anthropic", create=False)

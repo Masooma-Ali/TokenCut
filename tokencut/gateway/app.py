@@ -111,6 +111,20 @@ class GatewayConfig:
     client_key: str | None = None  # TOKENCUT_KEY: proxy requests must send it in x-tokencut-key
     ode: OdeConfig = field(default_factory=OdeConfig)  # TOKENCUT_ODE*: model x trim per request
 
+    # [#2] SETTINGS FROM ENVIRONMENT VARIABLES
+    #   What: turns every TOKENCUT_* variable (table in CLAUDE.md section 3) into one
+    #         GatewayConfig object. Nothing else in the gateway reads os.environ for these.
+    #   Groups it builds:
+    #     - upstreams      where each provider really lives (api.anthropic.com, ...)
+    #     - mode           "shadow" (measure only) or "trim" (really send the smaller request)
+    #     - TrimConfig     on-arrival trimming [#15]: tier, min size, images, PDFs, note, briefs
+    #     - CacheEventConfig  history re-trim at cache events [#22], R10 task masking [#26],
+    #                      tool pruning [#25]
+    #     - VirtualConfig  CCR (tokencut_retrieve) and lazy tools [#30]
+    #     - RouteConfig    GPT / Claude through LiteLLM [#34]
+    #     - OdeConfig      model choice per task [#60]
+    #   Why: one place to read settings = easy to test (tests build GatewayConfig directly).
+    #   A wrong TOKENCUT_MODE raises here, so a typo is seen at start, not mid-session.
     @classmethod
     def from_env(cls) -> "GatewayConfig":
         upstreams = {
@@ -172,6 +186,16 @@ class GatewayConfig:
 def create_app(
     config: GatewayConfig | None = None, transport: httpx2.AsyncBaseTransport | None = None
 ) -> FastAPI:
+    # [#3] BUILD THE APP (runs once, at gateway start)
+    #   1. config from env [#2] (tests pass their own config + a fake `transport` = fake provider)
+    #   2. RequestLog [#39]: numbers-only JSONL logs + totals for /tokencut/stats and the panel
+    #   3. SessionStore [#21]: per-conversation memory in RAM, needed for cache events [#22]
+    #   4. prompt router (ONNX model, [#31a]) only if task briefs or ODE need it; None = feature
+    #      off (fail open: a missing model never stops the gateway)
+    #   5. ODE Chooser [#60] only in shadow / on mode, and only if the router loaded
+    #   6. one shared httpx2 client for all upstream calls (long read timeout: model replies
+    #      can stream for minutes)
+    #   7. web routes: /tokencut/* (health, stats, panel [#4]) and /{provider}/{path} -> forward [#5]
     config = config or GatewayConfig.from_env()
     request_log = RequestLog(config.log_dir, config.capture)
     if config.inspect:
@@ -205,6 +229,14 @@ def create_app(
     app = FastAPI(title="TokenCut gateway", version="0.2.0", lifespan=lifespan)
     app.state.request_log = request_log
 
+    # [#4] TOKENCUT'S OWN PAGES (not forwarded to any provider)
+    #   /tokencut/health   which features are on (launch.py waits for this at start [#72])
+    #   /tokencut/stats    totals over recent requests: tokens by kind, saved_by method, cache
+    #                      events, billed usage (RequestLog.summary, [#39])
+    #   /tokencut/recent   newest requests, numbers only (the live panel's feed)
+    #   /tokencut/system   machine / settings info for the panel
+    #   /tokencut/inspect  "Before and after" view (only with TOKENCUT_INSPECT=1, RAM only)
+    #   /tokencut/         the live panel page (live.html)
     @app.get("/tokencut/health")
     async def health() -> dict:
         return {
@@ -274,7 +306,27 @@ def create_app(
     async def live_page() -> str:
         return _LIVE_PAGE.read_text(encoding="utf-8")
 
+    # [#5] FORWARD: EVERY AGENT REQUEST STARTS HERE  (the heart of the live gateway)
+    #   Called for any URL /anthropic/..., /openai/..., /gemini/... (routes added at the end of
+    #   create_app). `provider` = which API format the body is in; `path` = rest of the URL.
+    #   The journey of one request (each step has its own [#N] comment below):
+    #     [#5]  key check, read body, start the numbers-only `record` for the log
+    #     [#6]  only real model calls (POST /v1/messages ...) are analysed / trimmed
+    #     [#7]  ODE chooses an arm (model x trim level) at a new task   (shadow / on)
+    #     [#8]  ODE swaps the model in the body                          (force / on)
+    #     [#9]  trim mode: analyse + trim BEFORE sending; shadow: measure in parallel
+    #     [#34] pick the route (direct to provider, or via LiteLLM)
+    #     [#35] send upstream (fallback: LiteLLM down -> straight to Anthropic)
+    #     [#36] read billed usage from the reply bytes while they stream back
+    #     [#37] optional: answer tokencut_retrieve inside the reply stream (CCR)
+    #     [#38] stream the reply to the agent unchanged
+    #     [#39] write the log line (numbers only)
+    #   Golden rule ("fail open"): any error in TokenCut's own work -> send the ORIGINAL
+    #   request. The agent must never break because of TokenCut.
     async def forward(provider: str, path: str, request: Request) -> Response:
+        # [#5] Key check: with TOKENCUT_KEY set, only programs started by `tokencut` (which
+        # add the x-tokencut-key header, see userconfig.agent_env [#73]) may use the gateway.
+        # compare_digest = constant-time compare (no timing leak of the key).
         if config.client_key and not hmac.compare_digest(
             request.headers.get("x-tokencut-key", "").encode(), config.client_key.encode()
         ):
@@ -284,8 +336,10 @@ def create_app(
                 "message": "TokenCut: missing or wrong x-tokencut-key (start the agent with "
                            "`tokencut`)"}})
         started = time.perf_counter()
-        body = await request.body()
+        body = await request.body()  # raw JSON bytes exactly as the agent sent them
         original = body  # the agent's request, before ODE / trimming change it
+        # `record` = one log line. ONLY numbers / labels go in (privacy rule): never prompt
+        # text, code, headers or keys. "auth" only says WHICH kind of login was used.
         record: dict = {
             "ts": now_iso(),
             "provider": provider,
@@ -301,11 +355,21 @@ def create_app(
         send_body = body
         applied = None  # what ODE did to this request (None: not an ODE request)
         req_virtual = config.virtual  # this request's CCR / lazy-tools settings (an arm may change them)
+        # [#6] IS THIS A MODEL CALL?  Only POST to the inference path (Anthropic v1/messages,
+        # OpenAI chat/completions, Gemini generateContent) is analysed and trimmed. Everything
+        # else (model lists, token counting, ...) skips straight to sending [#34].
         if request.method == "POST" and _INFERENCE_PATHS[provider].search(path):
-            request_log.save_capture(provider, body)
+            request_log.save_capture(provider, body)  # only with TOKENCUT_CAPTURE=1 (local)
+            # events / virtual start as the gateway-wide settings; an ODE arm may change
+            # them for this one request [#8].
             events, virtual = config.events, config.virtual
             req_virtual = virtual
             name, choice, chose_numbers = None, None, None
+            # [#7] ODE CHOOSES (TOKENCUT_ODE=shadow or on). choose_arm = gateway/ode.py choose()
+            # [#61]: if this request starts a new typed task, compute the 13 task numbers and
+            # ask the bandit [#63]; otherwise keep the conversation's current arm.
+            # asyncio.to_thread: the router model is CPU work, so it runs in a worker thread
+            # and does not block other requests.
             if chooser is not None:
                 # shadow / on: ODE picks at a new typed task, else keeps the task's arm.
                 try:
@@ -318,6 +382,10 @@ def create_app(
                     record["ode"] = {"mode": config.ode.mode, "choice": choice}
                     if chose_numbers is not None:
                         record["ode"]["task_numbers"] = chose_numbers
+            # [#8] ODE APPLIES THE ARM. force = always the TOKENCUT_ODE_FORCE_ARM (practice runs);
+            # on = the arm chosen in [#7]. (shadow only logs the choice, never changes the body.)
+            # apply_arm [#65] rewrites the "model" field; arm_settings turns the arm's trim
+            # level into this request's settings (aggressive = CCR + lazy tools + tool pruning).
             if config.ode.mode == "force" or (config.ode.mode == "on" and name is not None):
                 # Swap the model before trimming and routing, so the cache-event memory sees
                 # the real model and a GPT arm takes the LiteLLM route. Fail open.
@@ -346,6 +414,11 @@ def create_app(
                         record["ode"]["task_numbers_error"] = type(exc).__name__
             req_virtual = virtual  # after the arm's settings
             req_session = (session[0], events) if session is not None else None
+            # [#9] TRIM OR SHADOW.  Both call records.analyse() [#10] with the same inputs.
+            #   trim:   wait for analyse, then send the trimmed bytes (`trimmed`) if any.
+            #           Adds the trimming time to latency (~85 ms measured on a 4-file request).
+            #   shadow: send the ORIGINAL at once; analyse runs in parallel and only its
+            #           numbers ("could have saved X") are logged in _finish [#39].
             if config.mode == "trim":
                 # Trim before sending. Any failure: send the original request (fail open).
                 try:
@@ -370,6 +443,15 @@ def create_app(
                     )
                 )
 
+        # [#34] ROUTING: WHERE DOES THIS REQUEST GO?
+        #   Copy the agent's headers (minus transport headers and our own x-tokencut-key).
+        #   pick_route (routing.py) looks at the (possibly ODE-swapped) model name:
+        #     "gpt"    -> LiteLLM, which translates to OpenAI for the ChatGPT login; the Claude
+        #                 login headers are removed so they never reach OpenAI
+        #     "claude" -> LiteLLM too when TOKENCUT_CLAUDE_VIA_LITELLM=1 (the installed default),
+        #                 else straight to Anthropic
+        #     other providers (openai / gemini paths) -> their own upstream URL
+        #   Trimming already happened [#9], so both routes get the same trimmed body.
         headers = {
             k: v for k, v in request.headers.items() if k.lower() not in _DROP_REQUEST_HEADERS
         }
@@ -409,6 +491,10 @@ def create_app(
         # Ask for an uncompressed reply, or usage can't be read (the client's default is gzip).
         headers["accept-encoding"] = "identity"
         client: httpx2.AsyncClient = app.state.client
+        # [#35] SEND UPSTREAM. stream=True: we get the reply headers at once and read the body
+        # chunk by chunk, so the agent sees the model's tokens as fast as without TokenCut.
+        #   LiteLLM not reachable on the Claude route -> retry straight to Anthropic (fail open).
+        #   Provider not reachable at all -> 502 error in the provider's error format.
         try:
             try:
                 upstream = await client.send(
@@ -441,6 +527,9 @@ def create_app(
             )
 
         record["status"] = upstream.status_code
+        # [#36] USAGE SNIFFER (usage.py): reads the provider's own billed numbers (input, cache
+        # read, cache write, output tokens) from the reply bytes as they pass. These are the
+        # REAL money numbers (our tiktoken counts are only an estimate, ~1.5x low for Claude).
         sniffer = UsageSniffer(
             provider,
             upstream.headers.get("content-type", ""),
@@ -452,6 +541,10 @@ def create_app(
                 and upstream.status_code == 200):
             restorer = ModelNameRestorer(applied.sent, applied.requested, sniffer.streaming)
 
+        # [#37] INLINE RETRIEVE (only with CCR on, inline.py): if the model calls
+        # tokencut_retrieve in its reply, the gateway answers it itself and asks the model to
+        # continue (send_more), all inside the same reply stream, so the agent never sees an
+        # "unknown tool" error. Usage of all rounds is added up (CombinedUsage).
         inline = None
         usage_source = sniffer
         if (provider == "anthropic" and upstream.status_code == 200 and sniffer.streaming
@@ -488,6 +581,10 @@ def create_app(
                 if inline.answered:
                     record["inline_retrievals"] = inline.answered
 
+        # [#38] RELAY: pass every reply chunk to the agent as it arrives (the reply is never
+        # trimmed or changed, except: ModelNameRestorer [#68] may write back the model name the
+        # agent asked for). `finally` always closes the upstream and writes the log [#39], even
+        # if the agent disconnects halfway.
         async def relay():
             try:
                 async for chunk in upstream_chunks():
@@ -530,6 +627,9 @@ async def _finish(
     request_log: RequestLog,
 ) -> None:
     """Complete and store the record. Never raises: measuring must not break forwarding."""
+    # [#39] FINISH THE LOG LINE: latency, the analysis (in shadow mode: wait for the parallel
+    # analyse task now), billed usage from the sniffer [#36]; then RequestLog.add writes one
+    # JSON line to logs/gateway/requests-<date>.jsonl and updates the panel totals.
     try:
         record["latency_ms"] = round((time.perf_counter() - started) * 1000, 1)
         if analysis_task is not None:

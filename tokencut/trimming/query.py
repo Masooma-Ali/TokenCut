@@ -159,6 +159,13 @@ def _path_matches(mention: str, file_path: str) -> bool:
 
 
 def analyse_query(query: str, chunks: list[Chunk]) -> QueryMentions:
+    # [#47] WHAT DOES THE QUERY POINT AT? Three signals, strongest weight wins per chunk:
+    #   1. traceback lines  File "x.py", line 42, in foo -> innermost chunk at that line
+    #      (weight 1.0 = SYMBOL_WEIGHT)
+    #   2. file names       "cart.py" -> every chunk of that file gets 0.5 (FILE_WEIGHT)
+    #   3. symbols          identifiers like Cart.total / apply_discount matched against
+    #      qualified names (stop words and names < 3 chars ignored) -> 1.0
+    #   The weighted chunks are the "mentions": starting points for graph distance [#48].
     text = query.replace("\\", "/")  # Windows paths in tracebacks
     files = sorted({c.file_path for c in chunks})
     chunks_by_file: dict[str, list[Chunk]] = {}

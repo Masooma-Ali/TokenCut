@@ -1,6 +1,13 @@
 """ODE phase 6: the gateway chooses the arm itself (TOKENCUT_ODE=shadow / on). A small prior
 built here, a fake router and a fake provider: no network, no API calls."""
 
+# [TEST GUIDE] ODE choosing live, shadow / on [#7] [#60]-[#63].
+#  Proves: one arm for the whole task; shadow only logs; Opus never chosen by default; a
+#  missing prior turns choosing off (fail open); prompt-suggestion requests are not tasks.
+#  How to read a run: `pytest -q tests/test_ode_live.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 import time
 

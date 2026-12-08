@@ -1,6 +1,12 @@
 """The team panel: /tokencut/system (logins, installs, routing, settings, ODE) and the richer
 /tokencut/recent feed. Numbers and yes/no only: never keys, tokens, prompts or code."""
 
+# [TEST GUIDE] Panel endpoints /tokencut/system and /tokencut/recent [#4].
+#  Proves: numbers and yes / no only - never keys, tokens, prompts or code.
+#  How to read a run: `pytest -q tests/test_panel.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 
 import httpx2

@@ -16,6 +16,9 @@ def model_of(body: dict, path: str) -> str:
 
 
 def parse(body: dict) -> list[Segment]:
+    # [#11] (OpenAI version) Same job as adapters/anthropic.py parse: Chat Completions JSON ->
+    # list[Segment]. Tool results here are messages with role "tool"; their tool name is found
+    # via tool_call_id from the assistant's earlier tool_calls. Used by Cline / OpenAI SDKs.
     b = SegmentBuilder()
     tools = body.get("tools") or body.get("functions")
     if tools:

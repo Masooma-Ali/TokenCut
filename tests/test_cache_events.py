@@ -1,5 +1,17 @@
 """Cache-event trimming: re-trim history only when the provider cache is lost anyway."""
 
+# [TEST GUIDE] Cache events and history re-trim [#21]-[#28], R10 task masking [#26].
+#  Proves: events are detected correctly (model switch to a cold model, cache expired,
+#  context full) [#22]; switching back to a warm model is NOT an event; between events the
+#  history is sent byte-identical (test_cache_stays_valid_between_events [#27]); at an event
+#  old outputs become notes but recent turns and error lines stay [#24]; duplicate / stale
+#  reads get the right note; a file re-read after removal is protected [#23]; tool pruning
+#  is opt-in and stable [#25]; a new task masks the previous task's outputs only when the
+#  cache maths says it pays off [#26].
+#  How to read a run: `pytest -q tests/test_cache_events.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import copy
 import json
 
@@ -74,6 +86,8 @@ def test_detect_event():
 
 
 def test_switching_back_to_a_recently_used_model_is_not_an_event():
+    # [TEST KEY] detect_event [#22]: each model has its own cache. Back to haiku 20 s after
+    # using it = warm = no event; after the 300 s TTL = cold = event; opus never used = event.
     cfg = CacheEventConfig(cache_ttl_seconds=300)
     state = ConversationState(model="sonnet", last_seen=100.0, model_seen={"haiku": 50.0, "sonnet": 100.0})
     assert detect_event(state, "haiku", 120, 10, {}, cfg) is None  # haiku's cache is still warm
@@ -131,6 +145,9 @@ def test_no_history_trim_without_event():
 
 
 def test_model_switch_masks_old_output_keeps_recent_and_errors():
+    # [TEST KEY] History re-trim at a model switch [#24]: old pytest outputs become notes that
+    # still contain the error line and the "1 failed" summary; the last 4 turns (moderate) are
+    # untouched; every tool call still has its result (the agent's structure is never broken).
     store = SessionStore()
     run(conversation(["bash"] * 8), store, now=0)
     body = conversation(["bash"] * 9, model="claude-haiku-4-5")
@@ -151,6 +168,9 @@ def test_model_switch_masks_old_output_keeps_recent_and_errors():
 
 
 def test_cache_stays_valid_between_events():
+    # [TEST KEY] CACHE SAFETY of history decisions [#27]: after the event (model switch), the
+    # next requests re-send the event's trimmed history byte-for-byte ("history_pinned"), so
+    # the new cache written at the event stays valid.
     store = SessionStore()
     run(conversation(["bash"] * 8), store, now=0)
     switched, _, _ = run(conversation(["bash"] * 9, model="m2"), store, now=5)
@@ -314,6 +334,8 @@ def test_task_masking_can_be_switched_off():
 
 
 def test_new_task_masks_previous_task_outputs():
+    # [TEST KEY] R10 [#26]: a new user task (no cache event, same model) masks the previous
+    # task's 6 outputs into notes that keep the failure summary; the new message is untouched.
     store = SessionStore()
     run(conversation(["bash"] * 6), store, now=0, events=TASKS)
     body = two_tasks(6, 0)
@@ -345,6 +367,8 @@ def test_no_masking_on_first_sight():
 
 
 def test_task_masking_skipped_when_it_does_not_pay_off():
+    # [TEST KEY] R10 cost check [#26]: a long cached tail after the old output would have to be
+    # re-written to the cache; that costs more than the reads saved -> no masking at all.
     # One modest old output followed by a very long cached tail (a long explanation): the
     # one-time cache rewrite of that tail would cost more than the cache reads saved later.
     long_answer = {"role": "assistant", "content": [{"type": "text", "text": "explanation " * 6000}]}

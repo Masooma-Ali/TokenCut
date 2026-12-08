@@ -109,6 +109,8 @@ def _words(name: str) -> set[str]:
 
 def _call_path(call_input: str) -> str:
     """The file a tool call is about, if any (from its JSON input)."""
+    # [#16a] Which file? Looks for file_path / path / ... keys, or a one-file shell command like
+    # `cat foo.py`, `head -n 50 foo.py`, `sed -n '1,80p' foo.py` (Claude Code often reads via Bash).
     try:
         data = json.loads(call_input)
     except ValueError:
@@ -136,6 +138,7 @@ def _is_edit_call(name: str, call_input: str) -> bool:
 
 def _mentioned(path: str, texts: list[str]) -> bool:
     """Did the user name this file? (then it is probably about to be edited: keep it whole)"""
+    # [#18a] EDIT SAFETY check: "cart.py" or "shop/cart.py" in any earlier user message.
     p = PurePosixPath(path.replace("\\", "/"))
     tail = "/".join(p.parts[-2:]) if len(p.parts) >= 2 else p.name
     pattern = re.compile(rf"(?<![\w.]){re.escape(p.name)}(?![\w])")
@@ -151,11 +154,23 @@ def trim_request(
     body: dict, segments: list[Segment], config: TrimConfig
 ) -> tuple[dict | None, TrimReport]:
     """Return (new body or None if nothing changed, report)."""
+    # [#15] ON-ARRIVAL TRIMMING  (called from trim_with_cache_events [#14], step 1)
+    #   Walks the segments ONCE, oldest first, and keeps a running _Context [#16] of what was
+    #   said BEFORE each point. For each tool result >= min_tokens (2,000 by default) it asks
+    #   _trim_result [#18] for a shorter text and writes it back with set_text [#11c].
+    #   CACHE-SAFE BY DESIGN: the decision for a result depends only on that result and on
+    #   EARLIER segments, never on later ones. On every later turn the same result therefore
+    #   gets exactly the same trimmed text -> the cached prefix stays identical.
+    #   (Proved by tests/test_gateway_trimming.py.)
+    #   Never touched: system prompt, tool definitions, user / assistant text, thinking, tool
+    #   calls. Every tool call keeps its result; only the result's TEXT gets shorter.
     report = TrimReport()
     ctx = _Context()
     new_body: dict | None = None
 
     for seg in segments:  # adapters emit segments in request order
+        # [#16] update the context: last user text (the "query" for code scoring), tool calls by
+        # id (which file did this call read?), files an edit tool touched (edit safety).
         if seg.kind == SegmentKind.USER_TEXT:
             text = _REMINDER.sub("", seg.text).strip()
             if text:
@@ -169,6 +184,7 @@ def trim_request(
                 if path:
                     ctx.edited.add(path)
         elif seg.kind == SegmentKind.MEDIA:
+            # [#17] DUPLICATE ATTACHMENT: same image bytes (hash) seen earlier -> a short note.
             # Attachments plan step 4: a tool returning bytes already in the conversation (an
             # unchanged screenshot) gets a note instead. Decided from earlier content only, so it
             # is identical every turn; the user's own attachments are never changed.
@@ -193,14 +209,16 @@ def trim_request(
         elif seg.kind == SegmentKind.TOOL_RESULT and seg.token_count >= config.min_tokens:
             if seg.tool_name.startswith(_GATEWAY_TOOL_PREFIX):
                 continue  # the gateway's own answers (a retrieved original) stay whole
+            # [#18] decide how (or whether) to shorten this result
             new_text, how = _trim_result(seg, ctx, config)
             if new_text is None or not isinstance(lookup(body, seg.path), str):
                 continue
-            if config.ccr:
+            if config.ccr:  # CCR [#30]: add "[TokenCut ref tc_...]" so it can be fetched back
                 new_text = with_ref(new_text, seg.text)
             after = count_tokens(new_text)
-            if after >= seg.token_count:
+            if after >= seg.token_count:  # never send something longer than the original
                 continue
+            # copy the body only once, at the first real change (copy-on-write)
             if new_body is None:
                 new_body = copy.deepcopy(body)
             set_text(new_body, seg.path, new_text)
@@ -219,6 +237,23 @@ def trim_request(
 
 
 def _trim_result(seg: Segment, ctx: _Context, config: TrimConfig) -> tuple[str | None, str]:
+    # [#18] CHOOSE THE TRIMMING METHOD FOR ONE TOOL RESULT. Returns (new text or None, "how").
+    #   "how" is the label you see in logs / stats saved_by.
+    #   Budget = tier fraction x result size (moderate = 35%), never below 500 tokens.
+    #   Query  = last user message + the tool call input (what was asked, what was read).
+    #   PROTECTION RULES first (return None, "protected" = leave whole):
+    #     R8  a diff (every line matters) / user asked for "the full file / output / diff"
+    #         (live run L1: trimming those caused 3 extra re-fetches = net loss)
+    #     tables (CSV / TSV / Markdown): the answer can be any middle row
+    #     PDF text from read_pdf: pages already chosen
+    #     EDIT SAFETY: a .py file the user NAMED or the agent already EDITED stays whole,
+    #                  because the agent is about to edit it and needs exact lines
+    #   THEN by kind:
+    #     .py file read or `cat x.py` output  -> "code"           codeview [#19]
+    #     other file read                     -> "file_head_tail" textcut [#20]
+    #     command output (tests, builds)      -> "command_output" textcut [#20]
+    #     search results (grep / glob)        -> "search"         textcut [#20]
+    #     unknown tool                        -> not trimmed
     call_id = seg.tool_call_id or ctx.last_call_by_name.get(seg.tool_name, "")
     _, call_input = ctx.calls.get(call_id, (seg.tool_name, ""))
     path = _call_path(call_input)

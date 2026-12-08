@@ -46,13 +46,31 @@ def analyse(
     work out the cache-safe trim and the gateway's own tools (virtual.py). Returns
     (analysis, body bytes to send or None if unchanged).
     Raises on bad input (the caller then forwards the original body)."""
+    # [#10] ANALYSE: THE TRIMMING ORCHESTRATOR (called from app.py [#9], in a worker thread)
+    #   Input:  provider name, raw body bytes, settings. Output: (numbers for the log,
+    #           new body bytes or None if nothing changed).
+    #   Order of work (the order matters: later steps insert text and shift JSON positions):
+    #     a. json.loads the body; answer the gateway's own tool calls [#30] (resolve)
+    #     b. adapter.parse -> list[Segment] [#11]; count tokens per kind [#13]
+    #     c. text trimming: trim_with_cache_events [#14] (or plain trim_request [#15])
+    #     d. attachments: images / PDFs [#29]
+    #     e. CCR + lazy tools [#30]
+    #     f. task briefs [#31]  (prompt enhancement, opt-in)
+    #     g. system note [#32]  (prompt enhancement, opt-in) - LAST, it may insert a message
+    #     h. json.dumps the new body [#33]
+    #   Works on a parsed dict; the original `data` is never edited in place for trimming
+    #   (copy.deepcopy first), so a failure half-way leaves the original intact (fail open).
     start = time.perf_counter()
     data = json.loads(body)
     adapter = ADAPTERS[provider]
     answered = []  # the gateway's answers to its own tools (replace the agent's errors)
     if trim_config is not None and virtual is not None:
+        # [#10a] the model may have called tokencut_retrieve / tokencut_enable_tools last turn;
+        # the agent answered "no such tool". Replace that error with the real answer [#30].
         answered = resolve(provider, data, virtual.store)
     model = adapter.model_of(data, path)
+    # [#10b] adapter.parse = split the provider JSON into Segments [#11] (one per text piece,
+    # each knows its JSON path so trimmed text can be written back to the same place).
     # attachments are forwarded unchanged; their estimated provider tokens are counted
     segments, attachments = with_media_tokens(provider, model, data, adapter.parse(data))
     analysis = {
@@ -69,6 +87,9 @@ def analyse(
         ccr = virtual is not None and virtual.ccr and offers_tools(provider, data)
         if ccr:
             trim_config = dataclasses.replace(trim_config, ccr=True)
+        # [#10c] TEXT TRIMMING. With the session store (normal case, TOKENCUT_CACHE_EVENTS=1):
+        # trim_with_cache_events [#14] = on-arrival trims + remembered history decisions + cache
+        # events + R10. Without it: only on-arrival trims of new tool results [#15].
         if session is not None:  # cache-event trimming (remembers decisions per conversation)
             store, events_config = session
             new_body, report, event = trim_with_cache_events(
@@ -77,6 +98,9 @@ def analyse(
             )
         else:
             new_body, report = trim_request(data, segments, trim_config)
+        # [#29] ATTACHMENTS (media.py): images in tool results are resized / border-trimmed when
+        # that saves provider tokens; PDF pages that are only text become text (cheaper than a
+        # page image). The user's own attachments are left alone (media_user off).
         # Attachments (steps 5-7). Applied last and in descending path order: an image may
         # gain a note and a PDF may become two blocks, which shifts later list positions.
         done = {d["segment"] for d in report.trimmed}  # e.g. a duplicate is already a note
@@ -96,6 +120,10 @@ def analyse(
             report.tokens_before += entry["before"]
             report.tokens_after += entry["after"]
             report.trimmed.append(entry)
+        # [#30] CCR + LAZY TOOLS (virtual.py, both opt-in).  CCR: keep each shortened original
+        # in the RAM store so tokencut_retrieve can return it; add the tokencut_retrieve tool.
+        # Lazy tools: send only core / used tool definitions + one catalog tool
+        # (tokencut_enable_tools) listing the hidden ones.
         if virtual is not None:
             if ccr:  # keep every original we shortened (fallback if it leaves the request)
                 shortened = {d["segment"] for d in report.trimmed}
@@ -111,6 +139,9 @@ def analyse(
                 report.trimmed.append(entry)
             if extra:
                 new_body = out
+        # [#31] TASK BRIEFS (brief.py, TOKENCUT_PROMPT_BRIEF=1): a short task-type instruction
+        # (bugfix / feature / tests / ...) appended to typed user messages. Adds tokens (before=0),
+        # so it is prompt enhancement, not saving. Own try/except: fail open.
         if trim_config.prompt_brief and router is not None:  # before the note (it shifts paths)
             out = new_body if new_body is not None else copy.deepcopy(data)
             try:
@@ -124,6 +155,9 @@ def analyse(
                 report.trimmed.append(entry)
             if entries:
                 new_body = out
+        # [#32] SYSTEM NOTE (note.py, TOKENCUT_SYSTEM_NOTE=1): fixed ~125-token text at the end of
+        # the system prompt explaining TokenCut's markers ("read only lines A-B, do not re-read
+        # the whole file"). Same text every request -> cached cheaply.
         if trim_config.system_note:  # last: it may insert a message (OpenAI), shifting paths
             out = new_body if new_body is not None else copy.deepcopy(data)
             entry = add_system_note(provider, out)
@@ -137,6 +171,8 @@ def analyse(
             "cache_event": event,
             "trim_ms": round((time.perf_counter() - trim_start) * 1000, 1),
         }
+        # [#33] BACK TO BYTES. Only when something changed; otherwise None = "send the agent's
+        # original bytes untouched" (safest for the cache). Compact separators keep the JSON small.
         if new_body is not None:
             new_bytes = json.dumps(new_body, ensure_ascii=False, separators=(",", ":")).encode()
     analysis["analysis_ms"] = round((time.perf_counter() - start) * 1000, 1)
@@ -144,6 +180,9 @@ def analyse(
 
 
 def token_breakdown(segments: list[Segment]) -> dict:
+    # [#13] TOKEN COUNTS PER KIND: how many tokens are system prompt, tool definitions, user
+    # text, tool results (split into file_read / command_output / search / other), ...
+    # This is where "tool definitions are 66-80% of the request" (shadow-mode finding) came from.
     by_kind = {kind.value: 0 for kind in SegmentKind}
     by_result = {kind.value: 0 for kind in ToolResultKind}
     for s in segments:
@@ -174,6 +213,8 @@ class RequestLog:
                      time.perf_counter() - started)
 
     def add(self, record: dict) -> None:
+        # [#39a] keep in RAM (last 1000, for /tokencut/stats) + running totals + append one
+        # JSON line per request to logs/gateway/requests-<YYYY-MM-DD>.jsonl (numbers only).
         self.recent.append(record)
         self.since_start.add(record)
         self.all_time.add(record)
@@ -195,6 +236,13 @@ class RequestLog:
 
     def summary(self) -> dict:
         """Totals over the recent requests, for GET /tokencut/stats."""
+        # [#39b] STATS. Key fields to show the panel:
+        #   trimming.saved_by          tokens saved per method ("code", "command_output",
+        #                              "history_old_read", "task_masked", "tools_pruned", ...)
+        #   trimming.cache_events      how often model_switch / cache_expired / context_full
+        #   tokens_saved_possible      what trimming WOULD save (shadow) ...
+        #   tokens_saved_applied       ... and what it really removed (trim mode)
+        #   billed_usage               provider's own numbers (input / cache read / write / output)
         analysed = [r for r in self.recent if r.get("analysis")]
         by_kind = {kind.value: 0 for kind in SegmentKind}
         by_result = {kind.value: 0 for kind in ToolResultKind}

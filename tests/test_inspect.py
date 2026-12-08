@@ -2,6 +2,13 @@
 
 Bodies are kept in RAM only, and only with TOKENCUT_INSPECT=1."""
 
+# [TEST GUIDE] The panel's Before / After view (TOKENCUT_INSPECT=1, RAM only) [#4].
+#  Proves: it shows exactly what changed (trimmed text, added brief / note, pruned tools,
+#  images, PDFs), keeps a bounded number of bodies, and is off by default.
+#  How to read a run: `pytest -q tests/test_inspect.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import base64
 import json
 

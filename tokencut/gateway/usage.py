@@ -36,6 +36,12 @@ def _int(value: object) -> int:
 
 def apply_usage(provider: str, event: object, usage: Usage) -> None:
     """Update `usage` from one JSON object (an SSE event or a whole response body)."""
+    # [#36a] WHERE EACH PROVIDER PUTS ITS BILLED NUMBERS
+    #   Anthropic: message_start event -> input, cache_read_input_tokens (cache READ, ~0.1x),
+    #              cache_creation_input_tokens (cache WRITE, 1.25x / 2x); message_delta -> output.
+    #   OpenAI:    usage.prompt_tokens includes cached ones; we subtract cached + written to get
+    #              the uncached input.
+    #   Gemini:    usageMetadata repeated in every chunk (running totals).
     if isinstance(event, list):  # Gemini non-SSE streams are a JSON array of chunks
         for item in event:
             apply_usage(provider, item, usage)
@@ -83,6 +89,8 @@ def apply_usage(provider: str, event: object, usage: Usage) -> None:
 
 
 class UsageSniffer:
+    # [#36b] Streaming replies (text/event-stream) are read line by line ("data: {...}");
+    # plain JSON replies are buffered (max 10 MB) and parsed at the end. Bytes are never changed.
     def __init__(self, provider: str, content_type: str, content_encoding: str = ""):
         self.provider = provider
         self.usage = Usage()

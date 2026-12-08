@@ -20,6 +20,20 @@ from tokencut.contracts import Segment, SegmentKind
 MAX_CONVERSATIONS = 500  # least recently used conversations are forgotten first
 
 
+# [#21] CONVERSATION MEMORY (used by history.py [#14])
+#   Providers are stateless: the agent re-sends the WHOLE conversation every turn. So the
+#   gateway must recognise "this is the same conversation as before" and remember what it
+#   decided, to send the same trimmed history again (cache safety [#27]).
+#   - conversation_key: sha1(provider + system prompt + first user message). Same for every turn
+#     of one conversation, whatever model is used. (Known limit: two sessions with the same
+#     first message look alike - CLAUDE.md section 9 item 7.)
+#   - fingerprint: sha1 of one segment's ORIGINAL text -> key of the pinned replacement.
+#   - ConversationState: model, last_seen time, pinned replacements, masked / protected files,
+#     kept tools, number of user turns and requests.
+#   - SessionStore: up to 500 conversations in RAM, least recently used forgotten first.
+#     A gateway restart forgets everything -> costs one cache rewrite, never a broken request.
+
+
 def fingerprint(seg: Segment) -> str:
     """Identity of a segment's ORIGINAL content (stable across turns)."""
     raw = f"{seg.kind.value}\0{seg.tool_call_id}\0{seg.text}"
