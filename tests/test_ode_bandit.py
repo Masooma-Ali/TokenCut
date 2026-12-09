@@ -4,6 +4,14 @@ Every test builds its own fake data with a fixed seed, so the right answer is kn
 advance. See the ODE review doc (phase 1) for the scenario behind each test.
 """
 
+# [TEST GUIDE] ODE bandit [#64] on synthetic data with known answers.
+#  Proves: the maths equals ridge regression; it learns cheap model for explain / strong for
+#  bugfix; switch margin keeps the current arm for tiny gains; exploration rate and logged
+#  probabilities are right; save / load gives identical scores.
+#  How to read a run: `pytest -q tests/test_ode_bandit.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import numpy as np
 import pytest
 

@@ -1,5 +1,10 @@
 """Offline prompt-router evaluation helpers: data cleaning, splits, metrics."""
 
+# [TEST GUIDE] Prompt-router evaluation data cleaning, splits and metrics.
+#  How to read a run: `pytest -q tests/test_prompt_router_eval.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 
 import numpy as np

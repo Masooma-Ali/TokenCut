@@ -5,6 +5,13 @@ text loses nothing when sent as text; pages with images, drawings (tables, chart
 no text (scans) stay a PDF. Gemini is left unchanged (its docs conflict on billing PDF text).
 """
 
+# [TEST GUIDE] PDFs step 7: text-only pages sent as text, visual pages stay PDF [#29b].
+#  Proves: page kinds detected, cache_control marks kept, same bytes every turn, user PDFs
+#  only on request, Gemini unchanged.
+#  How to read a run: `pytest -q tests/test_media_pdf.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import base64
 import io
 import json

@@ -1,5 +1,11 @@
 """Integration: repo on disk -> parse_repo -> build_graph -> generate_variants."""
 
+# [TEST GUIDE] Whole offline pipeline on the sample repo: parse_repo [#40] -> build_graph [#43] ->
+#  generate_variants [#46].
+#  How to read a run: `pytest -q tests/test_end_to_end.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 from tokencut.contracts import Tier
 from tokencut.graph.builder import build_graph
 from tokencut.ingestion.parser import parse_repo

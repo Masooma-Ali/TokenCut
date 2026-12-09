@@ -1,5 +1,10 @@
 """Prompt router: rules, classifiers on frozen embeddings, confidence cascade, save / load."""
 
+# [TEST GUIDE] Prompt-router training code (rules, classifiers, confidence cascade).
+#  How to read a run: `pytest -q tests/test_prompt_router.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import numpy as np
 
 from tokencut.gateway.prompt_router import (

@@ -21,6 +21,12 @@ def file_of(chunk_id: str) -> str:
 
 
 class GraphIndex:
+    # [#45] GRAPH QUESTIONS (fast lookups built once per graph)
+    #   closure(ids, hops): the chunks PLUS what they depend on (calls / inherits) within N hops,
+    #     plus parent classes and module chunks -> "what must come along so this code makes
+    #     sense". Used by the packer [#51a].
+    #   distances(sources): breadth-first search over edges in BOTH directions -> hops from the
+    #     nearest mentioned chunk. Used by the structural score [#48].
     def __init__(self, graph: CodeGraph):
         self.chunk_ids = set(graph.chunk_ids)
         self.depends_on: dict[str, list[str]] = {cid: [] for cid in graph.chunk_ids}

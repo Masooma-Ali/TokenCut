@@ -1,5 +1,10 @@
 """Prompt-router evaluation values and the token head + tail cut (no torch needed)."""
 
+# [TEST GUIDE] Router metrics and the head + tail token cut used at runtime [#31a].
+#  How to read a run: `pytest -q tests/test_router_metrics.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import numpy as np
 
 from eval.prompt_router.router_metrics import (

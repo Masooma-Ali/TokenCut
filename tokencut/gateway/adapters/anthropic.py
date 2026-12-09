@@ -13,6 +13,16 @@ def model_of(body: dict, path: str) -> str:
 
 
 def parse(body: dict) -> list[Segment]:
+    # [#11] ADAPTER: PROVIDER JSON -> list[Segment]   (called from records.analyse [#10b])
+    #   Why: Anthropic, OpenAI and Gemini all shape their JSON differently. Each adapter
+    #   (anthropic.py / openai.py / gemini.py) turns its format into the same neutral list of
+    #   Segments (contracts.py), so trimming is written ONCE for all providers.
+    #   A Segment = one piece of text + its kind (system / tools / user_text / tool_call /
+    #   tool_result / ...) + its JSON `path` (e.g. ["messages", 5, "content", 1, "content"]).
+    #   The path is how trimmed text is written back to exactly the same spot (set_text).
+    #   Walk order: system prompt -> tool definitions -> messages in order. Trimming relies on
+    #   this order: it may only look at EARLIER segments (cache safety, [#15]).
+    #   Segment ids: "m3.b1" = message 3, block 1; "m3.b1.c0" = first part inside a tool result.
     b = SegmentBuilder()
 
     system = body.get("system")
@@ -93,6 +103,9 @@ def _parse_block(
             call_id,
         )
     elif block_type == "tool_result":
+        # [#11a] TOOL RESULT = the main thing TokenCut trims (file reads, test logs, grep output).
+        # Results only carry the call id, so the tool name comes from the earlier tool_use
+        # (tool_names). add_tool_result also classifies the result [#12].
         call_id = str(block.get("tool_use_id", ""))
         name = tool_names.get(call_id, "")
         inner = block.get("content", "")

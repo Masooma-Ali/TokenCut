@@ -170,6 +170,15 @@ def _enable_answer(data: dict, known: set[str]) -> str:
 
 def resolve(provider: str, body: dict, store: CCRStore | None) -> list[dict]:
     """Answer the gateway's own tool calls in place. Returns report entries."""
+    # [#30a] VIRTUAL TOOLS - ANSWERING (step a of analyse [#10a])
+    #   The agent does not know tokencut_retrieve / tokencut_enable_tools, so when the model
+    #   called one, the agent sent back an error result. Here the gateway finds those calls and
+    #   overwrites the error with the real answer:
+    #     tokencut_retrieve(ref, start_line, end_line) -> the exact original lines. The original
+    #       is usually still in the request (only the outgoing copy was shortened); else the
+    #       CCR store in RAM.
+    #     tokencut_enable_tools(names) -> "enabled"; those tools are sent from now on [#30b].
+    #   The answer depends only on the call + original -> identical every turn (cache-safe).
     if provider not in PROVIDERS:
         return []
     calls = [(cid, name, data) for cid, name, data in _calls(provider, body) if name in VIRTUAL_TOOLS]
@@ -225,6 +234,12 @@ def _catalog(hidden: list[tuple[str, str]]) -> str:
 def finish_tools(provider: str, body: dict, ccr: bool, lazy: bool,
                  core_tools: tuple[str, ...]) -> list[dict]:
     """Lazy-prune the tool list and add the gateway's tools, in place. Report entries."""
+    # [#30b] VIRTUAL TOOLS - OFFERING (step e of analyse [#10])
+    #   Lazy tools: keep core tools + tools already called / enabled; hide the rest behind one
+    #   catalog tool (name + one-line summary each). The provider's cache_control mark is moved
+    #   to a kept tool if it sat on a hidden one.
+    #   CCR: add the tokencut_retrieve definition.
+    #   Side requests (fewer than 2 client tools: titles, summaries) are never touched.
     if not (ccr or lazy) or not offers_tools(provider, body):
         return []  # no tools (plain chat), a side request, or a legacy "functions" list
     tools, how = _tool_lists(body)[0]

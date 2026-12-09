@@ -80,6 +80,9 @@ def build_pool(
     rank_files() order while the total fits the cap; a file that does not fit is skipped and
     smaller ones are still tried.
     """
+    # [#49] THE "FULL" POOL. Gateway: every chunk (it is one file). Benchmark: rank files
+    # (rank_files: mean of a file's top-3 chunk scores, blended 75/25 with whole-file BM25) and
+    # take whole files in that order while they fit 32k tokens.
     if full_cap_tokens is None:
         return list(chunks)
     file_cost: dict[str, int] = {}
@@ -103,6 +106,8 @@ def tier_budgets(
     A tier's budget is never below the previous tier's: on a small repo the aggressive
     floor can exceed 35% of full, and moderate must not then get a smaller budget.
     """
+    # [#50] TIER BUDGETS = fraction x full tokens (15 / 35 / 60 / 100 %); aggressive never below
+    # 1,000 tokens; never smaller than the previous tier, never bigger than full.
     budgets = {}
     previous = 0
     for tier in TIER_ORDER:
@@ -187,6 +192,7 @@ class TierPacker:
     # ---------- packing steps ----------
 
     def _add_full_code(self, kept: set[str], skeletons: set[str], budget: int) -> None:
+        # [#51a] greedy by rank: chunk + its dependency closure; else chunk alone; else skip.
         remaining = budget - self._estimate(kept, skeletons)
         files = {self.by_id[cid].file_path for cid in kept | skeletons}
         for cid in self.ranked:
@@ -214,6 +220,7 @@ class TierPacker:
             remaining -= cost
 
     def _add_skeletons(self, kept: set[str], skeletons: set[str], budget: int) -> None:
+        # [#51b] signature + docstring for dropped code DIRECTLY connected to kept code.
         # DECISIONS #5: only dropped chunks directly connected to kept code become skeletons.
         remaining = budget - self._estimate(kept, skeletons)
         files = {self.by_id[cid].file_path for cid in kept | skeletons}
@@ -262,6 +269,7 @@ class TierPacker:
         Everything in the previous tier (base_*) is protected; the previous tier's text fit a
         smaller budget, so this loop always ends within budget.
         """
+        # [#51c] real render + real token count; drop lowest-ranked new chunks until it fits.
         while True:
             text, tokens = self._render(kept, skeletons)
             if tokens <= budget:
@@ -280,6 +288,17 @@ class TierPacker:
                 skeletons.discard(victim)
 
     def pack(self, budgets: dict[Tier, int]) -> list[PackedTier]:
+        # [#51] PACK THE NESTED TIERS: aggressive -> moderate -> conservative -> full.
+        #   Each tier STARTS from everything the previous tier kept (nested: a bigger tier
+        #   never loses code), then:
+        #     [#51a] _add_full_code: walk chunks by rank; add the chunk + its dependencies
+        #            (closure: 0 hops at aggressive, 1 hop otherwise); if that group does not
+        #            fit, try the chunk alone (+ its class header + file imports); skip if not.
+        #     [#51b] _add_skeletons (aggressive / moderate only): dropped functions / classes
+        #            DIRECTLY connected to kept code are shown as signature + docstring + "..."
+        #     [#51c] _fit: render for real, count tokens; while over budget, remove the
+        #            lowest-ranked chunk added in THIS tier (estimate vs real count can differ)
+        #   Safety nets keep token counts non-decreasing from tier to tier.
         results: list[PackedTier] = []
         prev_kept: set[str] = set()
         prev_skeletons: set[str] = set()

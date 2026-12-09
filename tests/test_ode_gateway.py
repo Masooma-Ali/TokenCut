@@ -1,6 +1,14 @@
 """ODE phase 3: the gateway carries out a forced arm (model x trim level). Fake provider, no
 network, no API calls."""
 
+# [TEST GUIDE] ODE in the gateway, forced arm [#8] [#65].
+#  Proves: off by default; model swapped BEFORE trimming; side requests untouched; GPT arm
+#  goes to LiteLLM or is skipped without it; bad JSON fails open; reply name can be
+#  restored [#68]; task numbers logged without text.
+#  How to read a run: `pytest -q tests/test_ode_gateway.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 
 import httpx2

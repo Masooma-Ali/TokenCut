@@ -27,6 +27,8 @@ def ref_for(text: str) -> str:
 
 def with_ref(shortened: str, original: str) -> str:
     """The shortened text plus the line telling the model how to get the original back."""
+    # [#30c] CCR = "reversible trimming". The ref is a hash of the ORIGINAL text, so it is the
+    # same on every turn and after a restart (cache-safe). The model can fetch exact lines back.
     ref = ref_for(original)
     return (
         f"{shortened}\n[TokenCut ref {ref}: this output was shortened; "

@@ -1,6 +1,13 @@
 """Panel totals that do not depend on the 1,000-request window: counted since the gateway
 started and, read back from the numbers-only logs, over all time (persistent)."""
 
+# [TEST GUIDE] Panel totals since start and all time, read back from the numbers-only logs [#39].
+#  Proves: shadow savings count as "possible", trim savings as "applied"; totals survive a
+#  gateway restart.
+#  How to read a run: `pytest -q tests/test_totals.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 
 import httpx2

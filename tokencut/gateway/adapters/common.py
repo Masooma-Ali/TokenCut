@@ -29,6 +29,9 @@ def key_name(obj: dict, camel: str, snake: str) -> str:
 class SegmentBuilder:
     """Collects segments with unique ids and token counts."""
 
+    # [#11b] Every segment gets its token count here (count_tokens [#53], tiktoken o200k proxy).
+    # Tool results also get a ToolResultKind from classify_tool_result [#12].
+
     def __init__(self) -> None:
         self.segments: list[Segment] = []
 
@@ -91,5 +94,7 @@ def lookup(body: Any, path: JsonPath) -> Any:
 
 def set_text(body: Any, path: JsonPath, text: str) -> None:
     """Replace the string at `path` (the location a Segment points to)."""
+    # [#11c] WRITE BACK: the only way trimmed text gets into the body. Follows the Segment's
+    # JSON path and replaces that one string; everything else in the body stays byte-identical.
     parent = lookup(body, path[:-1])
     parent[path[-1]] = text

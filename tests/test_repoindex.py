@@ -1,5 +1,10 @@
 """P1: repo index (symbol map, hybrid search, exact symbols) and its MCP server."""
 
+# [TEST GUIDE] P1 repo index + its MCP server (separate tool, not inside the gateway).
+#  How to read a run: `pytest -q tests/test_repoindex.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import io
 import json
 import shutil

@@ -61,6 +61,13 @@ def has_traceback(text: str) -> bool:
 def raw_features(probs: Mapping[str, float], message: str, context_tokens: int,
                  turns_before: int) -> np.ndarray:
     """x before standardization. probs: router label -> probability (extra labels are ignored)."""
+    # [#62] THE 13 NUMBERS THAT DESCRIBE A TASK TO ODE (no text is kept, numbers only):
+    #   0-5  router probabilities (bugfix, feature, refactor, tests, explain, run_action)
+    #   6    files named in the message     7  traceback present (0/1)
+    #   8    message length (log)            9  conversation size (log)
+    #   10   conversation > 100k tokens (Haiku's price step)
+    #   11   earlier typed tasks (log)       12 bias (always 1)
+    #   log(1 + n) keeps big values from dominating.
     if context_tokens < 0 or turns_before < 0:
         raise ValueError("context_tokens and turns_before must be >= 0")
     p = [float(probs.get(c, 0.0)) for c in CLASSES]

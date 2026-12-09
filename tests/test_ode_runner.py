@@ -4,6 +4,11 @@ The tiny repo has a bug (add() subtracts), an official fix and official tests, l
 SWE-bench task, so every checker can be run for real with pytest.
 """
 
+# [TEST GUIDE] ODE practice-session runner and graders on a tiny git repo (no model calls).
+#  How to read a run: `pytest -q tests/test_ode_runner.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import argparse
 import json
 import subprocess

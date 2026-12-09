@@ -67,6 +67,16 @@ def add_task_briefs(provider: str, body: dict, segments: list[Segment], router,
     """Add briefs to `body` in place. Returns (report entries, task of the newest typed message).
     Side requests (titles, summaries: fewer than two client tools) get nothing. All messages are
     classified before the body is changed, so a router error leaves it untouched."""
+    # [#31] TASK BRIEFS (prompt enhancement, TOKENCUT_PROMPT_BRIEF=1, step f of analyse [#10])
+    #   For each typed user message, oldest first:
+    #     1. prepare() [#31a]: strip <system-reminder>; machine messages (slash commands, CI /
+    #        harness notices) and short follow-ups ("yes", "continue") get no brief
+    #     2. router.classify -> (label, probability) [#31a]
+    #     3. brief only if: label is a real task (not no_brief), probability >= 0.87 (chosen on
+    #        dev data), and not the same label as the previous brief in this request (no repeats)
+    #     4. append "<tokencut_task_brief type=...>...</tokencut_task_brief>" after the message
+    #   STATELESS: decided from the request alone -> the same old messages get the same briefs
+    #   every turn (cache-safe) and nothing has to be remembered.
     entries: list[dict] = []
     task: dict = {}
     if not _is_agent_request(body):

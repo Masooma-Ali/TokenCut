@@ -100,6 +100,9 @@ PRICED_ONLY = (GPT_TERRA, GPT_ASTRA, GPT_LUNA)
 
 @dataclass(frozen=True)
 class Arm:
+    # [#66] AN ARM = one model x one trim level ("standard" or "aggressive" = + CCR, lazy tools,
+    # tool pruning). Names like "haiku-standard", "gpt-aggressive". Each model carries its list
+    # prices (input, cache write 5m / 1h, cache read, output) and its context window.
     model: Model
     trim: str  # "standard" or "aggressive"
 

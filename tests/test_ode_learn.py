@@ -1,5 +1,10 @@
 """ODE phase 5b: learning the prior from saved turns (no model calls)."""
 
+# [TEST GUIDE] Training ODE's prior offline from graded practice turns (eval/ode_learn.py).
+#  How to read a run: `pytest -q tests/test_ode_learn.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import csv
 import json
 import random

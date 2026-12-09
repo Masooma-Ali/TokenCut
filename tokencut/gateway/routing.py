@@ -54,6 +54,9 @@ def model_from_body(body: bytes) -> str:
 
 def pick_route(provider: str, model: str, config: RouteConfig) -> str:
     """"gpt" or "claude" for Claude Code traffic; other providers keep their own name."""
+    # [#34a] Claude Code always speaks Anthropic format. A model name starting with gpt- / o3 /
+    # o4 / codex (after `/model gpt-...` or an ODE GPT arm [#8]) goes to LiteLLM, which
+    # translates Anthropic -> OpenAI for the ChatGPT login. Only if a LiteLLM URL is configured.
     if provider != "anthropic":
         return provider
     if config.gpt_upstream and model.lower().startswith(config.gpt_prefixes):
@@ -90,6 +93,8 @@ def _moved_note(block: dict) -> dict:
 
 
 def move_tool_documents(body: dict) -> tuple[dict, int]:
+    # [#34b] GPT-route fix: ChatGPT rejects PDFs inside tool results, so each one moves to the
+    # end of the same user message with a note left in its place (deterministic -> cache-safe).
     """(body to send to the GPT route, number of documents moved).
 
     ChatGPT's backend rejects a file inside a tool output (400: "expected an image MIME type",

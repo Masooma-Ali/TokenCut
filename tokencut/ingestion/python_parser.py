@@ -82,6 +82,8 @@ class PythonParser:
         self._parser = Parser(PY_LANGUAGE)
 
     def parse_file(self, rel_path: str, source: bytes) -> list[Chunk]:
+        # [#42a] Never crashes: if chunking fails, the whole file becomes ONE module chunk.
+        # \r is stripped so Windows and Linux checkouts give identical chunks.
         file_hash = hashlib.sha256(source).hexdigest()
         text, encoding = _decode(source)
         # Strip '\r' so a Windows (CRLF) checkout gives the same chunk code as Linux.
@@ -172,6 +174,17 @@ class _FileChunker:
     # ---------- main algorithm ----------
 
     def run(self, parser: Parser) -> list[Chunk]:
+        # [#42] CHUNKING ONE PYTHON FILE WITH TREE-SITTER
+        #   tree-sitter = a fast parser that also works on code with syntax errors.
+        #   Walk the TOP-LEVEL nodes of the syntax tree:
+        #     function_definition -> one FUNCTION chunk (nested functions stay inside it)
+        #     class_definition    -> one CLASS chunk (header + class attributes only) + one
+        #                            METHOD chunk per method (_class below)
+        #     anything else       -> belongs to the MODULE chunk (imports, constants, ...)
+        #   Decorators belong to their function (decorated_definition is unwrapped).
+        #   Each chunk: id "path::Qualified.name" ("#2" for a repeated name), line range,
+        #   code, signature (header up to ':'), docstring, token count, file hash.
+        #   No line is counted twice (class chunk = class minus its methods).
         tree = parser.parse(self.source)
         chunks: list[Chunk] = []
         module_lines: set[int] = set()

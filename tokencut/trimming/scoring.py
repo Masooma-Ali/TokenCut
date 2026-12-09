@@ -87,6 +87,14 @@ def score_chunks(
     index: GraphIndex | None = None,
 ) -> list[ScoredChunk]:
     """Score every chunk's relevance to the query (BM25 text score + graph distance)."""
+    # [#48] SCORE EVERY CHUNK:   score = ALPHA x structural + (1 - ALPHA) x text,  ALPHA = 0.5
+    #   text score       BM25 (classic search-engine ranking) of the query against each chunk's
+    #                    path + name + code, split into sub-words (apply_discount -> apply,
+    #                    discount; HTTPServer -> http, server), divided by the best score -> 0..1
+    #   structural score weight / (1 + graph distance) from the nearest mentioned chunk [#47]
+    #                    (a mentioned chunk = 1.0, its direct caller / callee = 0.5, ...)
+    #   No mentions at all -> the top 3 BM25 chunks act as mentions (PSEUDO_MENTIONS).
+    #   Sorted by score, ties by chunk id (deterministic).
     if mentions is None:
         mentions = analyse_query(query, chunks)
     if index is None:

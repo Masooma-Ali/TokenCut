@@ -234,6 +234,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # [#70] THE `tokencut` COMMAND (installed entry point)
+    #   no args / `code` / anything unknown -> launch.main [#72] (open Claude Code with TokenCut;
+    #                                          unknown args are passed on to Claude Code)
+    #   setup     -> wizard.run_setup [#71]      status / logs / dashboard / gateway / ode
     argv = sys.argv[1:] if argv is None else argv
     if not argv or argv[0] == "code" or argv[0] not in (*COMMANDS, "-h", "--help", "--version"):
         from tokencut import launch  # every argument belongs to Claude Code

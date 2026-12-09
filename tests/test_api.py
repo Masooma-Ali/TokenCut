@@ -1,5 +1,10 @@
 """Member B — HTTP API."""
 
+# [TEST GUIDE] Demo HTTP API (api/main.py): POST /context/variants runs the offline engine [#46].
+#  How to read a run: `pytest -q tests/test_api.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 from fastapi.testclient import TestClient
 
 from api.main import app

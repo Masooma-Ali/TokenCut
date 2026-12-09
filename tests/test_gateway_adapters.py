@@ -1,5 +1,13 @@
 """Gateway adapters: provider request JSON -> segments (Iteration 2, phase 2)."""
 
+# [TEST GUIDE] Adapters: provider JSON -> Segments [#11], classification [#12], token counts [#13].
+#  Proves: every text piece becomes a Segment of the right kind; each Segment's JSON path
+#  really points at its text (needed for write-back [#11c]); odd shapes don't crash;
+#  classify uses tool-name words first, then content.
+#  How to read a run: `pytest -q tests/test_gateway_adapters.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 from tokencut.contracts import SegmentKind, ToolResultKind
 from tokencut.gateway.adapters import anthropic, gemini, openai
 from tokencut.gateway.classify import classify_tool_result, looks_like_numbered_file

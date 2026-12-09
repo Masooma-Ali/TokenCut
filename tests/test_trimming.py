@@ -1,5 +1,13 @@
 """Member C — query analysis, scoring, packing, rendering, generate_variants."""
 
+# [TEST GUIDE] Offline step 3: query mentions [#47], scoring [#48], pool / budgets [#49] [#50],
+#  packing [#51], rendering [#52], generate_variants [#46].
+#  Proves: mentioned chunk ranks first; ties broken by id; tier budgets respected and token
+#  counts never decrease aggressive -> full; skeletons appear in low tiers; deterministic.
+#  How to read a run: `pytest -q tests/test_trimming.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import pytest
 
 from tokencut.contracts import Chunk, ChunkKind, CodeGraph, ScoredChunk, Tier

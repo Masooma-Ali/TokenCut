@@ -1,5 +1,10 @@
 """The attachment benchmark tool: sample set, offline run, scoring and report (no model call)."""
 
+# [TEST GUIDE] Attachment benchmark tool (docs/ATTACHMENTS_BENCH.md), offline, no model calls.
+#  How to read a run: `pytest -q tests/test_attachments_bench.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 
 from eval import attachments_bench as bench

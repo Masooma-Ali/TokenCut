@@ -3,6 +3,13 @@
 The fake provider streams Anthropic-format events. Every case checks what the client receives
 and what the gateway sent upstream."""
 
+# [TEST GUIDE] tokencut_retrieve answered inside the reply stream [#37].
+#  Proves: the agent never sees the unknown tool; billed usage of both calls is added; real
+#  tool calls and text pass through unchanged; failure falls back to the old way.
+#  How to read a run: `pytest -q tests/test_inline_retrieve.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import json
 
 import httpx2

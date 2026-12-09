@@ -1,5 +1,14 @@
 """Task briefs in the gateway: placement, rules, repeat rule, cache safety, settings, fail open."""
 
+# [TEST GUIDE] Task briefs [#31] and the prompt router rules [#31a].
+#  Proves: brief is a new block after the typed text; tool results untouched; machine
+#  messages / follow-ups / low confidence get none; same type is not repeated; earlier
+#  messages are byte-identical every turn (cache-safe); router error -> no briefs, request
+#  still sent (fail open); runtime constants equal the training copy.
+#  How to read a run: `pytest -q tests/test_task_brief.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import copy
 import json
 from pathlib import Path

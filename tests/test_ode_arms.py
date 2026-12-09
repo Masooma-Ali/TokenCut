@@ -1,5 +1,10 @@
 """ODE phase 2: the arm table (prices checked 2026-11-24 on the official pricing pages)."""
 
+# [TEST GUIDE] ODE arms [#66]: 8 arms in fixed order, prices match the official pages, switch cost.
+#  How to read a run: `pytest -q tests/test_ode_arms.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import math
 
 import pytest

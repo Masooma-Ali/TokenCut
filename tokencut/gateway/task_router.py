@@ -63,6 +63,14 @@ def is_machine(text: str) -> bool:
 
 def prepare(text: str) -> tuple[str | None, str]:
     """(text for the router, "") or (None, reason the message gets no brief)."""
+    # [#31a] PROMPT ROUTER = rules first, then a small model.
+    #   Rules (cheap, here): empty / machine-made / follow-up -> no brief, no model call.
+    #   Model (OnnxRouter.classify below): bge-small fine-tuned on SWE-chat messages, 7 labels
+    #   (bugfix, explain, feature, no_brief, refactor, run_action, tests), run as ONNX on CPU
+    #   (median ~14 ms). Input = first 360 + last 149 tokens (instruction + final error line).
+    #   prior_correct re-weights probabilities from the training label mix to the real mix.
+    #   Results cached by text hash. Model files: TOKENCUT_ROUTER_DIR, else downloaded once
+    #   from the public HF repo humataj/tokencut-router. Used by briefs [#31] and ODE [#61].
     text = _REMINDER.sub("", text).strip()
     if not text:
         return None, "empty"

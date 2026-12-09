@@ -138,6 +138,11 @@ class Chooser:
 
     @classmethod
     def load(cls, config: OdeConfig, gpt_route: bool) -> Chooser:
+        # [#60] LOAD ODE AT GATEWAY START (from create_app [#3], shadow / on mode only)
+        #   The "prior" (.npz file) = a bandit already trained offline on practice tasks
+        #   (eval/ode_learn.py), plus the standardizer (mean / std of the 13 numbers).
+        #   Allowed arms = TOKENCUT_ODE_ARMS (default: all except Opus); GPT arms are dropped
+        #   when there is no LiteLLM route. No live learning yet: the prior stays fixed.
         path = Path(config.prior_path) if config.prior_path else DEFAULT_PRIOR
         bandit, std, _, _ = load_prior(path, seed=config.seed)
         bandit.explore, bandit.alpha = config.explore, config.alpha
@@ -154,6 +159,10 @@ class Chooser:
             return self._decide(key, numbers)
 
     def _decide(self, key: str | None, numbers: dict | None) -> tuple[str | None, dict]:
+        # [#63] DECIDE PER TASK, NEVER MID-TASK (team decision: a model switch costs a cache
+        # rewrite). Not a new typed task (tool loop, "yes", machine message) -> keep this
+        # conversation's current arm. New task -> standardize the 13 numbers and ask the
+        # bandit [#64], telling it the current arm (it is kept unless another wins clearly).
         current = self.current.get(key) if key else None
         if (numbers is None or numbers.get("task") is None or not numbers.get("decision_point")
                 or "x" not in numbers):
@@ -184,6 +193,9 @@ def choose(provider: str, body: bytes, chooser: Chooser,
            router) -> tuple[str | None, dict | None, dict | None]:
     """For an agent request: (arm or None, choice log, task numbers). (None, None, None) for
     any other request (side requests are never touched). Runs the router: call in a thread."""
+    # [#61] ODE ENTRY FOR ONE REQUEST (from app.py [#7]): Claude Code main-loop requests only
+    # (Anthropic format, >= 2 client tools). task_numbers -> the 13 numbers [#62] if this
+    # request starts a typed task; conversation_key [#21] -> which conversation; decide [#63].
     if provider != "anthropic":
         return None, None, None
     data = json.loads(body)
@@ -223,6 +235,9 @@ def apply_arm(provider: str, body: bytes, config: OdeConfig,
               route: RouteConfig, name: str | None = None) -> tuple[bytes | None, Applied | None]:
     """(new body or None if unchanged, what was done or None if ODE does not touch it).
     `name`: the arm to use (default: the forced arm)."""
+    # [#65] APPLY THE ARM: write the arm's model id into the body's "model" field (BEFORE
+    # trimming and routing [#8], so the cache-event memory sees the model switch [#22] and a GPT
+    # arm is routed to LiteLLM [#34]). A GPT arm without a LiteLLM route is skipped.
     if not config.on or provider != "anthropic":
         return None, None
     data = json.loads(body)
@@ -297,6 +312,10 @@ def machine_message(data: dict) -> str | None:
 def task_numbers(body: bytes, router,
                  threshold: float = F.settings.DECISION_THRESHOLD) -> dict | None:
     """The 13 numbers when this request starts a typed task, else None. Numbers only."""
+    # [#62a] A typed task starts when the request ends with a user message that is not a tool
+    # result (starts_turn) and is not Claude Code's own prompt-suggestion request. Then the
+    # router + message give the 13 numbers (ode/features.py [#62]). decision_point = the
+    # router's top label is a real task.
     data = json.loads(body)
     if router is None or not isinstance(data, dict) or not starts_turn(data):
         return None
@@ -314,6 +333,8 @@ def task_numbers(body: bytes, router,
 
 
 class ModelNameRestorer:
+    # [#68] Optional (TOKENCUT_ODE_RESTORE_MODEL=1): the reply's first "model":"..." is
+    # rewritten to the model the agent asked for, in case the agent minds another name.
     """Writes the requested model name back into the reply's first `"model":"…"`.
 
     Streams: only the first event (message_start) is held back until it is complete; the rest

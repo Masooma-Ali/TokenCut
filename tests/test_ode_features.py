@@ -4,6 +4,11 @@ The saved step D request bodies are not on this laptop, so the requests are buil
 same shape as tests/test_gateway_adapters.py; a fake router stands in for the ONNX model.
 """
 
+# [TEST GUIDE] ODE's 13 task numbers [#62] from Claude Code-shaped requests.
+#  How to read a run: `pytest -q tests/test_ode_features.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import math
 
 import numpy as np

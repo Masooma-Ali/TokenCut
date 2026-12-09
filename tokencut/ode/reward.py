@@ -93,6 +93,10 @@ def normalized_cost(cost: float, c_ref: float) -> float:
 
 def reward(success: bool | None, cost: float, c_ref: float, lam: float = LAMBDA) -> float | None:
     """r = s - lambda * c~, or None when there is no success signal (then ODE does not update)."""
+    # [#67] REWARD OF A FINISHED TASK:  r = success (1 / 0) - 0.4 x normalized cost
+    #   cost = sum over the task's requests of billed tokens x list prices (request_cost);
+    #   normalized = min(1, cost / C_ref). Unknown success -> None (never 0: "unknown" must not
+    #   teach ODE that the model failed).
     if lam < 0:
         raise ValueError(f"lambda must be >= 0, got {lam}")
     c = normalized_cost(cost, c_ref)

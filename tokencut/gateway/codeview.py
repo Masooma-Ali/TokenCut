@@ -32,6 +32,8 @@ class FileView:
 
 def parse_listing(text: str) -> FileView:
     """Split tool output into line-number prefixes and source lines."""
+    # [#19a] If >= 80% of lines look numbered, treat it as a numbered listing; first_line is the
+    # real number of the first line (a Read with an offset starts at e.g. line 200).
     lines = text.split("\n")
     while lines and lines[-1] == "":
         lines.pop()
@@ -64,6 +66,13 @@ def _own_lines(chunk: Chunk, chunks: list[Chunk], n_lines: int) -> set[int]:
 
 def select_lines(code: str, path: str, query: str, tier: Tier) -> set[int] | None:
     """Line numbers (1-based within `code`) to keep for this tier; None = keep everything."""
+    # [#19b] THE ENGINE ON ONE FILE:
+    #   1. PythonParser [#42] -> chunks (module / class / function / method). Fewer than 2 real
+    #      chunks -> nothing to choose between -> keep all.
+    #   2. build_graph [#43] (calls / inherits inside this file) + generate_variants [#46]
+    #      (score with BM25 + graph distance [#48], pack into tiers [#51]).
+    #   3. kept chunks -> their own lines; skeleton chunks -> only their signature lines
+    #      (the body becomes a marker); named chunks -> always whole (next step).
     chunks = PythonParser().parse_file(path or "file.py", code.encode("utf-8"))
     if len([c for c in chunks if c.kind != ChunkKind.MODULE]) < 2:
         return None  # nothing to choose between
@@ -76,6 +85,8 @@ def select_lines(code: str, path: str, query: str, tier: Tier) -> set[int] | Non
         keep |= _own_lines(by_id[cid], chunks, n_lines)
     for cid in variant.skeleton_chunk_ids:  # signature lines only; the body becomes a marker
         keep |= _signature_lines(by_id[cid])
+    # [#19d] NAMED-CODE RULE (added after step D): any function the user names, or that a
+    # traceback in the request points into, is kept whole even if the packer dropped it.
     # Code the query names (or a traceback points into) is always kept whole, like a file the
     # user named: the packer may drop it for being bigger than the tier budget or for losing
     # the budget to higher-ranked neighbours (step D, DECISIONS change log).
@@ -104,6 +115,9 @@ def _signature_lines(chunk: Chunk) -> set[int]:
 
 def render(view: FileView, keep: set[int], path: str) -> str:
     """Kept lines verbatim; each run of dropped lines -> one marker (blank-only runs kept)."""
+    # [#19c] RENDER WITH MARKERS. A gap smaller than MIN_GAP_TOKENS (60) is kept as it is: the
+    # marker itself costs ~25 tokens, so removing a tiny gap would save almost nothing.
+    # The marker names the real source line numbers, so the agent can read exactly those again.
     out: list[str] = []
     name = path or "this file"
     i, n = 0, len(view.code)
@@ -131,6 +145,19 @@ def render(view: FileView, keep: set[int], path: str) -> str:
 
 def trim_file_listing(text: str, path: str, query: str, tier: Tier) -> str | None:
     """Trimmed listing, or None if trimming would not help (not Python, too small, no gain)."""
+    # [#19] CODE TRIMMING OF ONE PYTHON FILE INSIDE A TOOL RESULT (called from [#18])
+    #   This is where the live gateway reuses the offline Iteration 1 engine on ONE file.
+    #   [#19a] parse_listing: split "    12→code" lines into the tool's line-number prefix and
+    #          the code (so the parser sees clean Python, and we can put prefixes back).
+    #   [#19b] select_lines: chunk the file [#42], build its graph [#43], run
+    #          generate_variants [#46] with the user's request as query, take the tier's chosen
+    #          functions / classes -> set of line numbers to keep.
+    #   [#19c] render: kept lines EXACTLY as they were (prefix + code). Each dropped run becomes
+    #          ONE marker: "[TokenCut: lines 40-95 of f.py omitted (812 tokens); read them
+    #          again if needed]".
+    #   Why verbatim: the agent's Edit tool needs an exact `old_string` match; rewritten lines
+    #   would make edits fail.
+    #   Returns None if the result is not smaller (then the original is sent).
     view = parse_listing(text)
     keep = select_lines("\n".join(view.code), path, query, tier)
     if keep is None:

@@ -3,6 +3,13 @@
 Expected values are the providers' own published examples where they exist.
 """
 
+# [TEST GUIDE] Attachment token estimates [#13a] and duplicate screenshots [#17].
+#  Expected values are the providers' own published examples. Proves: the user's own images
+#  are never changed; an identical repeated tool screenshot becomes the same note every turn.
+#  How to read a run: `pytest -q tests/test_media.py` -> dots = passed, F = failed, E = error in
+#  setup. Each test name is a sentence saying what must be true. Step ids [#N]: see
+#  docs/CODE_WALKTHROUGH.md.
+
 import base64
 import json
 import struct

@@ -107,6 +107,9 @@ def run_setup(
 ) -> int:
     """chatgpt: None = ask, "skip" / "plan" / "api_key" (True = plan, False = skip);
     claude: None = ask, "login" / "api_key"."""
+    # [#71] `tokencut setup`: check / install Claude Code, ask Claude login type and whether to
+    # use ChatGPT, install the hidden LiteLLM connector in its own venv [#74], ChatGPT device
+    # login, download the prompt router, write ~/.tokencut/config.json.
     console = console or ui.Console()
     os_name = os_name or os.name
     console.title("TokenCut setup", ui.package_version())
